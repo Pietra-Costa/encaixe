@@ -1,4 +1,6 @@
-import type { Cliente } from '@/esquemas/espaco';
+import type { Cliente, Espaco } from '@/esquemas/espaco';
+import { esperandoDesde, pedidoAtual } from './conversa';
+import { ultimaProposta } from './proposta';
 
 const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
@@ -9,4 +11,21 @@ export function buscarClientes(clientes: Cliente[], termo: string): Cliente[] {
     [c.nome, c.bairro, c.cidade, c.email].some((v) => v && simples(v).includes(t))
     || (digitos.length >= 3 && c.whatsapp?.replace(/\D/g, '').includes(digitos)));
   return lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export const FILTROS = { todos: 'Todos', esperando: 'Esperando resposta', projeto: 'Com projeto', proposta: 'Com proposta', fechados: 'Fechados' } as const;
+export type Filtro = keyof typeof FILTROS;
+export const ehFiltro = (v: unknown): v is Filtro => typeof v === 'string' && Object.hasOwn(FILTROS, v);
+
+export function filtrarClientes(e: Espaco, clientes: Cliente[], filtro: Filtro): Cliente[] {
+  return clientes.filter((c) => {
+    const p = pedidoAtual(e, c.id);
+    switch (filtro) {
+      case 'todos': return true;
+      case 'esperando': return Boolean(esperandoDesde(e, c.id));
+      case 'projeto': return Boolean(p?.ambientes.some((a) => a.projeto));
+      case 'proposta': return Boolean(p && ultimaProposta(e, p.id));
+      case 'fechados': return p?.etapa === 'fechado';
+    }
+  });
 }

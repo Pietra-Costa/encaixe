@@ -1,7 +1,7 @@
 import type { Canal, Espaco, Mensagem, Pedido } from '@/esquemas/espaco';
 import { acharCliente, ErroDeRegra, registrar, type Contexto } from './base';
 import { diaDe, somarDias } from './datas';
-import { ultimaProposta } from './proposta';
+import { propostaVisivel } from './proposta';
 
 export const ACAO_RESPONDER = 'Responder o cliente';
 export const ACAO_RETOMAR = 'Retomar contato';
@@ -51,12 +51,9 @@ export function receberDoCliente(e: Espaco, ctx: Contexto, { clienteId, canal, t
   e.mensagens.push({ id: ctx.novoId(), clienteId, pedidoId: p?.id, canal, autor: 'cliente', texto, data: ctx.agora.toISOString() });
   if (!p || p.etapa === 'fechado') return;
   p.proximaAcao = { texto: ACAO_RESPONDER, data: diaDe(ctx.agora) };
-  const proposta = ultimaProposta(e, p.id);
+  const proposta = propostaVisivel(e, p.id);
   if (p.etapa === 'proposta_enviada' && proposta?.enviadaEm) {
     p.etapa = 'em_conversa';
     registrar(e, { ...ctx, autor: 'cliente' }, { clienteId, pedidoId: p.id, canal }, 'Respondeu à proposta');
   }
 }
-
-/** Primeira conversa sugerida a quem está conhecendo o app. */
-export const CLIENTE_INICIAL = 'ana';

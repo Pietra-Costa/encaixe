@@ -27,3 +27,9 @@ export function formatarEspera(desde: string, agora: Date): string {
   const dias = Math.floor(min / 1440);
   return dias === 1 ? '1 dia' : `${dias} dias`;
 }
+
+export function saudacao(agora: Date): string {
+  const h = Number(formatarHora(agora.toISOString()).slice(0, 2));
+  return h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde';
+}
+export const formatarData = (dia: string) => dia.split('-').reverse().join('/');
