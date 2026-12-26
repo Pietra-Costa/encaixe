@@ -12,3 +12,6 @@ next-env.d.ts
 *.tsbuildinfo
 coverage/
 __pycache__/
+
+# Dados gravados ao rodar sem Supabase
+.dados-locais/
