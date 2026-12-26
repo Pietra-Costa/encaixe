@@ -1,4 +1,4 @@
-import { entrar } from '@/app/acoes';
+import { entrar } from '@/app/acoes/sessao';
 import { Logo } from '@/componentes/marca/Logo';
 import { Botao } from '@/componentes/ui/Botao';
 import { PERFIS } from '@/dominio/perfil';
