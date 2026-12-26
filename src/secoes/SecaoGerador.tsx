@@ -12,7 +12,7 @@ import { Marcador } from '@/componentes/ui/Marcador';
 import { Selecao } from '@/componentes/ui/Selecao';
 import { formatarMoeda, formatarPercentual, formatarValorExato, lerMoeda } from '@/dominio/formato';
 import type { Perfil } from '@/dominio/perfil';
-import { mostrarOpcao, somarPrecos, vender, type AmbienteBase } from '@/dominio/oferta';
+import { compararOpcoes, mostrarOpcao, somarPrecos, vender, type AmbienteBase } from '@/dominio/oferta';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { DadosProposta } from '@/dominio/venda';
 import type { VistaProposta } from '@/dominio/vista';
@@ -49,7 +49,7 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
   const duas = querDuas && Boolean(completas);
   const previa = useDeferredValue(useMemo<VistaProposta>(() => {
     const como = { porAmbiente, detalhes, entrada: pEntrada, parcelas: nParcelas };
-    return { ...vista, mensagem, ...mostrarOpcao(vender(bases, ajuste), como), completa: duas && completas ? mostrarOpcao(vender(completas, ajuste), como) : undefined };
+    return { ...vista, mensagem, ...mostrarOpcao(vender(bases, ajuste), como), completa: duas && completas ? mostrarOpcao(vender(completas, ajuste), como) : undefined, diferencas: duas && completas ? compararOpcoes(completas, bases) : undefined };
   }, [vista, mensagem, bases, completas, ajuste, duas, porAmbiente, detalhes, pEntrada, nParcelas]));
   const dados = { pedidoId, ajuste: String(ajuste), motivo, mensagem, mostrarPorAmbiente: porAmbiente ? 'sim' : '', mostrarDetalhes: detalhes ? 'sim' : '', duasOpcoes: duas ? 'sim' : '', entrada, parcelas };
   const pedeNivaldo = -ajuste > descontoLivre + 1e-9, mesmoAjuste = ajuste === inicial.ajuste, liberado = !pedeNivaldo || perfil === 'nivaldo' || (mesmoAjuste && autorizacao === 'autorizada');

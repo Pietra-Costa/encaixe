@@ -8,7 +8,7 @@ import { diaDe, formatarData } from '@/dominio/datas';
 import { formatarMedida, formatarValorExato } from '@/dominio/formato';
 import { formatarQuantidade, temTampo } from '@/dominio/lista';
 import { ESTILO, nomeDoAcabamento, TAMPO } from '@/dominio/materiais';
-import type { OpcaoVista } from '@/dominio/oferta';
+import type { Diferenca, OpcaoVista } from '@/dominio/oferta';
 import { ROTULO_COMPOSICAO } from '@/dominio/preco';
 import { ROTULO_AMBIENTE, ROTULO_FERRAGEM } from '@/dominio/rotulos';
 import type { VistaProposta } from '@/dominio/vista';
@@ -17,7 +17,7 @@ import type { Composicao, Desenho } from '@/esquemas/espaco';
 const resumo = (d: Desenho) => [`Estilo ${ESTILO[d.estilo].nome.toLowerCase()}`, nomeDoAcabamento(d), d.modulos.some(temTampo) && `Tampo de ${TAMPO[d.tampo].nome.toLowerCase()}`, `Ferragem ${ROTULO_FERRAGEM[d.ferragem].toLowerCase()}`].filter(Boolean).join('. ');
 const partes = Object.keys(ROTULO_COMPOSICAO) as (keyof Composicao)[];
 
-function EscolhaOpcao({ menor, completa, valor, aoMudar }: { menor: OpcaoVista; completa: OpcaoVista; valor: boolean; aoMudar: (completa: boolean) => void }) {
+function EscolhaOpcao({ menor, completa, diferencas, valor, aoMudar }: { menor: OpcaoVista; completa: OpcaoVista; diferencas: Diferenca[]; valor: boolean; aoMudar: (completa: boolean) => void }) {
   const itens = [{ completa: false, nome: 'Essencial', texto: 'O principal, por menos', o: menor }, { completa: true, nome: 'Completa', texto: 'Tudo como você imaginou', o: completa }];
   return (
     <fieldset className="px-5 pb-6 sm:px-8">
@@ -30,6 +30,13 @@ function EscolhaOpcao({ menor, completa, valor, aoMudar }: { menor: OpcaoVista; 
           </label>
         ))}
       </div>
+      {diferencas.map((d) => (
+        <div key={d.id} className="mt-4 rounded-cartao bg-superficie-suave p-4 break-inside-avoid">
+          <h3 className="font-bold">O que muda na Essencial{diferencas.length > 1 && `: ${ROTULO_AMBIENTE[d.tipo].toLowerCase()}`}</h3>
+          <ul className="mt-1">{d.mudam.map((t) => <li key={t} className="border-b border-borda py-1.5 last:border-0">{t}</li>)}</ul>
+          {d.iguais.length > 0 && <p className="mt-2 text-texto-suave"><span className="font-semibold text-texto">Igual nas duas:</span> {d.iguais.map((t, i) => (i && !t.startsWith('MDF') ? t.charAt(0).toLowerCase() + t.slice(1) : t)).join(', ')}.</p>}
+        </div>
+      ))}
     </fieldset>
   );
 }
@@ -46,7 +53,7 @@ export function FolhaProposta({ vista: v, topo, acoes }: { vista: VistaProposta;
         <h1 className="text-3xl leading-tight font-bold break-words text-titulo sm:text-4xl">{v.cliente.split(' ')[0]}, este é o seu projeto</h1>
         <p className="mt-3 max-w-prose text-lg break-words whitespace-pre-wrap">{v.mensagem}</p>
       </div>
-      {v.completa && <EscolhaOpcao menor={v} completa={v.completa} valor={completa} aoMudar={setQuerCompleta} />}
+      {v.completa && <EscolhaOpcao menor={v} completa={v.completa} diferencas={v.diferencas ?? []} valor={completa} aoMudar={setQuerCompleta} />}
       <div className="h-[26rem] sm:h-[32rem] print:hidden"><VisorAmbientes ambientes={visor} className="min-h-0" /></div>
       <div className="hidden px-4 print:block">{visor.map((a) => <Vista2D key={a.id} desenho={a.desenho} largura={a.largura} altura={a.altura} titulo={a.nome} className="break-inside-avoid grid-cols-2" />)}</div>
       <div className="grid gap-8 px-5 py-7 sm:px-8">
