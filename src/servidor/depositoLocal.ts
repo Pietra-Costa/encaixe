@@ -22,5 +22,10 @@ export function depositoLocal(): Deposito {
       escrever(id, { dados, versao: versaoLida + 1 });
       return true;
     },
+    async criarLinks(links) {
+      mkdirSync(pasta, { recursive: true });
+      for (const { token, ...destino } of links) writeFileSync(arquivo(`link-${token}`), JSON.stringify(destino));
+    },
+    async lerLink(token) { return existsSync(arquivo(`link-${token}`)) ? JSON.parse(readFileSync(arquivo(`link-${token}`), 'utf8')) : null; },
   };
 }

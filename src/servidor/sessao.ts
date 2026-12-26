@@ -16,3 +16,11 @@ export async function lerSessao(): Promise<{ perfil: Perfil | null; espacoId: st
 export async function guardarPerfil(perfil: Perfil) { (await cookies()).set(PERFIL, perfil, OPCOES); }
 export async function guardarEspaco(id: string) { (await cookies()).set(ESPACO, id, OPCOES); }
 export async function esquecerPerfil() { (await cookies()).delete(PERFIL); }
+
+/** RN-13: o mesmo navegador conta no máximo uma abertura a cada 30 minutos. */
+export async function primeiraAberturaRecente(token: string): Promise<boolean> {
+  const pote = await cookies(), nome = `encaixe_abriu_${token.slice(0, 10)}`;
+  if (pote.has(nome)) return false;
+  pote.set(nome, '1', { ...OPCOES, maxAge: 60 * 30 });
+  return true;
+}

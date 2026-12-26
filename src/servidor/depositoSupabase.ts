@@ -20,5 +20,15 @@ export function depositoSupabase(url: string, chave: string): Deposito {
         .eq('id', id).eq('versao', versaoLida).select('id');
       return error ? falhar('gravar', error.message) : data.length === 1;
     },
+    async criarLinks(links) {
+      if (!links.length) return;
+      const { error } = await banco.from('links').insert(links.map((l) => ({ token: l.token, espaco_id: l.espacoId, pedido_id: l.pedidoId, tipo: 'proposta' })));
+      if (error) falhar('criar o link', error.message);
+    },
+    async lerLink(token) {
+      const { data, error } = await banco.from('links').select('espaco_id, pedido_id').eq('token', token).eq('tipo', 'proposta').maybeSingle();
+      if (error) falhar('ler o link', error.message);
+      return data && { espacoId: data.espaco_id as string, pedidoId: data.pedido_id as string };
+    },
   };
 }
