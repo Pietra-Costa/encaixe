@@ -1,5 +1,7 @@
 {
   "nome": "Prado Planejados",
   "corPrincipal": "#6E2436",
-  "corApoio": "#F3DAD6"
+  "corApoio": "#F3DAD6",
+  "diasRetorno": 3,
+  "diasValidade": 15
 }

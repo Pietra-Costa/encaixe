@@ -1,0 +1,1145 @@
+{
+ "parceiros": [
+  {
+   "id": "joana",
+   "nome": "Joana Meireles",
+   "tipo": "Arquiteta"
+  }
+ ],
+ "clientes": [
+  {
+   "id": "ana",
+   "nome": "Ana Ribeiro",
+   "canal": "instagram",
+   "whatsapp": "(11) 90000-0001",
+   "email": "ana.ribeiro@example.com",
+   "cidade": "São Paulo",
+   "bairro": "Vila Mariana"
+  },
+  {
+   "id": "paulo",
+   "nome": "Paulo Menezes",
+   "canal": "balcao",
+   "whatsapp": "(11) 90000-0002"
+  },
+  {
+   "id": "lucia",
+   "nome": "Lúcia Farias",
+   "canal": "whatsapp",
+   "whatsapp": "(11) 90000-0003",
+   "email": "lucia.farias@example.com",
+   "cidade": "Guarulhos",
+   "bairro": "Macedo",
+   "preferenciaContato": "Depois das 18h"
+  },
+  {
+   "id": "marcos",
+   "nome": "Marcos Teixeira",
+   "canal": "facebook",
+   "whatsapp": "(11) 90000-0004"
+  },
+  {
+   "id": "helena",
+   "nome": "Helena Duarte",
+   "canal": "email",
+   "email": "helena.duarte@example.com",
+   "cidade": "São Paulo",
+   "bairro": "Moema"
+  },
+  {
+   "id": "rafael",
+   "nome": "Rafael Nunes",
+   "canal": "whatsapp",
+   "whatsapp": "(11) 90000-0006",
+   "email": "rafael.nunes@example.com",
+   "cidade": "Osasco",
+   "bairro": "Centro"
+  },
+  {
+   "id": "beatriz",
+   "nome": "Beatriz Lopes",
+   "canal": "ligacao",
+   "whatsapp": "(11) 90000-0007",
+   "cidade": "São Paulo",
+   "bairro": "Tatuapé"
+  },
+  {
+   "id": "sonia",
+   "nome": "Sônia Alves",
+   "canal": "whatsapp",
+   "whatsapp": "(11) 90000-0008",
+   "email": "sonia.alves@example.com",
+   "cidade": "São Paulo",
+   "bairro": "Santana"
+  },
+  {
+   "id": "diego",
+   "nome": "Diego Martins",
+   "canal": "instagram",
+   "whatsapp": "(11) 90000-0009"
+  },
+  {
+   "id": "carla",
+   "nome": "Carla Okada",
+   "canal": "balcao",
+   "whatsapp": "(11) 90000-0010",
+   "email": "carla.okada@example.com",
+   "cidade": "São Paulo",
+   "bairro": "Saúde"
+  },
+  {
+   "id": "renata",
+   "nome": "Renata Campos",
+   "canal": "facebook",
+   "whatsapp": "(11) 90000-0011",
+   "cidade": "Santo André",
+   "bairro": "Jardim"
+  },
+  {
+   "id": "vitor",
+   "nome": "Vitor Assis",
+   "canal": "email",
+   "email": "vitor.assis@example.com",
+   "cidade": "São Paulo",
+   "bairro": "Pinheiros"
+  }
+ ],
+ "pedidos": [
+  {
+   "id": "p-ana",
+   "clienteId": "ana",
+   "responsavel": "rute",
+   "canal": "instagram",
+   "etapa": "chegou",
+   "criadoEm": {
+    "dias": -2,
+    "hora": "19:42"
+   },
+   "ambientes": [],
+   "proximaAcao": {
+    "texto": "Responder o cliente",
+    "data": {
+     "dias": 0
+    }
+   }
+  },
+  {
+   "id": "p-paulo",
+   "clienteId": "paulo",
+   "responsavel": "rute",
+   "canal": "balcao",
+   "etapa": "chegou",
+   "criadoEm": {
+    "minutos": -40
+   },
+   "ambientes": [],
+   "proximaAcao": {
+    "texto": "Falar com o cliente",
+    "data": {
+     "dias": 0
+    }
+   }
+  },
+  {
+   "id": "p-lucia",
+   "clienteId": "lucia",
+   "responsavel": "rute",
+   "canal": "whatsapp",
+   "etapa": "proposta_enviada",
+   "criadoEm": {
+    "dias": -12,
+    "hora": "10:05"
+   },
+   "ambientes": [
+    {
+     "id": "a-lucia-1",
+     "tipo": "quarto",
+     "largura": {
+      "valor": 3600,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2650,
+      "origem": "loja"
+     },
+     "profundidade": {
+      "valor": 3100,
+      "origem": "loja"
+     },
+     "estilo": "Madeirado claro",
+     "naoPodeFaltar": [
+      "Porta de correr",
+      "Espelho"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Retomar contato",
+    "data": {
+     "dias": -1
+    }
+   },
+   "imovel": "casa",
+   "situacao": "reforma",
+   "valorPretendido": 1200000
+  },
+  {
+   "id": "p-marcos",
+   "clienteId": "marcos",
+   "responsavel": "rute",
+   "canal": "facebook",
+   "etapa": "entendendo",
+   "criadoEm": {
+    "dias": -1,
+    "hora": "21:08"
+   },
+   "ambientes": [
+    {
+     "id": "a-marcos-1",
+     "tipo": "quarto",
+     "naoPodeFaltar": [
+      "Cama com gavetas"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Responder o cliente",
+    "data": {
+     "dias": 0
+    }
+   }
+  },
+  {
+   "id": "p-helena",
+   "clienteId": "helena",
+   "responsavel": "nivaldo",
+   "canal": "email",
+   "etapa": "projetando",
+   "criadoEm": {
+    "dias": -6,
+    "hora": "14:22"
+   },
+   "ambientes": [
+    {
+     "id": "a-helena-1",
+     "tipo": "sala",
+     "largura": {
+      "valor": 4100,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2700,
+      "origem": "loja"
+     },
+     "estilo": "Laca clara",
+     "naoPodeFaltar": [
+      "TV de 65 polegadas"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Terminar o projeto da sala",
+    "data": {
+     "dias": 1
+    }
+   },
+   "imovel": "apartamento",
+   "situacao": "novo",
+   "parceiroId": "joana"
+  },
+  {
+   "id": "p-rafael",
+   "clienteId": "rafael",
+   "responsavel": "rute",
+   "canal": "whatsapp",
+   "etapa": "projetando",
+   "criadoEm": {
+    "dias": -9,
+    "hora": "16:40"
+   },
+   "ambientes": [
+    {
+     "id": "a-rafael-1",
+     "tipo": "cozinha",
+     "largura": {
+      "valor": 2800,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "loja"
+     },
+     "estilo": "MDF branco",
+     "naoPodeFaltar": [
+      "Torre quente"
+     ]
+    },
+    {
+     "id": "a-rafael-2",
+     "tipo": "lavanderia",
+     "largura": {
+      "valor": 1500,
+      "origem": "cliente"
+     },
+     "naoPodeFaltar": []
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Revisar a proposta",
+    "data": {
+     "dias": 0
+    }
+   },
+   "imovel": "apartamento",
+   "situacao": "em_obra",
+   "parceiroId": "joana",
+   "valorPretendido": 2200000
+  },
+  {
+   "id": "p-beatriz",
+   "clienteId": "beatriz",
+   "responsavel": "rute",
+   "canal": "ligacao",
+   "etapa": "em_conversa",
+   "criadoEm": {
+    "dias": -10,
+    "hora": "11:00"
+   },
+   "ambientes": [
+    {
+     "id": "a-beatriz-1",
+     "tipo": "quarto",
+     "largura": {
+      "valor": 2900,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "loja"
+     },
+     "estilo": "Madeirado",
+     "naoPodeFaltar": [
+      "Sapateira"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Responder o cliente",
+    "data": {
+     "dias": 0
+    }
+   },
+   "imovel": "apartamento",
+   "situacao": "reforma",
+   "valorPretendido": 900000
+  },
+  {
+   "id": "p-sonia",
+   "clienteId": "sonia",
+   "responsavel": "rute",
+   "canal": "whatsapp",
+   "etapa": "fechado",
+   "criadoEm": {
+    "dias": -30,
+    "hora": "09:20"
+   },
+   "ambientes": [
+    {
+     "id": "a-sonia-1",
+     "tipo": "cozinha",
+     "largura": {
+      "valor": 3000,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "loja"
+     },
+     "estilo": "Laca verde",
+     "naoPodeFaltar": [
+      "Gavetas com amortecedor"
+     ]
+    }
+   ],
+   "imovel": "casa",
+   "situacao": "reforma"
+  },
+  {
+   "id": "p-diego",
+   "clienteId": "diego",
+   "responsavel": "rute",
+   "canal": "instagram",
+   "etapa": "chegou",
+   "criadoEm": {
+    "minutos": -25
+   },
+   "ambientes": [],
+   "proximaAcao": {
+    "texto": "Responder o cliente",
+    "data": {
+     "dias": 0
+    }
+   }
+  },
+  {
+   "id": "p-carla",
+   "clienteId": "carla",
+   "responsavel": "nivaldo",
+   "canal": "balcao",
+   "etapa": "fechado",
+   "criadoEm": {
+    "dias": -24,
+    "hora": "13:15"
+   },
+   "ambientes": [
+    {
+     "id": "a-carla-1",
+     "tipo": "sala",
+     "largura": {
+      "valor": 3400,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2550,
+      "origem": "loja"
+     },
+     "estilo": "Madeirado",
+     "naoPodeFaltar": [
+      "Nichos"
+     ]
+    }
+   ],
+   "imovel": "apartamento",
+   "situacao": "novo"
+  },
+  {
+   "id": "p-renata",
+   "clienteId": "renata",
+   "responsavel": "rute",
+   "canal": "facebook",
+   "etapa": "proposta_enviada",
+   "criadoEm": {
+    "dias": -26,
+    "hora": "20:30"
+   },
+   "ambientes": [
+    {
+     "id": "a-renata-1",
+     "tipo": "banheiro",
+     "largura": {
+      "valor": 1800,
+      "origem": "loja"
+     },
+     "altura": {
+      "valor": 2500,
+      "origem": "loja"
+     },
+     "estilo": "MDF branco",
+     "naoPodeFaltar": [
+      "Cesto embutido"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Retomar contato",
+    "data": {
+     "dias": -3
+    }
+   },
+   "imovel": "casa",
+   "situacao": "reforma"
+  },
+  {
+   "id": "p-vitor",
+   "clienteId": "vitor",
+   "responsavel": "rute",
+   "canal": "email",
+   "etapa": "entendendo",
+   "criadoEm": {
+    "dias": -3,
+    "hora": "08:12"
+   },
+   "ambientes": [
+    {
+     "id": "a-vitor-1",
+     "tipo": "escritorio",
+     "largura": {
+      "valor": 2400,
+      "origem": "cliente"
+     },
+     "naoPodeFaltar": [
+      "Mesa para dois monitores"
+     ]
+    }
+   ],
+   "proximaAcao": {
+    "texto": "Pedir a altura da parede",
+    "data": {
+     "dias": 0
+    }
+   },
+   "imovel": "apartamento",
+   "situacao": "novo"
+  }
+ ],
+ "propostas": [
+  {
+   "id": "o-lucia-1",
+   "pedidoId": "p-lucia",
+   "versao": 1,
+   "situacao": "enviada",
+   "total": 1148000,
+   "aberturas": 2,
+   "enviadaEm": {
+    "dias": -4,
+    "hora": "11:20"
+   },
+   "venceEm": {
+    "dias": 11,
+    "hora": "23:59"
+   }
+  },
+  {
+   "id": "o-rafael-1",
+   "pedidoId": "p-rafael",
+   "versao": 1,
+   "situacao": "rascunho",
+   "total": 2090000,
+   "aberturas": 0
+  },
+  {
+   "id": "o-beatriz-1",
+   "pedidoId": "p-beatriz",
+   "versao": 1,
+   "situacao": "enviada",
+   "total": 975000,
+   "aberturas": 4,
+   "enviadaEm": {
+    "dias": -5,
+    "hora": "10:30"
+   },
+   "venceEm": {
+    "dias": 10,
+    "hora": "23:59"
+   }
+  },
+  {
+   "id": "o-sonia-1",
+   "pedidoId": "p-sonia",
+   "versao": 1,
+   "situacao": "aprovada",
+   "total": 1632000,
+   "aberturas": 3,
+   "enviadaEm": {
+    "dias": -20,
+    "hora": "15:00"
+   },
+   "venceEm": {
+    "dias": -5,
+    "hora": "23:59"
+   },
+   "aprovacao": {
+    "nome": "Sônia Alves",
+    "data": {
+     "dias": -18,
+     "hora": "08:45"
+    }
+   }
+  },
+  {
+   "id": "o-carla-1",
+   "pedidoId": "p-carla",
+   "versao": 1,
+   "situacao": "aprovada",
+   "total": 864000,
+   "aberturas": 2,
+   "enviadaEm": {
+    "dias": -15,
+    "hora": "10:00"
+   },
+   "venceEm": {
+    "dias": 0,
+    "hora": "23:59"
+   },
+   "aprovacao": {
+    "nome": "Carla Okada",
+    "data": {
+     "dias": -14,
+     "hora": "19:20"
+    }
+   }
+  },
+  {
+   "id": "o-renata-1",
+   "pedidoId": "p-renata",
+   "versao": 1,
+   "situacao": "enviada",
+   "total": 389000,
+   "aberturas": 1,
+   "enviadaEm": {
+    "dias": -20,
+    "hora": "14:10"
+   },
+   "venceEm": {
+    "dias": -5,
+    "hora": "23:59"
+   }
+  }
+ ],
+ "mensagens": [
+  {
+   "id": "m2",
+   "clienteId": "ana",
+   "pedidoId": "p-ana",
+   "canal": "instagram",
+   "autor": "cliente",
+   "texto": "Oi! Vi a cozinha verde no perfil de vocês. Quanto fica uma cozinha de 3,20 m?",
+   "data": {
+    "dias": -2,
+    "hora": "19:42"
+   }
+  },
+  {
+   "id": "m3",
+   "clienteId": "ana",
+   "pedidoId": "p-ana",
+   "canal": "instagram",
+   "autor": "rute",
+   "texto": "Oi, Ana! Que bom que gostou. Me conta um pouco mais do que você imagina?",
+   "data": {
+    "dias": -1,
+    "hora": "09:10"
+   }
+  },
+  {
+   "id": "m4",
+   "clienteId": "ana",
+   "pedidoId": "p-ana",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Oi, sou a Ana do Instagram. Queria muito uma ilha, sempre foi meu sonho. E gavetas grandes perto do fogão",
+   "data": {
+    "dias": -1,
+    "hora": "20:15"
+   }
+  },
+  {
+   "id": "m5",
+   "clienteId": "ana",
+   "pedidoId": "p-ana",
+   "canal": "email",
+   "autor": "cliente",
+   "texto": "Bom dia! Esqueci de falar: tenho uns 15 mil para gastar. O apartamento fica pronto em março.",
+   "data": {
+    "minutos": -95
+   }
+  },
+  {
+   "id": "m8",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Bom dia, vocês fazem guarda-roupa com porta de correr?",
+   "data": {
+    "dias": -12,
+    "hora": "10:05"
+   }
+  },
+  {
+   "id": "m9",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Fazemos sim, Lúcia! Podemos medir na sua casa?",
+   "data": {
+    "dias": -12,
+    "hora": "10:30"
+   }
+  },
+  {
+   "id": "m10",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Pode ser na quinta",
+   "data": {
+    "dias": -11,
+    "hora": "18:40"
+   }
+  },
+  {
+   "id": "m11",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Lúcia, sua proposta ficou pronta. Qualquer dúvida, me chama.",
+   "data": {
+    "dias": -4,
+    "hora": "11:20"
+   }
+  },
+  {
+   "id": "m14",
+   "clienteId": "marcos",
+   "pedidoId": "p-marcos",
+   "canal": "facebook",
+   "autor": "cliente",
+   "texto": "Boa noite, quero planejar o quarto do meu filho. Precisa caber cama com gavetas e uma mesa de estudo.",
+   "data": {
+    "dias": -1,
+    "hora": "21:08"
+   }
+  },
+  {
+   "id": "m16",
+   "clienteId": "helena",
+   "pedidoId": "p-helena",
+   "canal": "email",
+   "autor": "cliente",
+   "texto": "Olá, a arquiteta Joana indicou vocês. Preciso de um painel de TV para a sala.",
+   "data": {
+    "dias": -6,
+    "hora": "14:22"
+   }
+  },
+  {
+   "id": "m17",
+   "clienteId": "helena",
+   "pedidoId": "p-helena",
+   "canal": "email",
+   "autor": "nivaldo",
+   "texto": "Olá, Helena! Obrigado pela confiança. Medi ontem e já estou desenhando o painel.",
+   "data": {
+    "dias": -5,
+    "hora": "09:15"
+   }
+  },
+  {
+   "id": "m19",
+   "clienteId": "rafael",
+   "pedidoId": "p-rafael",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "A obra termina em dois meses. Queria ver cozinha e lavanderia juntas.",
+   "data": {
+    "dias": -9,
+    "hora": "16:40"
+   }
+  },
+  {
+   "id": "m20",
+   "clienteId": "rafael",
+   "pedidoId": "p-rafael",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Perfeito, Rafael. O Nivaldo vai até aí medir.",
+   "data": {
+    "dias": -9,
+    "hora": "17:02"
+   }
+  },
+  {
+   "id": "m21",
+   "clienteId": "rafael",
+   "pedidoId": "p-rafael",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Conseguiram fechar o projeto?",
+   "data": {
+    "dias": -3,
+    "hora": "12:10"
+   }
+  },
+  {
+   "id": "m22",
+   "clienteId": "rafael",
+   "pedidoId": "p-rafael",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Estamos terminando a cozinha. A lavanderia ainda precisa da altura da parede.",
+   "data": {
+    "dias": -3,
+    "hora": "13:00"
+   }
+  },
+  {
+   "id": "m24",
+   "clienteId": "beatriz",
+   "pedidoId": "p-beatriz",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Beatriz, segue a proposta do closet que conversamos por telefone.",
+   "data": {
+    "dias": -5,
+    "hora": "10:30"
+   }
+  },
+  {
+   "id": "m25",
+   "clienteId": "beatriz",
+   "pedidoId": "p-beatriz",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Adorei o projeto! Dá para trocar o madeirado por branco? Queria ver se o valor baixa um pouco.",
+   "data": {
+    "minutos": -210
+   }
+  },
+  {
+   "id": "m28",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Sônia, sua proposta está pronta!",
+   "data": {
+    "dias": -20,
+    "hora": "15:00"
+   }
+  },
+  {
+   "id": "m29",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Aprovado! Não vejo a hora de ver pronta.",
+   "data": {
+    "dias": -18,
+    "hora": "08:45"
+   }
+  },
+  {
+   "id": "m30",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "canal": "whatsapp",
+   "autor": "nivaldo",
+   "texto": "Obrigado, Sônia! Vou conferir as medidas e começar a produção.",
+   "data": {
+    "dias": -18,
+    "hora": "09:30"
+   }
+  },
+  {
+   "id": "m34",
+   "clienteId": "diego",
+   "pedidoId": "p-diego",
+   "canal": "instagram",
+   "autor": "cliente",
+   "texto": "Opa, vocês fazem armário de lavanderia? É um espaço bem pequeno",
+   "data": {
+    "minutos": -25
+   }
+  },
+  {
+   "id": "m36",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "canal": "whatsapp",
+   "autor": "nivaldo",
+   "texto": "Carla, enviei a proposta do painel da sala.",
+   "data": {
+    "dias": -15,
+    "hora": "10:00"
+   }
+  },
+  {
+   "id": "m37",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Fechado! Podem seguir.",
+   "data": {
+    "dias": -14,
+    "hora": "19:20"
+   }
+  },
+  {
+   "id": "m38",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "canal": "whatsapp",
+   "autor": "nivaldo",
+   "texto": "Combinado! Aviso quando for para a produção.",
+   "data": {
+    "dias": -14,
+    "hora": "20:00"
+   }
+  },
+  {
+   "id": "m42",
+   "clienteId": "renata",
+   "pedidoId": "p-renata",
+   "canal": "facebook",
+   "autor": "cliente",
+   "texto": "Quanto custa um gabinete de banheiro com cesto embutido?",
+   "data": {
+    "dias": -26,
+    "hora": "20:30"
+   }
+  },
+  {
+   "id": "m43",
+   "clienteId": "renata",
+   "pedidoId": "p-renata",
+   "canal": "facebook",
+   "autor": "rute",
+   "texto": "Renata, enviei a proposta com o cesto embutido.",
+   "data": {
+    "dias": -20,
+    "hora": "14:10"
+   }
+  },
+  {
+   "id": "m46",
+   "clienteId": "vitor",
+   "pedidoId": "p-vitor",
+   "canal": "email",
+   "autor": "cliente",
+   "texto": "Olá, trabalho de casa e preciso de uma mesa para dois monitores. A parede tem 2,40 m de largura.",
+   "data": {
+    "dias": -3,
+    "hora": "08:12"
+   }
+  },
+  {
+   "id": "m47",
+   "clienteId": "vitor",
+   "pedidoId": "p-vitor",
+   "canal": "email",
+   "autor": "rute",
+   "texto": "Olá, Vitor! Você consegue medir a altura da parede também?",
+   "data": {
+    "dias": -3,
+    "hora": "09:40"
+   }
+  }
+ ],
+ "eventos": [
+  {
+   "id": "e1",
+   "clienteId": "ana",
+   "pedidoId": "p-ana",
+   "data": {
+    "dias": -2,
+    "hora": "19:42"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "instagram"
+  },
+  {
+   "id": "e6",
+   "clienteId": "paulo",
+   "pedidoId": "p-paulo",
+   "data": {
+    "minutos": -40
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "balcao"
+  },
+  {
+   "id": "e7",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "data": {
+    "dias": -12,
+    "hora": "10:05"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "whatsapp"
+  },
+  {
+   "id": "e12",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "data": {
+    "dias": -4,
+    "hora": "11:20"
+   },
+   "autor": "rute",
+   "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e13",
+   "clienteId": "marcos",
+   "pedidoId": "p-marcos",
+   "data": {
+    "dias": -1,
+    "hora": "21:08"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "facebook"
+  },
+  {
+   "id": "e15",
+   "clienteId": "helena",
+   "pedidoId": "p-helena",
+   "data": {
+    "dias": -6,
+    "hora": "14:22"
+   },
+   "autor": "nivaldo",
+   "texto": "Abriu um pedido",
+   "canal": "email"
+  },
+  {
+   "id": "e18",
+   "clienteId": "rafael",
+   "pedidoId": "p-rafael",
+   "data": {
+    "dias": -9,
+    "hora": "16:40"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "whatsapp"
+  },
+  {
+   "id": "e23",
+   "clienteId": "beatriz",
+   "pedidoId": "p-beatriz",
+   "data": {
+    "dias": -10,
+    "hora": "11:00"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "ligacao"
+  },
+  {
+   "id": "e26",
+   "clienteId": "beatriz",
+   "pedidoId": "p-beatriz",
+   "data": {
+    "dias": -5,
+    "hora": "10:30"
+   },
+   "autor": "rute",
+   "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e27",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "data": {
+    "dias": -30,
+    "hora": "09:20"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "whatsapp"
+  },
+  {
+   "id": "e31",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "data": {
+    "dias": -20,
+    "hora": "15:00"
+   },
+   "autor": "rute",
+   "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e32",
+   "clienteId": "sonia",
+   "pedidoId": "p-sonia",
+   "data": {
+    "dias": -18,
+    "hora": "08:45"
+   },
+   "autor": "cliente",
+   "texto": "Aprovou a proposta"
+  },
+  {
+   "id": "e33",
+   "clienteId": "diego",
+   "pedidoId": "p-diego",
+   "data": {
+    "minutos": -25
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "instagram"
+  },
+  {
+   "id": "e35",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "data": {
+    "dias": -24,
+    "hora": "13:15"
+   },
+   "autor": "nivaldo",
+   "texto": "Abriu um pedido",
+   "canal": "balcao"
+  },
+  {
+   "id": "e39",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "data": {
+    "dias": -15,
+    "hora": "10:00"
+   },
+   "autor": "rute",
+   "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e40",
+   "clienteId": "carla",
+   "pedidoId": "p-carla",
+   "data": {
+    "dias": -14,
+    "hora": "19:20"
+   },
+   "autor": "cliente",
+   "texto": "Aprovou a proposta"
+  },
+  {
+   "id": "e41",
+   "clienteId": "renata",
+   "pedidoId": "p-renata",
+   "data": {
+    "dias": -26,
+    "hora": "20:30"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "facebook"
+  },
+  {
+   "id": "e44",
+   "clienteId": "renata",
+   "pedidoId": "p-renata",
+   "data": {
+    "dias": -20,
+    "hora": "14:10"
+   },
+   "autor": "rute",
+   "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e45",
+   "clienteId": "vitor",
+   "pedidoId": "p-vitor",
+   "data": {
+    "dias": -3,
+    "hora": "08:12"
+   },
+   "autor": "rute",
+   "texto": "Abriu um pedido",
+   "canal": "email"
+  }
+ ]
+}
