@@ -11,7 +11,7 @@ export async function entrar(formulario: FormData) {
   if (!ehPerfil(perfil)) redirect('/');
   await garantirEspaco();
   await guardarPerfil(perfil);
-  redirect('/atendimento');
+  redirect('/painel');
 }
 export async function trocarPerfil() {
   await esquecerPerfil();
