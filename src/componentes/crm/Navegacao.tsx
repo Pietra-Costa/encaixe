@@ -1,38 +1,59 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
-import { Columns3, LayoutDashboard, MessagesSquare, Store, Users } from 'lucide-react';
+import { CalendarDays, Columns3, Ellipsis, LayoutDashboard, MessagesSquare, Package, Store, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { JanelaDialogo } from '@/componentes/ui/Dialogo';
 
-const ITENS = [
+/** Quantos itens pedem atenção em cada página. */
+export type AvisosDoMenu = Record<string, { quantos: number; oque: string }>;
+type Item = { href: string; nome: string; Icone: LucideIcon };
+const DO_DIA: Item[] = [
   { href: '/painel', nome: 'Painel', Icone: LayoutDashboard }, { href: '/atendimento', nome: 'Atendimento', Icone: MessagesSquare },
-  { href: '/funil', nome: 'Funil', Icone: Columns3 }, { href: '/clientes', nome: 'Clientes', Icone: Users }, { href: '/loja', nome: 'Minha loja', Icone: Store },
-] as const;
+  { href: '/funil', nome: 'Funil', Icone: Columns3 }, { href: '/clientes', nome: 'Clientes', Icone: Users },
+];
+const DA_OFICINA: Item[] = [
+  { href: '/materiais', nome: 'Materiais', Icone: Package }, { href: '/agenda', nome: 'Agenda e equipe', Icone: CalendarDays }, { href: '/loja', nome: 'Minha loja', Icone: Store },
+];
 const estiloItem = cva('relative flex items-center font-semibold transition-colors', {
   variants: {
-    forma: { lateral: 'gap-3 rounded-controle px-3 py-2.5', rodape: 'min-w-0 flex-1 flex-col justify-center gap-0.5 text-xs' },
-    atual: { true: 'bg-marca text-texto', false: 'text-sobre-inverso hover:bg-inverso-suave' },
+    forma: { lateral: 'gap-3 rounded-controle px-3 py-2.5', rodape: 'min-w-0 flex-1 flex-col justify-center gap-0.5 text-xs', janela: 'gap-3 rounded-controle border border-borda px-4 py-3.5' },
+    atual: { true: '', false: '' },
   },
-  compoundVariants: [{ forma: 'rodape', atual: true, className: 'bg-inverso-suave text-marca' }],
+  compoundVariants: [
+    { forma: 'lateral', atual: true, className: 'bg-marca text-texto' }, { forma: 'rodape', atual: true, className: 'bg-inverso-suave text-marca' }, { forma: 'janela', atual: true, className: 'border-marca bg-marca' },
+    { forma: ['lateral', 'rodape'], atual: false, className: 'text-sobre-inverso hover:bg-inverso-suave' }, { forma: 'janela', atual: false, className: 'hover:bg-superficie-suave' },
+  ],
 });
+const ehAtual = (caminho: string, href: string) => caminho.startsWith(href) || (href === '/clientes' && caminho.startsWith('/pedidos'));
 
-export function Navegacao({ forma, esperando, className = '' }: { forma: 'lateral' | 'rodape'; esperando: number; className?: string }) {
-  const caminho = usePathname();
+function Bolinha({ aviso, rodape }: { aviso?: AvisosDoMenu[string]; rodape: boolean }) {
+  if (!aviso?.quantos) return null;
+  return <span className={`rounded-full bg-alerta px-1.5 text-xs leading-5 text-sobre-estado tabular-nums ${rodape ? 'absolute top-1 left-[calc(50%+0.4rem)]' : 'ml-auto'}`}>{aviso.quantos}<span className="sr-only"> {aviso.oque}</span></span>;
+}
+
+/** No celular cabem cinco: o que é da oficina fica em "Mais". */
+export function Navegacao({ forma, avisos, className = '' }: { forma: 'lateral' | 'rodape'; avisos: AvisosDoMenu; className?: string }) {
+  const caminho = usePathname(), [mais, setMais] = useState(false), rodape = forma === 'rodape';
+  const link = ({ href, nome, Icone }: Item, como: 'lateral' | 'rodape' | 'janela', aoIr?: () => void) => {
+    const atual = ehAtual(caminho, href);
+    return (
+      <Link key={href} href={href} onClick={aoIr} aria-current={atual ? 'page' : undefined} className={estiloItem({ forma: como, atual })}>
+        <Icone aria-hidden className="size-5 shrink-0" />
+        <span className="max-w-full truncate">{nome}</span>
+        <Bolinha aviso={avisos[href]} rodape={como === 'rodape'} />
+      </Link>
+    );
+  };
   return (
-    <nav aria-label="Principal" className={`flex ${forma === 'lateral' ? 'flex-col gap-1' : ''} ${className}`}>
-      {ITENS.map(({ href, nome, Icone }) => {
-        const atual = caminho.startsWith(href) || (href === '/clientes' && caminho.startsWith('/pedidos'));
-        return (
-          <Link key={href} href={href} aria-current={atual ? 'page' : undefined} className={estiloItem({ forma, atual })}>
-            <Icone aria-hidden className="size-5 shrink-0" />
-            <span className="truncate">{nome}</span>
-            {href === '/atendimento' && esperando > 0 && (
-              <span className={`rounded-full bg-alerta px-1.5 text-xs leading-5 text-sobre-estado tabular-nums ${forma === 'lateral' ? 'ml-auto' : 'absolute top-1 left-[calc(50%+0.4rem)]'}`}>{esperando}<span className="sr-only"> esperando resposta</span></span>
-            )}
-          </Link>
-        );
-      })}
+    <nav aria-label="Principal" className={`flex ${rodape ? '' : 'flex-col gap-1'} ${className}`}>
+      {DO_DIA.map((i) => link(i, forma))}
+      {rodape ? (
+        <button type="button" aria-haspopup="dialog" onClick={() => setMais(true)} className={estiloItem({ forma, atual: DA_OFICINA.some((i) => ehAtual(caminho, i.href)) })}><Ellipsis aria-hidden className="size-5" />Mais<Bolinha aviso={DA_OFICINA.map((i) => avisos[i.href]).find((a) => a?.quantos)} rodape /></button>
+      ) : <div className="mt-3 grid gap-1 border-t border-inverso-suave pt-3">{DA_OFICINA.map((i) => link(i, forma))}</div>}
+      {mais && <JanelaDialogo titulo="Mais" aoFechar={() => setMais(false)}><div className="grid gap-2">{DA_OFICINA.map((i) => link(i, 'janela', () => setMais(false)))}</div></JanelaDialogo>}
     </nav>
   );
 }
