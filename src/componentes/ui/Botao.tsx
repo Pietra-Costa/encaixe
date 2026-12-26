@@ -10,6 +10,7 @@ const estiloBotao = cva(
         principal: 'border-acao bg-acao text-sobre-acao enabled:hover:border-acao-forte enabled:hover:bg-acao-forte',
         secundario: 'border-borda-campo bg-superficie text-texto hover:bg-superficie-suave',
         discreto: 'border-transparent bg-transparent text-texto hover:bg-superficie-suave',
+        inverso: 'border-transparent bg-transparent text-sobre-inverso hover:bg-inverso-suave',
         perigo: 'border-alerta bg-alerta text-sobre-estado enabled:hover:opacity-90',
       },
       tamanho: {

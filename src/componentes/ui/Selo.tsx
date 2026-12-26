@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 
-const estiloSelo = cva('inline-flex items-center rounded-controle px-2 py-0.5 text-sm font-semibold', {
+const estiloSelo = cva('inline-flex items-center whitespace-nowrap rounded-controle px-2 py-0.5 text-sm font-semibold', {
   variants: {
     tom: {
       neutro: 'bg-superficie-suave text-texto',

@@ -18,3 +18,35 @@
     clip-path: polygon(0 0, calc(100% - 5rem) 0, calc(100% - 5rem) 36%, 100% 28%, 100% 72%, calc(100% - 5rem) 64%, calc(100% - 5rem) 100%, 0 100%);
   }
 }
+
+/* Marcas de trena na borda de baixo: a cada 8 px, com uma maior a cada 40 px. */
+@utility regua {
+  background-image: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 40px);
+  background-size: 100% 5px, 100% 10px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+/* O trecho lido na conversa acende como marca-texto. */
+@utility trecho-lido {
+  color: inherit;
+  background: linear-gradient(var(--marca), var(--marca)) no-repeat left / 100% 100%;
+  animation: marcar 420ms ease-out backwards;
+}
+@keyframes marcar { from { background-size: 0 100%; } }
+
+@utility controle-trena {
+  appearance: none;
+  height: 2.75rem;
+  background-color: var(--marca);
+  border-radius: var(--radius-controle);
+  cursor: ew-resize;
+  &::-webkit-slider-thumb { appearance: none; width: 0.875rem; height: 3.25rem; background: var(--grafite); border: 2px solid var(--branco); border-radius: 4px; }
+  &::-moz-range-thumb { width: 0.75rem; height: 3rem; background: var(--grafite); border: 2px solid var(--branco); border-radius: 4px; }
+}
+
+@media print {
+  @page { margin: 12mm; }
+  body { background: var(--branco); }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

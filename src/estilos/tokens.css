@@ -24,6 +24,7 @@
   --titulo: var(--grafite);
   --inverso: var(--grafite);
   --sobre-inverso: var(--branco-chapa);
+  --inverso-suave: color-mix(in oklab, var(--grafite) 84%, var(--branco));
   --borda: color-mix(in oklab, var(--grafite) 18%, var(--branco));
   --borda-campo: color-mix(in oklab, var(--grafite) 60%, var(--branco));
   --completo: var(--verde-formica);
@@ -32,6 +33,7 @@
   --alerta-suave: color-mix(in oklab, var(--lapis-vermelho) 9%, var(--branco));
   --sobre-estado: var(--branco);
   --marca: var(--amarelo-trena);
+  --marca-suave: color-mix(in oklab, var(--amarelo-trena) 22%, var(--branco));
   --foco: var(--verde-formica);
 }
 
@@ -49,6 +51,8 @@
   --color-titulo: var(--titulo);
   --color-inverso: var(--inverso);
   --color-sobre-inverso: var(--sobre-inverso);
+  --color-inverso-suave: var(--inverso-suave);
+  --color-marca-suave: var(--marca-suave);
   --color-borda: var(--borda);
   --color-borda-campo: var(--borda-campo);
   --color-completo: var(--completo);
