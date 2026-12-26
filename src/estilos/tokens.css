@@ -16,26 +16,27 @@
   --acao: var(--amarelo-trena);
   --acao-forte: color-mix(in oklab, var(--acao) 88%, var(--preto));
   --sobre-acao: var(--grafite);
-  --fundo: var(--branco-chapa);
+  --fundo: color-mix(in oklab, var(--branco-chapa) 60%, var(--branco));
   --superficie: var(--branco);
-  --superficie-suave: color-mix(in oklab, var(--grafite) 7%, var(--branco));
+  --superficie-suave: color-mix(in oklab, var(--grafite) 5%, var(--branco));
   --texto: var(--grafite);
-  --texto-suave: color-mix(in oklab, var(--grafite) 76%, var(--branco));
+  --texto-suave: color-mix(in oklab, var(--grafite) 72%, var(--branco));
   --titulo: var(--grafite);
   --inverso: var(--grafite);
   --sobre-inverso: var(--branco-chapa);
   --inverso-suave: color-mix(in oklab, var(--grafite) 84%, var(--branco));
-  --borda: color-mix(in oklab, var(--grafite) 18%, var(--branco));
-  --borda-campo: color-mix(in oklab, var(--grafite) 60%, var(--branco));
+  --borda: color-mix(in oklab, var(--grafite) 11%, var(--branco));
+  --borda-campo: color-mix(in oklab, var(--grafite) 54%, var(--branco));
   --completo: var(--verde-formica);
   --completo-suave: color-mix(in oklab, var(--verde-formica) 12%, var(--branco));
   --alerta: var(--lapis-vermelho);
   --alerta-suave: color-mix(in oklab, var(--lapis-vermelho) 9%, var(--branco));
   --sobre-estado: var(--branco);
   --marca: var(--amarelo-trena);
-  --marca-suave: color-mix(in oklab, var(--amarelo-trena) 22%, var(--branco));
+  --marca-suave: color-mix(in srgb, var(--amarelo-trena) 20%, var(--branco));
   --foco: var(--verde-formica);
   --grafico: var(--verde-formica);
+  --avatar: color-mix(in oklab, var(--verde-formica) 16%, var(--branco));
 }
 
 /* 3. Nomes disponíveis no Tailwind. As cores de fábrica são removidas de propósito. */
@@ -64,10 +65,11 @@
   --color-marca: var(--marca);
   --color-foco: var(--foco);
   --color-grafico: var(--grafico);
+  --color-avatar: var(--avatar);
 
   --font-sans: var(--fonte-texto), ui-sans-serif, system-ui, sans-serif;
   --font-titulo: var(--fonte-titulo), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-controle: 0.375rem;
-  --radius-cartao: 0.625rem;
+  --radius-controle: 0.5rem;
+  --radius-cartao: 0.875rem;
 }

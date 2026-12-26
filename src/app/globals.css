@@ -3,6 +3,7 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--texto) 25%, transparent) transparent; }
   body { background: var(--fundo); color: var(--texto); font-family: var(--font-sans); }
   h1, h2, h3 { font-family: var(--font-titulo); color: var(--titulo); text-wrap: balance; }
   :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
