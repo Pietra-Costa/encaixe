@@ -1,7 +1,9 @@
-import type { Acabamento, Cor, Desenho, Ferragem, Modulo, Projeto, TipoAmbiente } from '@/esquemas/espaco';
+import type { Acabamento, Cor, Desenho, Estilo, Ferragem, Madeira, Modulo, Projeto, Tampo, TipoAmbiente } from '@/esquemas/espaco';
+
+import { ESTILO } from './materiais';
 
 export type ItemPedido = 'ilha' | 'gavetas' | 'torre' | 'espelho' | 'nicho' | 'mesa' | 'comoda' | 'cama' | 'painel';
-export type Entrada = { tipo: TipoAmbiente; largura: number; altura: number; itens?: ItemPedido[]; acabamento?: Acabamento; cor?: Cor; ferragem?: Ferragem };
+export type Entrada = { tipo: TipoAmbiente; largura: number; altura: number; itens?: ItemPedido[]; acabamento?: Acabamento; cor?: Cor; ferragem?: Ferragem; madeira?: Madeira; tampo?: Tampo; estilo?: Estilo };
 
 export const LARGURA_MINIMA: Record<TipoAmbiente, number> = { cozinha: 1200, quarto: 1000, sala: 1200, banheiro: 500, lavanderia: 800, escritorio: 1000 };
 
@@ -71,7 +73,7 @@ const MODELOS: Record<TipoAmbiente, (L: number, A: number, tem: (i: ItemPedido) 
 };
 
 /** Parte de um modelo do ambiente e ajusta os módulos às medidas e ao que foi pedido. */
-export function montarProjeto({ tipo, largura, altura, itens = [], acabamento, cor, ferragem = 'amortecida' }: Entrada): Projeto {
+export function montarProjeto({ tipo, largura, altura, itens = [], acabamento, cor, ferragem = 'amortecida', madeira, tampo, estilo }: Entrada): Projeto {
   const L = Math.max(largura, LARGURA_MINIMA[tipo]), A = Math.max(altura, 2000);
   const modulos = MODELOS[tipo](L, A, (i) => itens.includes(i)).map((m, i): Modulo => ({ id: `m${i + 1}`, parede: 'fundo', opcional: false, ...m }));
   // Nomes repetidos ganham número, para a pessoa saber qual está trocando.
@@ -80,12 +82,20 @@ export function montarProjeto({ tipo, largura, altura, itens = [], acabamento, c
   // No máximo quatro opcionais, para a trena continuar rápida.
   let opcionais = 0;
   for (const m of [...modulos].reverse()) if (m.opcional && ++opcionais > 4) m.opcional = false;
-  const desenho: Desenho = { modulos, acabamento: acabamento ?? (cor ? 'laca' : 'madeirado'), cor: cor ?? 'verde', ferragem };
+  // Sem escolha explícita, vale o que combina com o estilo pedido.
+  const doEstilo = estilo ? ESTILO[estilo].materiais : {};
+  const desenho: Desenho = {
+    modulos, acabamento: acabamento ?? (cor ? 'laca' : doEstilo.acabamento ?? 'madeirado'), cor: cor ?? doEstilo.cor ?? 'verde', ferragem,
+    madeira: madeira ?? doEstilo.madeira ?? 'freijo', tampo: tampo ?? doEstilo.tampo ?? 'quartzo', estilo: estilo ?? 'moderno',
+  };
   return { ...desenho, original: structuredClone(desenho) };
 }
 
 /** Suspensos ficam acima do balcão: no vão entre os dois cabem mãos e panelas. */
 export const elevacao = (m: Modulo) => (m.tipo === 'aereo' || (m.tipo === 'nicho' && m.altura < 700) ? 1450 : m.tipo === 'painel_tv' ? 500 : m.tipo === 'rack' ? 180 : 0);
+
+/** Distância da parede do fundo, em milímetros. O 3D e a planta usam a mesma. */
+export const recuo = (m: Modulo) => (m.tipo === 'ilha' ? 1550 : m.tipo === 'cama' ? 1150 : 0);
 
 /** Módulos que se encostam na mesma altura não podem se sobrepor nem sair da parede. */
 export function problemasDoProjeto(modulos: Modulo[], largura: number): string[] {
@@ -96,9 +106,13 @@ export function problemasDoProjeto(modulos: Modulo[], largura: number): string[]
     const empilhado = elevacao(a) >= elevacao(b) + b.altura || elevacao(b) >= elevacao(a) + a.altura;
     if (!ladoALado && !empilhado) erros.push(`${a.nome} e ${b.nome} se sobrepõem`);
   }));
+  // O painel fica atrás do rack, mas uma estante alta não passa na frente dele.
+  for (const p of modulos.filter((m) => m.tipo === 'painel_tv')) for (const m of fundo) if (elevacao(m) === 0 && m.altura > 1000 && p.posicao < m.posicao + m.largura && m.posicao < p.posicao + p.largura) erros.push(`${p.nome} e ${m.nome} se sobrepõem`);
   return erros;
 }
-export const semOriginal = ({ modulos, acabamento, cor, ferragem }: Desenho): Desenho => ({ modulos, acabamento, cor, ferragem });
+/** A versão pedida pelo cliente, com a cor e o estilo que ele escolheu depois. */
+export const desenhoCompleto = (p: Projeto): Desenho => ({ ...semOriginal(p.original), cor: p.cor, madeira: p.madeira, estilo: p.estilo });
+export const semOriginal = ({ modulos, acabamento, cor, ferragem, madeira, tampo, estilo }: Desenho): Desenho => ({ modulos, acabamento, cor, ferragem, madeira, tampo, estilo });
 
 /** Os pedidos que deram origem ao desenho, para refazê-lo em outra medida. */
 export function itensDoDesenho({ modulos }: Desenho): ItemPedido[] {
@@ -117,4 +131,4 @@ export function situacaoDosItens(entrada: Entrada, possiveis: ItemPedido[]) {
   return { mudam, inclusos: fixos.filter((i) => presentes.includes(i)), naoCabem: fixos.filter((i) => !presentes.includes(i)) };
 }
 export const refazerProjeto = (d: Desenho, tipo: TipoAmbiente, largura: number, altura: number): Projeto =>
-  montarProjeto({ tipo, largura, altura, itens: itensDoDesenho(d), acabamento: d.acabamento, cor: d.cor, ferragem: d.ferragem });
+  montarProjeto({ tipo, largura, altura, itens: itensDoDesenho(d), acabamento: d.acabamento, cor: d.cor, ferragem: d.ferragem, madeira: d.madeira, tampo: d.tampo, estilo: d.estilo });

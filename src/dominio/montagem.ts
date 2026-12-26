@@ -1,13 +1,13 @@
-import type { Acabamento, Ambiente, Cor, Desenho, Espaco, TipoAmbiente } from '@/esquemas/espaco';
+import type { Ambiente, Desenho, Espaco, TipoAmbiente } from '@/esquemas/espaco';
 import { acharPedido, ErroDeRegra, registrar, type Contexto } from './base';
 import { avancarSePuder } from './funil';
-import { montarProjeto, problemasDoProjeto, semOriginal, type ItemPedido } from './projeto';
+import { montarProjeto, problemasDoProjeto, semOriginal, type Entrada, type ItemPedido } from './projeto';
 import { ROTULO_AMBIENTE } from './rotulos';
 
 /** Medida usada só para desenhar enquanto a de verdade não chega (RN-39). */
 export const PROVISORIA = { altura: 2600, largura: { cozinha: 3000, quarto: 3000, sala: 3000, banheiro: 1400, lavanderia: 1600, escritorio: 2000 } } as const;
 
-export type Montagem = { pedidoId: string; ambienteId?: string; tipo: TipoAmbiente; largura?: number; altura?: number; itens: ItemPedido[]; acabamento?: Acabamento; cor?: Cor; valor?: number; prazo?: string };
+export type Montagem = { pedidoId: string; ambienteId?: string; tipo: TipoAmbiente; largura?: number; altura?: number; itens: ItemPedido[]; valor?: number; prazo?: string } & Pick<Entrada, 'acabamento' | 'cor' | 'madeira' | 'tampo' | 'estilo'>;
 
 export const desenharMontagem = (m: Omit<Montagem, 'pedidoId'>) =>
   montarProjeto({ ...m, largura: m.largura ?? PROVISORIA.largura[m.tipo], altura: m.altura ?? PROVISORIA.altura });
