@@ -7,6 +7,7 @@ import { confirmarMontagem } from '@/app/acoes/projeto';
 import { ConversaLida } from '@/componentes/crm/ConversaLida';
 import { CamposMaterial, type Materiais } from '@/componentes/crm/CamposMaterial';
 import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
+import { OrigemDoCampo } from '@/componentes/crm/OrigemDoCampo';
 import { VisorProjeto } from '@/componentes/movel/VisorProjeto';
 import { AreaTexto } from '@/componentes/ui/AreaTexto';
 import { Aviso } from '@/componentes/ui/Aviso';
@@ -15,10 +16,12 @@ import { Campo } from '@/componentes/ui/Campo';
 import { Dialogo } from '@/componentes/ui/Dialogo';
 import { Marcador } from '@/componentes/ui/Marcador';
 import { Selecao } from '@/componentes/ui/Selecao';
+import { formatarMes } from '@/dominio/datas';
 import { formatarMedida, formatarMoeda, lerMedida, lerMoeda } from '@/dominio/formato';
-import { pegar, pegarItens, pegarMateriais, perguntaPara, ROTULO_ITEM, type Leitura } from '@/dominio/leitura';
+import { pegar, pegarItens, pegarMateriais, perguntaPara, ROTULO_ITEM, type CampoLido, type Leitura, type Sugestao } from '@/dominio/leitura';
 import { desenharMontagem, PROVISORIA } from '@/dominio/montagem';
 import { temTampo } from '@/dominio/lista';
+import { origemDe } from '@/dominio/origem';
 import { situacaoDosItens, type ItemPedido } from '@/dominio/projeto';
 import { ROTULO_AMBIENTE } from '@/dominio/rotulos';
 import type { Ambiente, Canal, Mensagem, TipoAmbiente } from '@/esquemas/espaco';
@@ -31,7 +34,8 @@ const nomes = (l: ItemPedido[]) => l.map((i) => ROTULO_ITEM[i].toLowerCase()).jo
 /** RN-37 a RN-40: sugere a partir da conversa, mostra de onde tirou e só salva quando a loja confirma. */
 export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente, valorAtual }: Props) {
   const router = useRouter(), nome = cliente.nome.split(' ')[0]!;
-  const conhecida = (m: 'largura' | 'altura') => pegar(leitura, m) ?? (ambiente?.[m]?.origem === 'provisoria' ? undefined : ambiente?.[m]?.valor);
+  // O que a loja mediu vale mais do que o que a pessoa disse.
+  const conhecida = (m: 'largura' | 'altura') => (ambiente?.[m]?.origem === 'loja' ? ambiente[m].valor : pegar(leitura, m)) ?? (ambiente?.[m]?.origem === 'provisoria' ? undefined : ambiente?.[m]?.valor);
   const texto = (mm?: number) => (mm ? formatarMedida(mm) : '');
   const lido = pegar(leitura, 'ambiente');
   const [tipo, setTipo] = useState<TipoAmbiente>(ambiente?.tipo ?? lido ?? 'cozinha');
@@ -39,6 +43,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
   const [itens, setItens] = useState<ItemPedido[]>(pegarItens(leitura));
   const [materiais, setMateriais] = useState<Materiais>(() => { const { acabamento, cor, madeira, tampo, estilo } = desenharMontagem({ tipo: 'cozinha', itens: [], ...pegarMateriais(leitura) }); return { acabamento, cor, madeira, tampo, estilo }; });
   const valorLido = pegar(leitura, 'valor') ?? valorAtual, [valor, setValor] = useState(valorLido ? formatarMoeda(valorLido) : '');
+  const prazo = pegar(leitura, 'prazo'), [comPrazo, setComPrazo] = useState(true);
   const [rodada, setRodada] = useState(0), [erro, setErro] = useState(''), [salvando, iniciar] = useTransition();
 
   const mmLargura = lerMedida(largura) ?? undefined, mmAltura = lerMedida(altura) ?? undefined;
@@ -51,7 +56,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
   const { mudam, inclusos, naoCabem } = useMemo(() => situacaoDosItens({ tipo, largura: L ?? PROVISORIA.largura[tipo], altura: A ?? PROVISORIA.altura, itens: itensUsados }, ITENS[tipo]), [tipo, L, A, itensUsados]);
   const confirmar = () => iniciar(async () => {
     try {
-      const r = await confirmarMontagem({ pedidoId, ambienteId: ambiente?.id, tipo, largura: L, altura: A, itens: itensUsados, ...materiais, valor: valor ? lerMoeda(valor) ?? undefined : undefined, prazo: pegar(leitura, 'prazo') });
+      const r = await confirmarMontagem({ pedidoId, ambienteId: ambiente?.id, tipo, largura: L, altura: A, itens: itensUsados, ...materiais, valor: valor ? lerMoeda(valor) ?? undefined : undefined, prazo: comPrazo ? prazo : undefined });
       if (r.ok) router.push(`/pedidos/${pedidoId}/projeto?ambiente=${r.id}`); else setErro(r.erro);
     } catch { setErro('Não foi possível salvar. Confira a internet e tente de novo.'); }
   });
@@ -61,6 +66,11 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
     </Dialogo>
   );
   const achou = leitura.sugestoes.length;
+  // A origem só aparece enquanto o campo guarda o que a pessoa disse. Se a loja mudar, ela some.
+  const origem = (campo: CampoLido, atual: Sugestao['valor'] | null | undefined) => { const o = atual == null ? undefined : origemDe(leitura, mensagens, campo, atual); return o && <OrigemDoCampo origem={o} />; };
+  const daMedida = (m: 'largura' | 'altura', atual?: number) => (ambiente?.[m]?.origem === 'loja' && ambiente[m].valor === atual ? 'Conferida pela loja.' : origem(m, atual));
+  const origens = Object.fromEntries((['estilo', 'acabamento', 'tampo', 'cor', 'madeira'] as const).map((c) => [c, origem(c, materiais[c])]));
+  if (materiais.acabamento === 'madeirado' && origens.madeira) delete origens.acabamento;
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[15rem_minmax(0,1fr)_18rem] 2xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
@@ -76,21 +86,21 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
 
       <section aria-labelledby="titulo-lido" className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
         <h2 id="titulo-lido" className="text-xl font-bold">{achou ? 'O que entendi da conversa' : 'Conte como vai ser'}</h2>
-        <p className="mb-4 text-texto-suave">{achou ? 'Confira e corrija. Nada é salvo antes de você confirmar.' : 'Não achei detalhes nas mensagens. Preencha o que souber.'}</p>
+        <p className="mb-4 text-texto-suave">{achou ? 'Confira cada item. O que não mostra a frase da pessoa é sugestão minha. Nada é salvo antes de você confirmar.' : 'Não achei detalhes nas mensagens. Preencha o que souber.'}</p>
         <div className="grid gap-4">
-          <Selecao rotulo="Ambiente" required opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => setTipo(e.target.value as TipoAmbiente)} />
+          <Selecao rotulo="Ambiente" required ajuda={origem('ambiente', tipo)} opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => setTipo(e.target.value as TipoAmbiente)} />
           <div className="grid grid-cols-2 items-start gap-3">
-            <div><Campo rotulo="Largura" required placeholder="3,20 m" value={largura} onChange={(e) => setLargura(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
-            <div><Campo rotulo="Altura" required placeholder="2,60 m" value={altura} onChange={(e) => setAltura(e.target.value)} erro={erroAltura ?? (altura ? undefined : 'Falta a altura')} />{!altura && perguntar('altura')}</div>
+            <div><Campo rotulo="Largura" required ajuda={daMedida('largura', L)} placeholder="3,20 m" value={largura} onChange={(e) => setLargura(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
+            <div><Campo rotulo="Altura" required ajuda={daMedida('altura', A)} placeholder="2,60 m" value={altura} onChange={(e) => setAltura(e.target.value)} erro={erroAltura ?? (altura ? undefined : 'Falta a altura')} />{!altura && perguntar('altura')}</div>
           </div>
           {mudam.length > 0 && (
-            <fieldset><legend className="mb-1 font-semibold">Incluir no projeto</legend><div className="grid grid-cols-2">{mudam.map((i) => <Marcador key={i} rotulo={ROTULO_ITEM[i]} checked={itens.includes(i)} onChange={(e) => setItens(e.target.checked ? [...itens, i] : itens.filter((x) => x !== i))} />)}</div></fieldset>
+            <fieldset><legend className="mb-1 font-semibold">Incluir no projeto</legend><div className="grid">{mudam.map((i) => <Marcador key={i} rotulo={ROTULO_ITEM[i]} ajuda={itens.includes(i) && origem('item', i)} checked={itens.includes(i)} onChange={(e) => setItens(e.target.checked ? [...itens, i] : itens.filter((x) => x !== i))} />)}</div></fieldset>
           )}
           {inclusos.length > 0 && <p className="text-texto-suave">Já vem no projeto: {nomes(inclusos)}.</p>}
           {naoCabem.some((i) => itens.includes(i)) && <Aviso titulo={`Não cabe nesta parede: ${nomes(naoCabem.filter((i) => itens.includes(i)))}`} />}
-          <CamposMaterial valor={materiais} comTampo={desenho.modulos.some(temTampo)} aoMudar={(m) => setMateriais({ ...materiais, ...m })} />
-          <Campo rotulo="Quanto quer gastar" placeholder="15 mil" value={valor} onChange={(e) => setValor(e.target.value)} erro={erroValor} />
-          {leitura.conflitos.length > 0 && <Aviso titulo="A pessoa mudou de ideia">Usei a informação mais recente. Antes ela tinha dito: {leitura.conflitos.map(({ descartado: d }) => mensagens.find((m) => m.id === d.mensagemId)?.texto.slice(d.inicio, d.fim)).filter(Boolean).join(', ')}.</Aviso>}
+          <CamposMaterial valor={materiais} comTampo={desenho.modulos.some(temTampo)} origens={origens} aoMudar={(m) => setMateriais({ ...materiais, ...m })} />
+          <Campo rotulo="Quanto quer gastar" ajuda={origem('valor', valor ? lerMoeda(valor) : undefined)} placeholder="15 mil" value={valor} onChange={(e) => setValor(e.target.value)} erro={erroValor} />
+          {prazo && <Marcador rotulo={`Prazo: ${formatarMes(prazo)}`} ajuda={origem('prazo', prazo)} checked={comPrazo} onChange={(e) => setComPrazo(e.target.checked)} />}
           {(!L || !A) && <p className="text-texto-suave">Vou desenhar com {!L && `${formatarMedida(PROVISORIA.largura[tipo])} de largura`}{!L && !A && ' e '}{!A && `${formatarMedida(PROVISORIA.altura)} de altura`} até a medida certa chegar. A proposta só sai com as duas.</p>}
           {erro && <Aviso tom="alerta" titulo={erro} />}
           <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>Usar este projeto</Botao></div>
