@@ -20,6 +20,9 @@ export function formatarDia(dia: string, hoje: string): string {
   if (distancia === 1) return 'amanhã';
   return curta.format(new Date(`${dia}T12:00:00Z`));
 }
+const semana = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long' });
+/** "Segunda", sem o "feira". */
+export const nomeDoDia = (dia: string) => { const n = semana.format(new Date(`${dia}T12:00:00Z`)).split('-')[0]!; return n[0]!.toUpperCase() + n.slice(1); };
 export function formatarEspera(desde: string, agora: Date): string {
   const min = Math.max(1, Math.floor((agora.getTime() - Date.parse(desde)) / 60_000));
   if (min < 60) return `${min} min`;
