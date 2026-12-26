@@ -1,9 +1,9 @@
 import { useId, type ComponentProps } from 'react';
 import { estiloEntrada, idDaNota, MolduraCampo, type PropsMoldura } from './MolduraCampo';
 
-type PropsSelecao = ComponentProps<'select'> & PropsMoldura & { opcoes: Record<string, string>; vazio?: string };
+type PropsSelecao = ComponentProps<'select'> & PropsMoldura & { opcoes: Record<string, string>; vazio?: string; semBorda?: boolean };
 
-export function Selecao({ rotulo, rotuloOculto, ajuda, erro, id, className, required, opcoes, vazio, ...resto }: PropsSelecao) {
+export function Selecao({ rotulo, rotuloOculto, ajuda, erro, id, className, required, opcoes, vazio, semBorda, ...resto }: PropsSelecao) {
   const gerado = useId();
   const idCampo = id ?? gerado;
   return (
@@ -13,7 +13,7 @@ export function Selecao({ rotulo, rotuloOculto, ajuda, erro, id, className, requ
         required={required}
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro || ajuda ? idDaNota(idCampo) : undefined}
-        className={estiloEntrada({ comErro: Boolean(erro) })}
+        className={estiloEntrada({ comErro: Boolean(erro), semBorda })}
         {...resto}
       >
         {vazio !== undefined && <option value="">{vazio}</option>}

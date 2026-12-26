@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export const estiloEntrada = cva(
   'min-h-11 w-full rounded-controle border bg-superficie px-3 text-base text-texto placeholder:text-texto-suave disabled:opacity-55',
-  { variants: { comErro: { true: 'border-alerta', false: 'border-borda-campo' } } },
+  { variants: { comErro: { true: 'border-alerta', false: 'border-borda-campo' }, semBorda: { true: 'border-transparent bg-transparent text-sm font-semibold' } } },
 );
 
 /** rotuloOculto: só leitores de tela recebem o rótulo. Use quando o contexto já explica o campo. */
