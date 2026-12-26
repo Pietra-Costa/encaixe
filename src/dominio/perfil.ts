@@ -1,3 +1,5 @@
+/** Guarda se o menu está aberto. Só muda a aparência. */
+export const COOKIE_MENU = 'encaixe_menu';
 export const PERFIS = {
   rute: { nome: 'Rute', papel: 'Atende e vende' },
   nivaldo: { nome: 'Nivaldo', papel: 'Dono, define preços' },

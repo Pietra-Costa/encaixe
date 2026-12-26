@@ -8,12 +8,13 @@ const estiloBotao = cva(
     variants: {
       variante: {
         principal: 'border-acao bg-acao text-sobre-acao enabled:hover:border-acao-forte enabled:hover:bg-acao-forte',
-        secundario: 'border-borda-campo bg-superficie text-texto hover:bg-superficie-suave',
+        escolhido: 'border-inverso bg-inverso text-sobre-inverso hover:bg-inverso-suave',
+        secundario: 'border-borda bg-superficie text-texto hover:bg-superficie-suave',
         discreto: 'border-transparent bg-transparent text-texto hover:bg-superficie-suave',
-        inverso: 'border-transparent bg-transparent text-sobre-inverso hover:bg-inverso-suave',
         perigo: 'border-alerta bg-alerta text-sobre-estado enabled:hover:opacity-90',
       },
       tamanho: {
+        icone: 'size-10',
         compacto: 'min-h-10 px-3 text-sm',
         normal: 'min-h-11 px-4 text-base',
         grande: 'min-h-13 px-6 text-lg',
