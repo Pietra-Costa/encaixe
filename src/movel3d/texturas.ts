@@ -37,6 +37,15 @@ export const pedra = () => pintar(512, (u, v) => {
   const grao = ruido(u * 230, v * 230, 230, 230) > .9 ? -16 : 0;
   return [226 + n + grao, 223 + n + grao, 216 + n + grao];
 });
+export const granito = () => pintar(512, (u, v) => {
+  const n = ruido(u * 90, v * 90, 90, 90), g = ruido(u * 200, v * 200, 200, 200), k = n > .72 ? 46 : n < .25 ? -34 : 0;
+  return [104 + k + g * 22, 106 + k + g * 22, 106 + k + g * 22];
+});
+export const marmore = () => pintar(512, (u, v) => {
+  const onda = ruido(u * 4, v * 4, 4, 4) * 2.4 + ruido(u * 13, v * 13, 13, 13) * .5;
+  const veio = Math.pow(1 - Math.abs(Math.sin((u * 2 + v + onda) * Math.PI)), 7), n = ruido(u * 5, v * 5, 5, 5) * 9;
+  return [230 + n - veio * 78, 228 + n - veio * 76, 224 + n - veio * 70];
+});
 export const piso = () => pintar(512, (u, v) => {
   const n = ruido(u * 5, v * 5, 5, 5) * 14 + ruido(u * 24, v * 24, 24, 24) * 6;
   const junta = u < .0028 || v < .0028;

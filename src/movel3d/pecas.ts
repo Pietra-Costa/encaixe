@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CORES_LACA, HEX } from '@/dominio/materiais';
-import { elevacao } from '@/dominio/projeto';
+import { CORES_LACA, ESTILO, HEX, MADEIRA, usaCor } from '@/dominio/materiais';
+import { elevacao, recuo } from '@/dominio/projeto';
 import type { Desenho, Modulo } from '@/esquemas/espaco';
 import * as T from './texturas';
 
@@ -17,7 +17,8 @@ function criarMateriais() {
     frente: new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
     madeira: new THREE.MeshStandardMaterial({ map: mad, roughness: 0.62 }),
     corpo: new THREE.MeshStandardMaterial({ color: '#ECEAE4', roughness: 0.6 }),
-    pedra: new THREE.MeshStandardMaterial({ map: T.pedra(), roughness: 0.28 }),
+    pedra: new THREE.MeshStandardMaterial({ roughness: 0.28 }),
+    puxador: new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.6 }),
     preto: new THREE.MeshStandardMaterial({ color: '#191B1C', roughness: 0.38, metalness: 0.6 }),
     vidro: new THREE.MeshPhysicalMaterial({ color: '#0B0D0E', roughness: 0.08, clearcoat: 1 }),
     inox: new THREE.MeshStandardMaterial({ color: '#B9BCBC', roughness: 0.3, metalness: 1 }),
@@ -42,13 +43,26 @@ function criarMateriais() {
 let guardados: ReturnType<typeof criarMateriais> | undefined;
 const M = () => (guardados ??= criarMateriais());
 
-export function pintarFrente({ acabamento, cor }: Pick<Desenho, 'acabamento' | 'cor'>) {
-  const { frente, mad } = M();
+const pedras = new Map<Desenho['tampo'], THREE.Texture>();
+const texturaDoTampo = (t: Desenho['tampo']) => {
+  if (t === 'madeira') return M().mad;
+  if (!pedras.has(t)) pedras.set(t, t === 'granito' ? T.granito() : t === 'marmore' ? T.marmore() : T.pedra());
+  return pedras.get(t)!;
+};
+let jeito: (typeof ESTILO)[Desenho['estilo']] = ESTILO.moderno;
+/** Os móveis de uma cena dividem os materiais, então basta pintar uma vez. */
+function pintar({ acabamento, cor, madeira, tampo, estilo }: Desenho) {
+  const { frente, mad, pedra, puxador, madeira: detalhe } = M(), tom = MADEIRA[madeira].tom;
+  jeito = ESTILO[estilo];
   frente.map = acabamento === 'madeirado' ? mad : null;
-  frente.color.set(acabamento === 'laca' ? CORES_LACA[cor].hex : acabamento === 'branco' ? HEX.branco : '#FFFFFF');
-  frente.roughness = acabamento === 'laca' ? 0.42 : acabamento === 'branco' ? 0.5 : 0.6;
-  frente.clearcoat = acabamento === 'laca' ? 0.25 : 0;
-  frente.needsUpdate = true;
+  if (acabamento === 'madeirado') frente.color.setRGB(...tom); else frente.color.set(usaCor(acabamento) ? CORES_LACA[cor].hex : acabamento === 'vidro' ? HEX.reflexo : HEX.branco);
+  frente.roughness = { laca: 0.42, branco: 0.5, colorido: 0.62, madeirado: 0.6, vidro: 0.1 }[acabamento];
+  frente.metalness = acabamento === 'vidro' ? 0.45 : 0;
+  frente.clearcoat = acabamento === 'laca' ? 0.25 : acabamento === 'vidro' ? 1 : 0;
+  detalhe.color.setRGB(...tom);
+  pedra.map = texturaDoTampo(tampo); pedra.roughness = tampo === 'madeira' ? 0.55 : 0.28;
+  puxador.color.set(jeito.puxador === 'dourado' ? HEX.dourado : HEX.metal);
+  for (const m of [frente, pedra]) m.needsUpdate = true;
 }
 
 // Mapeia a textura em metros reais, para o veio não esticar em peças grandes.
@@ -74,10 +88,22 @@ function cilindro(r1: number, r2: number, h: number, mat: THREE.Material, x: num
 }
 const novo = (): Pecas => ({ grupo: new THREE.Group(), moveis: [] });
 
+/** Moldura ou ripas por cima da porta lisa, conforme o estilo. */
+function decorar(alvo: THREE.Group, w: number, h: number, x: number) {
+  const { frente } = M(), z = ESP / 2 + 0.003, b = Math.min(0.055, w * 0.2, h * 0.24);
+  if (jeito.frente === 'moldura') for (const k of [-1, 1]) alvo.add(caixa(w - FOLGA, b, 0.007, frente, x, k * (h / 2 - b / 2 - FOLGA / 2), z, 0), caixa(b, h - b * 2, 0.007, frente, x + k * (w / 2 - b / 2 - FOLGA / 2), 0, z, 0));
+  if (jeito.frente !== 'ripada') return;
+  const n = Math.max(3, Math.round(w / 0.04)), passo = (w - FOLGA) / n, ripas = new THREE.InstancedMesh(emMetros(new THREE.BoxGeometry(passo * 0.62, h - FOLGA, 0.009)), frente, n), mt = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) ripas.setMatrixAt(i, mt.makeTranslation(x - w / 2 + FOLGA / 2 + (i + 0.5) * passo, 0, z + 0.001));
+  alvo.add(comSombra(ripas));
+}
+/** Sem puxador, uma cava escura na borda por onde a mão entra. */
+const cava = (w: number, h: number, x: number, y: number) => caixa(w, h, 0.002, M().rodape, x, y, ESP / 2 + 0.001, 0);
+
 type Armario = { w: number; h: number; d: number; tipo?: Modulo['interior']; qtd?: number; puxador?: 'topo' | 'baixo' | 'meio'; rodape?: boolean; espelho?: boolean };
 /** Medidas em metros, fundo em z = 0 e base em y = 0. */
 function armario({ w, h, d, tipo = 'portas', qtd = Math.max(1, Math.ceil(w / 0.5)), puxador = 'topo', rodape = true, espelho = false }: Armario): Pecas {
-  const { grupo: g, moveis } = novo(), { corpo, preto, frente } = M();
+  const { grupo: g, moveis } = novo(), { corpo, frente, puxador: metal } = M(), semPuxador = jeito.puxador === 'cava';
   const y0 = rodape ? RODAPE : 0, alt = h - y0, corpoD = d - ESP, casca = tipo === 'aberto' ? frente : corpo;
   g.add(caixa(ESP, alt, corpoD, casca, -w / 2 + ESP / 2, y0 + alt / 2, corpoD / 2, 0), caixa(ESP, alt, corpoD, casca, w / 2 - ESP / 2, y0 + alt / 2, corpoD / 2, 0),
     caixa(w - ESP * 2, ESP, corpoD, casca, 0, y0 + ESP / 2, corpoD / 2, 0), caixa(w - ESP * 2, alt, 0.006, casca, 0, y0 + alt / 2, 0.003, 0));
@@ -93,10 +119,14 @@ function armario({ w, h, d, tipo = 'portas', qtd = Math.max(1, Math.ceil(w / 0.5
       const esq = qtd === 1 || i % 2 === 0, eixo = new THREE.Group(), s = esq ? 1 : -1;
       eixo.position.set(-w / 2 + (esq ? i : i + 1) * pw, y0 + alt / 2, corpoD + ESP / 2);
       eixo.add(caixa(pw - FOLGA, alt - FOLGA, ESP, frente, (s * pw) / 2, 0, 0));
-      if (espelho) eixo.add(caixa(pw - 0.03, alt - 0.03, 0.004, M().espelho, (s * pw) / 2, 0, ESP / 2 + 0.002, 0));
+      if (!espelho) decorar(eixo, pw, alt, (s * pw) / 2);
+      else eixo.add(caixa(pw - 0.03, alt - 0.03, 0.004, M().espelho, (s * pw) / 2, 0, ESP / 2 + 0.002, 0));
       const py = puxador === 'topo' ? alt / 2 - 0.13 : puxador === 'baixo' ? -alt / 2 + 0.13 : -alt / 2 + 0.95, ph = puxador === 'meio' ? 0.4 : 0.16;
-      eixo.add(caixa(0.01, ph, 0.012, preto, s * (pw - 0.035), py, ESP / 2 + 0.02));
-      for (const k of [-1, 1]) eixo.add(caixa(0.008, 0.008, 0.02, preto, s * (pw - 0.035), py + k * ph * 0.38, ESP / 2 + 0.008, 0));
+      if (semPuxador) eixo.add(puxador === 'meio' ? cava(0.014, alt * 0.5, s * (pw - 0.01), 0) : cava(pw - FOLGA, 0.014, (s * pw) / 2, (puxador === 'topo' ? 1 : -1) * (alt / 2 - 0.009)));
+      else {
+        eixo.add(caixa(0.01, ph, 0.012, metal, s * (pw - 0.035), py, ESP / 2 + 0.02));
+        for (const k of [-1, 1]) eixo.add(caixa(0.008, 0.008, 0.02, metal, s * (pw - 0.035), py + k * ph * 0.38, ESP / 2 + 0.008, 0));
+      }
       moveis.push({ abrir: (t) => { eixo.rotation.y = -s * t * 1.45; } });
       g.add(eixo);
     }
@@ -106,7 +136,8 @@ function armario({ w, h, d, tipo = 'portas', qtd = Math.max(1, Math.ceil(w / 0.5
     partes.forEach((parte, i) => {
       const gh = alt * parte, gav = new THREE.Group(), z0 = corpoD + ESP / 2;
       y -= gh; gav.position.set(0, y + gh / 2, z0);
-      gav.add(caixa(w - FOLGA, gh - FOLGA, ESP, frente), caixa(Math.min(0.3, w * 0.4), 0.01, 0.012, preto, 0, gh / 2 - 0.045, ESP / 2 + 0.02), caixa(w - 0.06, 0.012, corpoD - 0.05, corpo, 0, -gh / 2 + 0.03, -corpoD / 2, 0));
+      decorar(gav, w, gh, 0);
+      gav.add(caixa(w - FOLGA, gh - FOLGA, ESP, frente), semPuxador ? cava(w - FOLGA, 0.014, 0, gh / 2 - 0.009) : caixa(Math.min(0.3, w * 0.4), 0.01, 0.012, metal, 0, gh / 2 - 0.045, ESP / 2 + 0.02), caixa(w - 0.06, 0.012, corpoD - 0.05, corpo, 0, -gh / 2 + 0.03, -corpoD / 2, 0));
       for (const k of [-1, 1]) gav.add(caixa(0.012, gh * 0.55, corpoD - 0.05, corpo, k * (w / 2 - 0.03), -gh * 0.1, -corpoD / 2, 0));
       moveis.push({ abrir: (t) => { gav.position.z = z0 + t * Math.min(0.4, corpoD * 0.7) * (1 - i * 0.27); } });
       g.add(gav);
@@ -256,27 +287,37 @@ function construir(m: Modulo): Pecas {
   }
 }
 
+/** Junta vizinhos encostados: o tampo e a luz param onde uma torre entra no meio. */
+function trechos(lista: Modulo[]): Modulo[][] {
+  const grupos: Modulo[][] = [];
+  for (const m of [...lista].sort((a, b) => a.posicao - b.posicao)) {
+    const ultimo = grupos.at(-1), fim = ultimo?.at(-1);
+    if (ultimo && fim && m.posicao - (fim.posicao + fim.largura) <= 2) ultimo.push(m); else grupos.push([m]);
+  }
+  return grupos;
+}
+
 export type Montado = { raiz: THREE.Group; pecas: { id: string; grupo: THREE.Group; y: number }[]; moveis: Movel[] };
 /** Os módulos entram na ordem do projeto: primeiro a base, depois os suspensos e a ilha. */
 export function montar(desenho: Desenho, largura: number): Montado {
   semente = 1;
-  pintarFrente(desenho);
+  pintar(desenho);
   const raiz = new THREE.Group(), pecas: Montado['pecas'] = [], moveis: Movel[] = [], L = largura / 1000;
   const x = (m: Modulo) => -L / 2 + (m.posicao + m.largura / 2) / 1000;
   const por = (id: string, grupo: THREE.Group, y: number, z = 0, px?: number) => { grupo.position.set(px ?? grupo.position.x, y, z); raiz.add(grupo); pecas.push({ id, grupo, y }); };
   const balcoes = desenho.modulos.filter((m) => m.tipo === 'balcao');
-  desenho.modulos.forEach((m, i) => {
+  desenho.modulos.forEach((m) => {
     const p = construir(m), cooktop = balcoes.find((b) => b.equipamento === 'cooktop' && b.posicao === m.posicao);
     if (m.tipo === 'aereo' && cooktop) p.grupo.add(caixa(0.6, 0.03, 0.3, M().inox, 0, -0.016, 0.17));
     moveis.push(...p.moveis);
-    por(m.id, p.grupo, elevacao(m) / 1000, m.tipo === 'ilha' ? 1.55 : m.tipo === 'cama' ? 1.15 : 0, x(m));
-    if (balcoes.length && m === balcoes.at(-1) && i >= 0) { const b = bancada(balcoes, x); por('tampo', b, b.position.y); }
+    por(m.id, p.grupo, elevacao(m) / 1000, recuo(m) / 1000, x(m));
+    if (m === balcoes.at(-1)) trechos(balcoes).forEach((t, i) => { const b = bancada(t, x); por(`tampo${i}`, b, b.position.y); });
   });
   const aereos = desenho.modulos.filter((m) => m.tipo === 'aereo' && !m.equipamento && balcoes.some((b) => b.posicao === m.posicao && b.equipamento !== 'cooktop'));
-  if (aereos.length) {
-    const a = Math.min(...aereos.map((m) => x(m) - m.largura / 2000)), b = Math.max(...aereos.map((m) => x(m) + m.largura / 2000)), led = new THREE.Group(), brilho = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.5), M().halo);
-    brilho.position.set(0, -0.25, 0.012); led.add(caixa(b - a - 0.02, 0.006, 0.012, M().luz, 0, 0, 0.05, 0), brilho); por('luz', led, 1.446, 0, (a + b) / 2);
-  }
+  trechos(aereos).forEach((t, i) => {
+    const a = x(t[0]!) - t[0]!.largura / 2000, b = x(t.at(-1)!) + t.at(-1)!.largura / 2000, led = new THREE.Group(), brilho = new THREE.Mesh(new THREE.PlaneGeometry(b - a, 0.5), M().halo);
+    brilho.position.set(0, -0.25, 0.012); led.add(caixa(b - a - 0.02, 0.006, 0.012, M().luz, 0, 0, 0.05, 0), brilho); por(`luz${i}`, led, 1.446, 0, (a + b) / 2);
+  });
   return { raiz, pecas, moveis };
 }
 
