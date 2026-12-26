@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerConversa, pegar, pegarItens, type CampoLido } from '@/dominio/leitura';
+import { origemDe } from '@/dominio/origem';
 import type { Mensagem } from '@/esquemas/espaco';
 import { AGORA, novoEspaco } from './apoio';
 
@@ -59,4 +60,18 @@ describe('conversa', () => {
     expect(l.conflitos).toMatchObject([{ campo: 'largura', descartado: { valor: 3200 } }]);
   });
   it('ignora o que a loja escreveu', () => expect(lerConversa([msg('Que tal uma ilha azul de 2 m?', 0, 'rute')], AGORA).sugestoes).toEqual([]));
+});
+
+describe('origem de cada campo', () => {
+  const origem = (campo: CampoLido, ...t: string[]) => origemDe(ler(...t), t.map((x, i) => msg(x, i)), campo);
+  it('mostra a frase e o canal, sem cortar o número', () => {
+    expect(origem('largura', 'Oi! A parede tem 3,20 m. Obrigada.')).toEqual({ canal: 'whatsapp', trecho: 'A parede tem 3,20 m', incerta: false, antes: [] });
+  });
+  it('encurta frase longa sem partir palavra', () => {
+    expect(origem('item', 'Queria muito, muito mesmo, desde sempre uma ilha bem grande no meio da cozinha nova')!.trecho).toBe('…mesmo, desde sempre uma ilha bem grande no meio da…');
+  });
+  it.each(['tenho uns 15 mil', 'acho que 15 mil', '15 mil, mais ou menos', 'por volta de R$ 15.000'])('"%s" é estimativa', (t) => expect(origem('valor', t)!.incerta).toBe(true));
+  it.each(['tenho 15 mil', 'no máximo 15 mil', 'acho lindo, tenho 15 mil'])('"%s" não é', (t) => expect(origem('valor', t)!.incerta).toBe(false));
+  it('RN-38: diz o que a pessoa tinha dito antes', () => expect(origem('largura', 'a parede tem 3,20 m', 'medi de novo: são 3,05 m')!.antes).toEqual(['3,20 m']));
+  it('sem mensagem, não inventa origem', () => expect(origem('altura', 'quero uma cozinha')).toBeUndefined());
 });

@@ -9,7 +9,7 @@ export type Sugestao = { [C in CampoLido]: { campo: C; valor: Valores[C]; mensag
 export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[] };
 
 /** Tira acentos sem mudar a posição das letras. */
-const simples = (t: string) => Array.from({ length: t.length }, (_, i) => t.charAt(i).normalize('NFD').charAt(0).toLowerCase() || ' ').join('');
+export const simples = (t: string) => Array.from({ length: t.length }, (_, i) => t.charAt(i).normalize('NFD').charAt(0).toLowerCase() || ' ').join('');
 
 const AMBIENTES: [TipoAmbiente, RegExp][] = [
   ['cozinha', /\b(?:co[zs]inha|cosina)s?\b/g],

@@ -3,6 +3,8 @@ const DIA_MS = 86_400_000;
 const partesDia = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' });
 
 /** Dia no calendário da loja, como 2026-12-26. */
+/** "2027-03-01" vira "março de 2027". */
+export const formatarMes = (dia: string) => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(dia));
 export const diaDe = (data: Date) => partesDia.format(data);
 export const somarDias = (dia: string, dias: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + dias * DIA_MS).toISOString().slice(0, 10);
 export const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / DIA_MS);
