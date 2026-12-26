@@ -6,6 +6,7 @@ import { medirTrena, precificar, salvarDesenho, type Precificacao } from '@/app/
 import { CamposMaterial, type Materiais } from '@/componentes/crm/CamposMaterial';
 import { Trena } from '@/componentes/crm/Trena';
 import { VisorProjeto } from '@/componentes/movel/VisorProjeto';
+import { Abas } from '@/componentes/ui/Abas';
 import { Aviso } from '@/componentes/ui/Aviso';
 import { Botao } from '@/componentes/ui/Botao';
 import { Marcador } from '@/componentes/ui/Marcador';
@@ -65,10 +66,46 @@ export function SecaoEditor({ pedidoId, ambienteId, titulo, nome, projeto, largu
     try { const r = await salvarDesenho({ pedidoId, ambienteId, desenho }); if (!r.ok) return setErro(r.erro); setErro(''); setSalvo(true); if (depois) router.push(depois); } catch { setErro('Não foi possível salvar. Confira a internet e tente de novo.'); }
   });
 
+  const abaPreco = (
+    <section aria-label="Trena de orçamento" className="grid gap-3">
+      <Trena minimo={degraus[0]!.preco} maximo={degraus.at(-1)!.preco} valor={alvo} desejado={valorPretendido} nome={nome} aoMudar={puxar} />
+      <fieldset>
+        <legend className="font-semibold">Não mexer em <span className="font-normal text-texto-suave">(até 2)</span></legend>
+        <div className="flex flex-wrap gap-x-4">{itensProtegiveis(original).map((i) => <Marcador key={i.id} rotulo={i.nome} checked={protegidos.includes(i.id)} disabled={!protegidos.includes(i.id) && protegidos.length >= 2} onChange={(e) => proteger(i.id, e.target.checked)} />)}</div>
+      </fieldset>
+      {naoCoube && <Aviso tom="alerta" titulo="Não cabe nesse valor">O menor possível, sem mexer no que você protegeu, é {formatarMoeda(degraus[0]!.preco)}.</Aviso>}
+      {trocas && trocas.length > 0 && (
+        <div className="rounded-cartao bg-superficie-suave p-4">
+          <p className="font-semibold">O que mudou para caber</p>
+          <ul className="mt-1">{trocas.map((t) => <li key={t.texto} className="flex justify-between gap-3 border-t border-borda py-1.5 first:border-0"><span>{t.texto}</span><span className="shrink-0 tabular-nums">{diferenca(t.diferenca)}</span></li>)}</ul>
+          <Botao variante="secundario" tamanho="compacto" onClick={() => puxar(degraus.at(-1)!.preco)} className="mt-2">Voltar ao que foi pedido</Botao>
+        </div>
+      )}
+    </section>
+  );
+  const abaMoveis = (
+    <fieldset disabled={fechado} className="grid gap-4">
+      <legend className="sr-only">Móveis e materiais</legend>
+      <CamposMaterial valor={desenho} comTampo={desenho.modulos.some(temTampo)} aoMudar={mudarMateriais} />
+      <Selecao rotulo="Ferragem" required opcoes={ROTULO_FERRAGEM} value={desenho.ferragem} onChange={(e) => mudar({ ferragem: e.target.value as Ferragem })} />
+      <ul className="border-t border-borda">
+        {original.modulos.map((m) => {
+          const atual = desenho.modulos.find((d) => d.id === m.id), trocavel = atual && ['balcao', 'rack', 'nicho'].includes(m.tipo) && m.equipamento !== 'lavadora';
+          return (
+            <li key={m.id} className="flex min-h-12 items-center justify-between gap-2 border-b border-borda py-1">
+              <Marcador rotulo={`${m.nome}, ${Math.round(m.largura / 10)} cm`} checked={Boolean(atual)} disabled={Boolean(atual) && desenho.modulos.length === 1} onChange={(e) => ligar(m, e.target.checked)} />
+              {trocavel && <select aria-label={`Interior: ${m.nome}`} value={atual.interior} onChange={(e) => trocarModulo(m.id, e.target.value as Modulo['interior'])} className="min-h-10 rounded-controle border border-borda-campo bg-superficie px-2"><option value="portas">Portas</option><option value="gavetas">Gavetas</option><option value="aberto">Aberto</option></select>}
+            </li>
+          );
+        })}
+      </ul>
+    </fieldset>
+  );
+
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <div className="min-w-0 lg:sticky lg:top-5 lg:self-start">
-        <VisorProjeto desenho={desenho} largura={largura} altura={altura} titulo={titulo} aoMover={fechado ? undefined : (modulos) => mudar({ modulos })} className="h-[44dvh] min-h-72 rounded-cartao lg:h-[calc(100dvh-11rem)]" />
+        <VisorProjeto desenho={desenho} largura={largura} altura={altura} titulo={titulo} aoMover={fechado ? undefined : (modulos) => mudar({ modulos })} className="h-[35dvh] min-h-64 rounded-cartao lg:h-[calc(100dvh-11rem)]" />
       </div>
       <div className="grid content-start gap-6">
         <div>
@@ -76,40 +113,7 @@ export function SecaoEditor({ pedidoId, ambienteId, titulo, nome, projeto, largu
           {preco.interno && <p className="text-texto-suave tabular-nums">Só você vê: custo de {formatarMoeda(preco.interno.custo)}, margem de {preco.interno.margem}%</p>}
         </div>
 
-        {!fechado && degraus.length > 1 && (
-          <section aria-label="Trena de orçamento" className="grid gap-3">
-            <Trena minimo={degraus[0]!.preco} maximo={degraus.at(-1)!.preco} valor={alvo} desejado={valorPretendido} nome={nome} aoMudar={puxar} />
-            <fieldset>
-              <legend className="font-semibold">Não mexer em <span className="font-normal text-texto-suave">(até 2)</span></legend>
-              <div className="flex flex-wrap gap-x-4">{itensProtegiveis(original).map((i) => <Marcador key={i.id} rotulo={i.nome} checked={protegidos.includes(i.id)} disabled={!protegidos.includes(i.id) && protegidos.length >= 2} onChange={(e) => proteger(i.id, e.target.checked)} />)}</div>
-            </fieldset>
-            {naoCoube && <Aviso tom="alerta" titulo="Não cabe nesse valor">O menor possível, sem mexer no que você protegeu, é {formatarMoeda(degraus[0]!.preco)}.</Aviso>}
-            {trocas && trocas.length > 0 && (
-              <div className="rounded-cartao bg-superficie-suave p-4">
-                <p className="font-semibold">O que mudou para caber</p>
-                <ul className="mt-1">{trocas.map((t) => <li key={t.texto} className="flex justify-between gap-3 border-t border-borda py-1.5 first:border-0"><span>{t.texto}</span><span className="shrink-0 tabular-nums">{diferenca(t.diferenca)}</span></li>)}</ul>
-                <Botao variante="secundario" tamanho="compacto" onClick={() => puxar(degraus.at(-1)!.preco)} className="mt-2">Voltar ao que foi pedido</Botao>
-              </div>
-            )}
-          </section>
-        )}
-
-        <fieldset disabled={fechado} className="grid gap-4">
-          <legend className="mb-3 font-titulo text-lg font-bold">Ajustar à mão</legend>
-          <CamposMaterial valor={desenho} comTampo={desenho.modulos.some(temTampo)} aoMudar={mudarMateriais} />
-          <Selecao rotulo="Ferragem" required opcoes={ROTULO_FERRAGEM} value={desenho.ferragem} onChange={(e) => mudar({ ferragem: e.target.value as Ferragem })} />
-          <ul className="border-t border-borda">
-            {original.modulos.map((m) => {
-              const atual = desenho.modulos.find((d) => d.id === m.id), trocavel = atual && ['balcao', 'rack', 'nicho'].includes(m.tipo) && m.equipamento !== 'lavadora';
-              return (
-                <li key={m.id} className="flex min-h-12 items-center justify-between gap-2 border-b border-borda py-1">
-                  <Marcador rotulo={`${m.nome}, ${Math.round(m.largura / 10)} cm`} checked={Boolean(atual)} disabled={Boolean(atual) && desenho.modulos.length === 1} onChange={(e) => ligar(m, e.target.checked)} />
-                  {trocavel && <select aria-label={`Interior: ${m.nome}`} value={atual.interior} onChange={(e) => trocarModulo(m.id, e.target.value as Modulo['interior'])} className="min-h-10 rounded-controle border border-borda-campo bg-superficie px-2"><option value="portas">Portas</option><option value="gavetas">Gavetas</option><option value="aberto">Aberto</option></select>}
-                </li>
-              );
-            })}
-          </ul>
-        </fieldset>
+        <Abas rotulo="O que ajustar" abas={!fechado && degraus.length > 1 ? [{ id: 'preco', nome: 'Preço', conteudo: abaPreco }, { id: 'moveis', nome: 'Móveis', conteudo: abaMoveis }] : [{ id: 'moveis', nome: 'Móveis', conteudo: abaMoveis }]} />
 
         {erro && <Aviso tom="alerta" titulo={erro} />}
         {fechado ? <Aviso titulo="Venda fechada">O projeto aprovado não muda mais por aqui.</Aviso> : (
