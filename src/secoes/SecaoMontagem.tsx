@@ -1,0 +1,101 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useMemo, useState, useTransition } from 'react';
+import { enviarMensagem } from '@/app/acoes/atendimento';
+import { confirmarMontagem } from '@/app/acoes/projeto';
+import { ConversaLida } from '@/componentes/crm/ConversaLida';
+import { EscolhaCor } from '@/componentes/crm/EscolhaCor';
+import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
+import { Movel3D } from '@/componentes/movel/Movel3D';
+import { AreaTexto } from '@/componentes/ui/AreaTexto';
+import { Aviso } from '@/componentes/ui/Aviso';
+import { Botao } from '@/componentes/ui/Botao';
+import { Campo } from '@/componentes/ui/Campo';
+import { Dialogo } from '@/componentes/ui/Dialogo';
+import { Marcador } from '@/componentes/ui/Marcador';
+import { Selecao } from '@/componentes/ui/Selecao';
+import { formatarMedida, formatarMoeda, lerMedida, lerMoeda } from '@/dominio/formato';
+import { pegar, pegarItens, perguntaPara, ROTULO_ITEM, type Leitura } from '@/dominio/leitura';
+import { desenharMontagem, PROVISORIA } from '@/dominio/montagem';
+import { situacaoDosItens, type ItemPedido } from '@/dominio/projeto';
+import { ROTULO_ACABAMENTO, ROTULO_AMBIENTE } from '@/dominio/rotulos';
+import type { Acabamento, Ambiente, Canal, Cor, Mensagem, TipoAmbiente } from '@/esquemas/espaco';
+
+type Props = { pedidoId: string; cliente: { id: string; nome: string; canal: Canal; naoContatar: boolean }; mensagens: Mensagem[]; leitura: Leitura; ambiente?: Pick<Ambiente, 'id' | 'tipo' | 'largura' | 'altura'>; valorAtual?: number };
+const ITENS: Record<TipoAmbiente, ItemPedido[]> = { cozinha: ['ilha', 'gavetas', 'torre'], quarto: ['espelho', 'comoda', 'mesa', 'cama'], sala: ['painel', 'nicho'], banheiro: ['gavetas', 'espelho'], lavanderia: [], escritorio: ['gavetas'] };
+
+const nomes = (l: ItemPedido[]) => l.map((i) => ROTULO_ITEM[i].toLowerCase()).join(', ');
+
+/** RN-37 a RN-40: sugere a partir da conversa, mostra de onde tirou e só salva quando a loja confirma. */
+export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente, valorAtual }: Props) {
+  const router = useRouter(), nome = cliente.nome.split(' ')[0]!;
+  const conhecida = (m: 'largura' | 'altura') => pegar(leitura, m) ?? (ambiente?.[m]?.origem === 'provisoria' ? undefined : ambiente?.[m]?.valor);
+  const texto = (mm?: number) => (mm ? formatarMedida(mm) : '');
+  const lido = pegar(leitura, 'ambiente');
+  const [tipo, setTipo] = useState<TipoAmbiente>(ambiente?.tipo ?? lido ?? 'cozinha');
+  const [largura, setLargura] = useState(texto(conhecida('largura'))), [altura, setAltura] = useState(texto(conhecida('altura')));
+  const [itens, setItens] = useState<ItemPedido[]>(pegarItens(leitura));
+  const [acabamento, setAcabamento] = useState<Acabamento>(pegar(leitura, 'cor') ? 'laca' : pegar(leitura, 'acabamento') ?? 'madeirado'), [cor, setCor] = useState<Cor>(pegar(leitura, 'cor') ?? 'verde');
+  const valorLido = pegar(leitura, 'valor') ?? valorAtual, [valor, setValor] = useState(valorLido ? formatarMoeda(valorLido) : '');
+  const [rodada, setRodada] = useState(0), [erro, setErro] = useState(''), [salvando, iniciar] = useTransition();
+
+  const mmLargura = lerMedida(largura) ?? undefined, mmAltura = lerMedida(altura) ?? undefined;
+  const erroLargura = largura && !mmLargura ? 'Tente 3,20 m ou 320 cm' : mmLargura && (mmLargura < 500 || mmLargura > 12_000) ? 'Use entre 0,50 e 12 m' : undefined;
+  const erroAltura = altura && !mmAltura ? 'Tente 2,60 m ou 260 cm' : mmAltura && (mmAltura < 1800 || mmAltura > 4500) ? 'Use entre 1,80 e 4,50 m' : undefined;
+  const erroValor = valor && lerMoeda(valor) === null ? 'Tente 15.000 ou 15 mil' : undefined;
+  const L = erroLargura ? undefined : mmLargura, A = erroAltura ? undefined : mmAltura, itensUsados = useMemo(() => itens.filter((i) => ITENS[tipo].includes(i)), [itens, tipo]);
+  const desenho = useMemo(() => desenharMontagem({ tipo, largura: L, altura: A, itens: itensUsados, acabamento, cor }), [tipo, L, A, itensUsados, acabamento, cor]);
+
+  const { mudam, inclusos, naoCabem } = useMemo(() => situacaoDosItens({ tipo, largura: L ?? PROVISORIA.largura[tipo], altura: A ?? PROVISORIA.altura, itens: itensUsados }, ITENS[tipo]), [tipo, L, A, itensUsados]);
+  const confirmar = () => iniciar(async () => {
+    try {
+      const r = await confirmarMontagem({ pedidoId, ambienteId: ambiente?.id, tipo, largura: L, altura: A, itens: itensUsados, acabamento, cor, valor: valor ? lerMoeda(valor) ?? undefined : undefined, prazo: pegar(leitura, 'prazo') });
+      if (r.ok) router.push(`/pedidos/${pedidoId}/projeto?ambiente=${r.id}`); else setErro(r.erro);
+    } catch { setErro('Não foi possível salvar. Confira a internet e tente de novo.'); }
+  });
+  const perguntar = (falta: 'largura' | 'altura') => !cliente.naoContatar && (
+    <Dialogo titulo={`Perguntar para ${nome}`} botao={`Perguntar para ${nome}`} rotuloBotao={`Perguntar a ${falta} para ${nome}`} variante="secundario" tamanho="compacto" className="mt-2">
+      <FormularioAcao acao={enviarMensagem} ocultos={{ clienteId: cliente.id, canal: cliente.canal }} textoBotao="Enviar pergunta"><AreaTexto rotulo="Mensagem" name="texto" required rows={3} defaultValue={perguntaPara(falta, cliente.nome)} /></FormularioAcao>
+    </Dialogo>
+  );
+  const achou = leitura.sugestoes.length;
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[15rem_minmax(0,1fr)_18rem] 2xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
+      <div className="min-w-0 lg:col-start-1 xl:col-start-2">
+        <Movel3D desenho={desenho} largura={L ?? PROVISORIA.largura[tipo]} montagem={rodada} titulo={`${ROTULO_AMBIENTE[tipo]} de ${cliente.nome}`} className="h-[44dvh] min-h-72 rounded-cartao lg:h-[calc(100dvh-13rem)]" />
+        <Botao variante="discreto" tamanho="compacto" onClick={() => setRodada(rodada + 1)} className="mt-1">Montar de novo</Botao>
+      </div>
+
+      <section aria-labelledby="titulo-mensagens" className="min-w-0 lg:col-start-1 xl:row-start-1 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto">
+        <h2 id="titulo-mensagens" className="mb-3 text-xl font-bold">O que {nome} escreveu</h2>
+        {mensagens.length ? <ConversaLida mensagens={mensagens} sugestoes={leitura.sugestoes} rodada={rodada} /> : <p className="text-texto-suave">Nenhuma mensagem ainda.</p>}
+      </section>
+
+      <section aria-labelledby="titulo-lido" className="lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
+        <h2 id="titulo-lido" className="text-xl font-bold">{achou ? 'O que entendi da conversa' : 'Conte como vai ser'}</h2>
+        <p className="mb-4 text-texto-suave">{achou ? 'Confira e corrija. Nada é salvo antes de você confirmar.' : 'Não achei detalhes nas mensagens. Preencha o que souber.'}</p>
+        <div className="grid gap-4">
+          <Selecao rotulo="Ambiente" required opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => setTipo(e.target.value as TipoAmbiente)} />
+          <div className="grid grid-cols-2 items-start gap-3">
+            <div><Campo rotulo="Largura" required placeholder="3,20 m" value={largura} onChange={(e) => setLargura(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
+            <div><Campo rotulo="Altura" required placeholder="2,60 m" value={altura} onChange={(e) => setAltura(e.target.value)} erro={erroAltura ?? (altura ? undefined : 'Falta a altura')} />{!altura && perguntar('altura')}</div>
+          </div>
+          {mudam.length > 0 && (
+            <fieldset><legend className="mb-1 font-semibold">Incluir no projeto</legend><div className="grid grid-cols-2">{mudam.map((i) => <Marcador key={i} rotulo={ROTULO_ITEM[i]} checked={itens.includes(i)} onChange={(e) => setItens(e.target.checked ? [...itens, i] : itens.filter((x) => x !== i))} />)}</div></fieldset>
+          )}
+          {inclusos.length > 0 && <p className="text-texto-suave">Já vem no projeto: {nomes(inclusos)}.</p>}
+          {naoCabem.some((i) => itens.includes(i)) && <Aviso titulo={`Não cabe nesta parede: ${nomes(naoCabem.filter((i) => itens.includes(i)))}`} />}
+          <Selecao rotulo="Acabamento" required opcoes={ROTULO_ACABAMENTO} value={acabamento} onChange={(e) => setAcabamento(e.target.value as Acabamento)} />
+          {acabamento === 'laca' && <EscolhaCor valor={cor} aoMudar={setCor} />}
+          <Campo rotulo="Quanto quer gastar" placeholder="15 mil" value={valor} onChange={(e) => setValor(e.target.value)} erro={erroValor} />
+          {leitura.conflitos.length > 0 && <Aviso titulo="A pessoa mudou de ideia">Usei a informação mais recente. Antes ela tinha dito: {leitura.conflitos.map(({ descartado: d }) => mensagens.find((m) => m.id === d.mensagemId)?.texto.slice(d.inicio, d.fim)).filter(Boolean).join(', ')}.</Aviso>}
+          {(!L || !A) && <p className="text-texto-suave">Vou desenhar com {!L && `${formatarMedida(PROVISORIA.largura[tipo])} de largura`}{!L && !A && ' e '}{!A && `${formatarMedida(PROVISORIA.altura)} de altura`} até a medida certa chegar. A proposta só sai com as duas.</p>}
+          {erro && <Aviso tom="alerta" titulo={erro} />}
+          <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>Usar este projeto</Botao></div>
+        </div>
+      </section>
+    </div>
+  );
+}
