@@ -1,6 +1,6 @@
 import type { Espaco } from '@/esquemas/espaco';
 import { diaDe, momentoEm, somarDias } from './datas';
-import { lerConversa, pegar, pegarItens } from './leitura';
+import { lerConversa, pegarItens, pegarMateriais } from './leitura';
 import { montarProjeto } from './projeto';
 import { tirarRetrato } from './venda';
 
@@ -29,14 +29,14 @@ export function completarSemente(e: Espaco, agora: Date, novoToken: () => string
       if (!a.largura || !a.altura || a.projeto) continue;
       const texto = `${a.naoPodeFaltar.join(', ')}. ${a.estilo ?? ''}.`;
       const l = lerConversa([{ id: 's', clienteId: p.clienteId, canal: 'balcao', autor: 'cliente', texto, data: agora.toISOString() }], agora);
-      a.projeto = montarProjeto({ tipo: a.tipo, largura: a.largura.valor, altura: a.altura.valor, itens: pegarItens(l), acabamento: pegar(l, 'cor') ? 'laca' : pegar(l, 'acabamento'), cor: pegar(l, 'cor') });
+      a.projeto = montarProjeto({ tipo: a.tipo, largura: a.largura.valor, altura: a.altura.valor, itens: pegarItens(l), ...pegarMateriais(l) });
     }
   }
   for (const x of e.propostas) {
     x.mensagem ||= e.loja.textoProposta;
     if (x.situacao === 'rascunho') continue;
     const p = e.pedidos.find((q) => q.id === x.pedidoId)!;
-    x.retrato = tirarRetrato(e, p, x.ajuste);
+    x.retrato = tirarRetrato(e, p, x);
     p.token ??= novoToken();
   }
   return e;
