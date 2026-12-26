@@ -3,14 +3,14 @@ import { Quadro } from '@/componentes/crm/Quadro';
 import { SeloProposta } from '@/componentes/crm/Selos';
 import { EstadoVazio } from '@/componentes/ui/EstadoVazio';
 import { Selo } from '@/componentes/ui/Selo';
-import { cartaoDoFunil } from '@/dominio/cartao';
+import { cartaoDoFunil, type CartaoDoFunil } from '@/dominio/cartao';
 import { filaDeAtendimento } from '@/dominio/conversa';
 import { formatarMoeda } from '@/dominio/formato';
 import { acoesDeHoje } from '@/dominio/funil';
 import { numerosDoFunil } from '@/dominio/numeros';
-import { ROTULO_ETAPA } from '@/dominio/rotulos';
-import type { Espaco, Etapa } from '@/esquemas/espaco';
+import type { Espaco } from '@/esquemas/espaco';
 
+const CABEM = 5;
 type Props = { espaco: Espaco; agora: Date };
 
 /** RN-52 a RN-54 */
@@ -25,54 +25,39 @@ export function SecaoNumeros({ espaco, agora }: Props) {
       {numeros.map(({ rotulo, valor, href, alerta }) => (
         <div key={rotulo} className="relative border-borda px-5 py-4 odd:border-r nth-[-n+2]:border-b xl:border-r xl:border-b-0! xl:last:border-r-0 hover:bg-superficie-suave">
           <dt className="text-texto-suave"><Link href={href} className="after:absolute after:inset-0">{rotulo}</Link></dt>
-          <dd className={`font-titulo text-2xl font-bold tabular-nums sm:text-3xl ${alerta ? 'text-alerta' : ''}`}>{valor}</dd>
+          <dd className={`font-titulo text-2xl font-bold tabular-nums ${alerta ? 'text-alerta' : ''}`}>{valor}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** Quantos pedidos em cada etapa, com largura proporcional. */
-export function SecaoCaminho({ espaco }: { espaco: Espaco }) {
-  const etapas = (Object.keys(ROTULO_ETAPA) as Etapa[]).map((e) => ({ e, n: espaco.pedidos.filter((p) => p.etapa === e).length }));
-  return (
-    <section aria-labelledby="titulo-caminho">
-      <div className="mb-3 flex items-baseline justify-between"><h2 id="titulo-caminho" className="text-xl font-bold">Pedidos por etapa</h2><Link href="/funil" className="font-semibold underline underline-offset-4">Abrir funil</Link></div>
-      <ol className="grid gap-px overflow-hidden rounded-cartao border border-borda bg-borda sm:flex">
-        {etapas.map(({ e, n }) => (
-          <li key={e} style={{ flexGrow: n + 1.5 }} className="flex items-baseline justify-between gap-2 bg-superficie px-4 py-2.5 sm:block sm:basis-0 sm:py-3">
-            <span className="order-2 font-titulo text-2xl font-bold tabular-nums">{n}</span><span className="block text-texto-suave">{ROTULO_ETAPA[e]}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 /** RN-19 */
 export function SecaoHoje({ espaco, agora }: Props) {
-  const lista = acoesDeHoje(espaco, agora).map((p) => cartaoDoFunil(espaco, p, agora));
+  const lista = acoesDeHoje(espaco, agora).map((p) => cartaoDoFunil(espaco, p, agora)), resto = lista.slice(CABEM);
+  const item = (c: CartaoDoFunil) => (
+    <li key={c.id} className="border-b border-borda last:border-0">
+      <Link href={`/atendimento?cliente=${c.clienteId}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-superficie-suave">
+        <span className="min-w-0"><span className="block font-semibold">{c.nome}</span><span className="block truncate text-texto-suave">{c.acao?.texto}</span></span>
+        {c.acao?.atrasada && <Selo tom="falta" className="shrink-0">{c.acao.quando === 'ontem' ? 'Era ontem' : `Era ${c.acao.quando}`}</Selo>}
+      </Link>
+    </li>
+  );
   return (
     <section id="hoje" aria-labelledby="titulo-hoje" className="min-w-0 scroll-mt-20">
       <h2 id="titulo-hoje" className="mb-3 text-xl font-bold">Para fazer hoje</h2>
       {lista.length === 0 ? <EstadoVazio titulo="Nada pendente para hoje" /> : (
-        <ul className="overflow-hidden rounded-cartao border border-borda bg-superficie">
-          {lista.map((c) => (
-            <li key={c.id} className="border-b border-borda last:border-0">
-              <Link href={`/atendimento?cliente=${c.clienteId}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-superficie-suave">
-                <span className="min-w-0"><span className="block font-semibold">{c.acao?.texto}</span><span className="block truncate text-texto-suave">{c.nome}, {c.ambientes.toLowerCase()}</span></span>
-                {c.acao?.atrasada && <Selo tom="falta" className="shrink-0">{c.acao.quando === 'ontem' ? 'Era ontem' : `Era ${c.acao.quando}`}</Selo>}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-cartao border border-borda bg-superficie">
+          <ul>{lista.slice(0, CABEM).map(item)}</ul>
+          {resto.length > 0 && <details className="border-t border-borda"><summary className="cursor-pointer px-5 py-3 font-semibold hover:bg-superficie-suave">Mais {resto.length} para hoje</summary><ul className="border-t border-borda">{resto.map(item)}</ul></details>}
+        </div>
       )}
     </section>
   );
 }
 
 export function SecaoProjetos({ espaco, agora }: Props) {
-  const lista = [...espaco.pedidos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((p) => cartaoDoFunil(espaco, p, agora)).filter((c) => c.movel).slice(0, 6);
+  const lista = [...espaco.pedidos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((p) => cartaoDoFunil(espaco, p, agora)).filter((c) => c.movel).slice(0, 4);
   return (
     <section aria-labelledby="titulo-projetos" className="min-w-0">
       <h2 id="titulo-projetos" className="mb-3 text-xl font-bold">Projetos na bancada</h2>
