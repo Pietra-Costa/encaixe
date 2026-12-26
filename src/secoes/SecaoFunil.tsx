@@ -8,8 +8,10 @@ import { moverPedido } from '@/app/acoes/atendimento';
 import { PainelMover, pedirMudanca, type Recusa } from '@/componentes/crm/PainelMover';
 import { Quadro } from '@/componentes/crm/Quadro';
 import { SeloProposta } from '@/componentes/crm/Selos';
+import { Avatar } from '@/componentes/ui/Avatar';
 import { Botao } from '@/componentes/ui/Botao';
 import { Dialogo, JanelaDialogo } from '@/componentes/ui/Dialogo';
+import { Selecao } from '@/componentes/ui/Selecao';
 import { Selo } from '@/componentes/ui/Selo';
 import type { CartaoDoFunil } from '@/dominio/cartao';
 import { formatarMoeda } from '@/dominio/formato';
@@ -31,6 +33,7 @@ function Conteudo({ c }: { c: CartaoDoFunil }) {
         {c.valor && <span className="mt-0.5 block font-titulo text-lg font-bold tabular-nums">{c.valor}</span>}
         {c.falta && <span className="mt-1.5 block text-sm">{c.falta}</span>}
         {(c.proposta === 'respondida' || c.proposta === 'vencida' || c.proposta === 'aberta') && <span className="mt-1.5 block"><SeloProposta situacao={c.proposta} /></span>}
+        {c.equipe.length > 0 && <span className="mt-2 flex -space-x-1.5">{c.equipe.map((p) => <Avatar key={p.id} iniciais={p.iniciais} nome={p.nome} />)}</span>}
         {c.entrega && <span className="mt-1.5 block"><Selo tom="completo">{c.entrega}</Selo></span>}
       </span>
     </>
@@ -65,7 +68,8 @@ export function SecaoFunil({ cartoes }: { cartoes: CartaoDoFunil[] }) {
   const [recusa, setRecusa] = useState<(Recusa & { cartao: CartaoDoFunil }) | null>(null);
   const [, iniciar] = useTransition();
   const sensores = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }));
-  const daEtapa = (e: Etapa) => visiveis.filter((c) => c.etapa === e), movido = visiveis.find((c) => c.id === arrastando);
+  const [pessoa, setPessoa] = useState(''), pessoas = Object.fromEntries(cartoes.flatMap((c) => c.equipe.map((p) => [p.id, p.nome])));
+  const daEtapa = (e: Etapa) => visiveis.filter((c) => c.etapa === e && (!pessoa || c.equipe.some((p) => p.id === pessoa))), movido = visiveis.find((c) => c.id === arrastando);
 
   function soltar({ active, over }: DragEndEvent) {
     setArrastando(null);
@@ -79,6 +83,7 @@ export function SecaoFunil({ cartoes }: { cartoes: CartaoDoFunil[] }) {
   }
   return (
     <DndContext id="funil" sensors={sensores} onDragStart={(e) => setArrastando(String(e.active.id))} onDragCancel={() => setArrastando(null)} onDragEnd={soltar}>
+      <Selecao rotulo="Quem cuida" required opcoes={pessoas} vazio="Toda a equipe" value={pessoa} onChange={(e) => setPessoa(e.target.value)} className="mb-4 max-w-64" />
       {/* No celular, uma etapa por vez. No computador, a trena mede o caminho inteiro. */}
       <div role="group" aria-label="Escolher etapa" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:hidden">
         {ETAPAS.map((e) => <Botao key={e} tamanho="compacto" variante={ativa === e ? 'principal' : 'secundario'} aria-pressed={ativa === e} onClick={() => setAtiva(e)} className="justify-between!"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="tabular-nums">{daEtapa(e).length}</span></Botao>)}

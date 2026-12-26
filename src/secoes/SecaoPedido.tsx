@@ -1,5 +1,6 @@
 import { concluirAcao, moverPedido } from '@/app/acoes/atendimento';
 import { avancarEntrega, concluirPosVenda } from '@/app/acoes/proposta';
+import { definirEquipe, marcarMedicao } from '@/app/acoes/equipe';
 import { editarPedido, excluirAmbiente, excluirPedido, salvarAmbiente } from '@/app/acoes/clientes';
 import { CamposAmbiente } from '@/componentes/crm/CamposAmbiente';
 import { CamposPedido } from '@/componentes/crm/CamposPedido';
@@ -10,11 +11,15 @@ import { PassosEntrega } from '@/componentes/crm/PassosEntrega';
 import { Quadro } from '@/componentes/crm/Quadro';
 import { SeloProposta } from '@/componentes/crm/Selos';
 import { VisorAmbientes } from '@/componentes/movel/VisorAmbientes';
+import { Avatar } from '@/componentes/ui/Avatar';
 import { BotaoLink } from '@/componentes/ui/Botao';
 import { Campo } from '@/componentes/ui/Campo';
 import { Dialogo } from '@/componentes/ui/Dialogo';
+import { Selecao } from '@/componentes/ui/Selecao';
 import { Selo } from '@/componentes/ui/Selo';
 import { diaDe, formatarData, formatarDia, somarDias } from '@/dominio/datas';
+import { equipeDoPedido, iniciais } from '@/dominio/equipe';
+import { materialQueFalta } from '@/dominio/estoque';
 import { formatarMedida, formatarMoeda } from '@/dominio/formato';
 import { proximoPasso } from '@/dominio/funil';
 import { medidasSemConferir, proximaEntrega } from '@/dominio/entrega';
@@ -22,8 +27,8 @@ import { nomeDoAcabamento } from '@/dominio/materiais';
 import { passoPrincipal } from '@/dominio/painel';
 import { semOriginal } from '@/dominio/projeto';
 import { ambientesComProjeto, situacaoProposta, ultimaProposta, valorDoPedido } from '@/dominio/proposta';
-import { ROTULO_AMBIENTE, ROTULO_ENTREGA, ROTULO_ETAPA, ROTULO_IMOVEL, ROTULO_SITUACAO_IMOVEL } from '@/dominio/rotulos';
-import type { Ambiente, Espaco, Pedido } from '@/esquemas/espaco';
+import { ROTULO_AMBIENTE, ROTULO_ENTREGA, ROTULO_ETAPA, ROTULO_IMOVEL, ROTULO_PAPEL, ROTULO_SITUACAO_IMOVEL } from '@/dominio/rotulos';
+import type { Ambiente, Espaco, Papel, Pedido } from '@/esquemas/espaco';
 
 const ORIGEM = { loja: 'conferida', cliente: 'a conferir', provisoria: 'provisória' } as const;
 const MEDIDAS = [['largura', 'Largura'], ['altura', 'Altura'], ['profundidade', 'Profundidade']] as const;
@@ -64,23 +69,43 @@ function ItemAmbiente({ pedidoId, ambiente: a }: { pedidoId: string; ambiente: A
 }
 
 /** RN-47 a RN-51 */
-function DepoisDaVenda({ p, hoje }: { p: Pedido; hoje: string }) {
-  const destino = proximaEntrega(p), faltas = destino === 'producao' ? medidasSemConferir(p) : [];
+function DepoisDaVenda({ espaco, p, hoje }: { espaco: Espaco; p: Pedido; hoje: string }) {
+  const destino = proximaEntrega(p), faltas = destino === 'producao' ? medidasSemConferir(p) : [], material = destino === 'producao' ? materialQueFalta(espaco, p) : [];
   if (!p.entrega) return null;
   return (
     <div className="border-t border-borda p-5">
       <h4 className="mb-3 font-titulo text-lg font-bold">Depois da venda</h4>
       <PassosEntrega entrega={p.entrega} />
       {faltas.length > 0 && <p className="mt-3 text-alerta">Antes da produção: {faltas.join('. ')}.</p>}
-      {destino && faltas.length === 0 && (
+      {material.length > 0 && <div className="mt-3"><p className="text-alerta">Falta material: {material.join('. ')}.</p><BotaoLink href="/materiais" variante="secundario" tamanho="compacto" className="mt-2">Ver materiais</BotaoLink></div>}
+      {destino && faltas.length === 0 && material.length === 0 && (
         <Dialogo titulo={destino === 'concluido' ? 'Concluir a montagem?' : `Passar para ${ROTULO_ENTREGA[destino].toLowerCase()}`} botao={destino === 'concluido' ? 'Concluir montagem' : `Passar para ${ROTULO_ENTREGA[destino].toLowerCase()}`} tamanho="compacto" className="mt-4">
           <FormularioAcao acao={avancarEntrega} ocultos={{ pedidoId: p.id }} textoBotao="Confirmar">
             {destino === 'entrega' || destino === 'montagem'
               ? <Campo rotulo={`Data da ${ROTULO_ENTREGA[destino].toLowerCase()}`} name="data" type="date" required min={hoje} defaultValue={somarDias(hoje, 7)} />
-              : <p>{destino === 'concluido' ? 'Daqui a 7 dias eu lembro você de perguntar se ficou tudo certo.' : 'As medidas estão conferidas. A produção pode começar.'}</p>}
+              : <p>{destino === 'concluido' ? 'Daqui a 7 dias eu lembro você de perguntar se ficou tudo certo.' : 'Medidas conferidas e material completo. Ao começar, o que ele gasta sai do estoque.'}</p>}
           </FormularioAcao>
         </Dialogo>
       )}
+    </div>
+  );
+}
+
+/** RN-74 */
+function QuemCuida({ espaco, p, hoje }: { espaco: Espaco; p: Pedido; hoje: string }) {
+  const equipe = equipeDoPedido(espaco, p);
+  return (
+    <div className="border-t border-borda p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-titulo text-lg font-bold">Quem cuida</h4>
+        <div className="flex flex-wrap gap-1">
+          {p.entrega?.etapa !== 'concluido' && <Dialogo titulo="Visita para medir" botao={p.medicao ? `Medição ${formatarDia(p.medicao, hoje)}` : 'Marcar medição'} variante="secundario" tamanho="compacto"><FormularioAcao acao={marcarMedicao} ocultos={{ pedidoId: p.id }} textoBotao="Salvar visita"><Campo rotulo="Dia da visita" name="data" type="date" required min={hoje} defaultValue={p.medicao && p.medicao >= hoje ? p.medicao : somarDias(hoje, 2)} /><p className="text-texto-suave">A visita entra na agenda de quem cuida da medida e do projeto.</p></FormularioAcao></Dialogo>}
+          <Dialogo titulo="Quem cuida deste projeto" botao="Escolher equipe" variante="secundario" tamanho="compacto">
+            <FormularioAcao acao={definirEquipe} ocultos={{ pedidoId: p.id }} textoBotao="Salvar equipe">{(Object.keys(ROTULO_PAPEL) as Papel[]).map((papel) => <Selecao key={papel} rotulo={ROTULO_PAPEL[papel]} name={papel} vazio="Ninguém ainda" opcoes={Object.fromEntries(espaco.equipe.filter((x) => x.papeis.includes(papel) || p.equipe[papel] === x.id).map((x) => [x.id, x.nome]))} defaultValue={p.equipe[papel]} />)}</FormularioAcao>
+          </Dialogo>
+        </div>
+      </div>
+      {equipe.length ? <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-3">{equipe.map(({ papel, pessoa }) => <li key={papel} className="flex items-center gap-2.5"><Avatar iniciais={iniciais(pessoa.nome)} nome={pessoa.nome} className="size-9" /><span><span className="block leading-tight font-semibold">{pessoa.nome}</span><span className="block text-sm text-texto-suave">{ROTULO_PAPEL[papel]}</span></span></li>)}</ul> : <p className="mt-2 text-texto-suave">Ninguém escolhido ainda.</p>}
     </div>
   );
 }
@@ -128,7 +153,7 @@ function Resumo({ espaco, p, agora }: { espaco: Espaco; p: Pedido; agora: Date }
   );
 }
 
-const visiveis = (p: Pedido) => ambientesComProjeto(p).map((a) => ({ id: a.id, nome: ROTULO_AMBIENTE[a.tipo], largura: a.largura.valor, desenho: semOriginal(a.projeto) }));
+const visiveis = (p: Pedido) => ambientesComProjeto(p).map((a) => ({ id: a.id, nome: ROTULO_AMBIENTE[a.tipo], largura: a.largura.valor, altura: a.altura.valor, desenho: semOriginal(a.projeto) }));
 
 /** Ao lado da conversa: só o que ajuda a responder. */
 export function SecaoPedidoResumido({ espaco, pedido, agora }: { espaco: Espaco; pedido: Pedido; agora: Date }) {
@@ -150,7 +175,8 @@ export function SecaoPedido({ espaco, pedido: p, agora, com3d }: { espaco: Espac
         {com3d && ambientes.length ? <VisorAmbientes ambientes={ambientes} className="min-h-80 lg:min-h-[26rem]" /> : <Quadro movel={ambientes[0]} vazio="O projeto em 3D aparece aqui assim que for montado" className="h-56 lg:h-full lg:min-h-64" />}
         <Resumo espaco={espaco} p={p} agora={agora} />
       </div>
-      <DepoisDaVenda p={p} hoje={diaDe(agora)} />
+      <QuemCuida espaco={espaco} p={p} hoje={diaDe(agora)} />
+      <DepoisDaVenda espaco={espaco} p={p} hoje={diaDe(agora)} />
       <div className="grid gap-x-10 border-t border-borda p-5 lg:grid-cols-[1.55fr_1fr]">
         <div>
           <h4 className="font-titulo text-lg font-bold">Ambientes e medidas</h4>
