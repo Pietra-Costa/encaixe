@@ -5,6 +5,7 @@ import { numerosDoFunil } from '@/dominio/numeros';
 import { PERFIS } from '@/dominio/perfil';
 import { SecaoCaminho, SecaoHoje, SecaoNumeros, SecaoProjetos } from '@/secoes/SecaoPainel';
 import { SecaoDescontos } from '@/secoes/SecaoDescontos';
+import { SecaoGraficos } from '@/secoes/SecaoGraficos';
 import { SecaoSugestao } from '@/secoes/SecaoSugestao';
 import { carregar } from '@/servidor/espaco';
 
@@ -21,6 +22,7 @@ export default async function PaginaPainel() {
       <SecaoSugestao espaco={espaco} agora={agora} />
       <SecaoNumeros espaco={espaco} agora={agora} />
       <SecaoCaminho espaco={espaco} />
+      <SecaoGraficos espaco={espaco} agora={agora} />
       <div className="grid gap-7 xl:grid-cols-[1fr_1.35fr]"><SecaoHoje espaco={espaco} agora={agora} /><SecaoProjetos espaco={espaco} agora={agora} /></div>
     </main>
   );

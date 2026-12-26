@@ -35,6 +35,7 @@
   --marca: var(--amarelo-trena);
   --marca-suave: color-mix(in oklab, var(--amarelo-trena) 22%, var(--branco));
   --foco: var(--verde-formica);
+  --grafico: var(--verde-formica);
 }
 
 /* 3. Nomes disponíveis no Tailwind. As cores de fábrica são removidas de propósito. */
@@ -62,6 +63,7 @@
   --color-sobre-estado: var(--sobre-estado);
   --color-marca: var(--marca);
   --color-foco: var(--foco);
+  --color-grafico: var(--grafico);
 
   --font-sans: var(--fonte-texto), ui-sans-serif, system-ui, sans-serif;
   --font-titulo: var(--fonte-titulo), ui-sans-serif, system-ui, sans-serif;
