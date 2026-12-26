@@ -133,10 +133,10 @@ function ProximaAcao({ p, hoje }: { p: Pedido; hoje: string }) {
 }
 
 /** O essencial do pedido: imagem, valor, onde está e o que fazer agora. */
-function Resumo({ espaco, p, agora }: { espaco: Espaco; p: Pedido; agora: Date }) {
+function Resumo({ espaco, p, agora, className = 'p-5' }: { espaco: Espaco; p: Pedido; agora: Date; className?: string }) {
   const hoje = diaDe(agora), passo = proximoPasso(espaco, p), valor = valorDoPedido(espaco, p), principal = passoPrincipal(espaco, p), prontos = ambientesComProjeto(p);
   return (
-    <div className="grid content-start gap-4 p-5">
+    <div className={`grid content-start gap-4 ${className}`}>
       <BarraEtapas etapa={p.etapa} />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <p><span className="block text-texto-suave">{ultimaProposta(espaco, p.id) ? 'Proposta' : 'Projeto'}</span><span className="font-titulo text-3xl leading-tight font-bold tabular-nums">{valor === undefined ? 'Sem valor ainda' : formatarMoeda(valor)}</span></p>
@@ -158,7 +158,7 @@ const visiveis = (p: Pedido) => ambientesComProjeto(p).map((a) => ({ id: a.id, n
 /** Ao lado da conversa: só o que ajuda a responder. */
 export function SecaoPedidoResumido({ espaco, pedido, agora }: { espaco: Espaco; pedido: Pedido; agora: Date }) {
   const movel = visiveis(pedido)[0];
-  return <section aria-label="Pedido" className="overflow-hidden rounded-cartao border border-borda bg-superficie"><Quadro movel={movel} vazio="O projeto aparece aqui" className="h-40" /><Resumo espaco={espaco} p={pedido} agora={agora} /></section>;
+  return <section aria-label="Pedido">{movel && <Quadro movel={movel} className="mb-4 h-40 rounded-controle" />}<Resumo espaco={espaco} p={pedido} agora={agora} className="" /></section>;
 }
 
 export function SecaoPedido({ espaco, pedido: p, agora, com3d }: { espaco: Espaco; pedido: Pedido; agora: Date; com3d: boolean }) {
