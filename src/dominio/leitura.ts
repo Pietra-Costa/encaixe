@@ -1,0 +1,124 @@
+import type { Acabamento, Cor, Mensagem, TipoAmbiente } from '@/esquemas/espaco';
+import { lerMedida, lerMoeda } from './formato';
+import type { ItemPedido } from './projeto';
+
+type Valores = { ambiente: TipoAmbiente; largura: number; altura: number; item: ItemPedido; cor: Cor; acabamento: Acabamento; valor: number; prazo: string };
+export type CampoLido = keyof Valores;
+/** inicio e fim marcam o trecho na mensagem original (RN-37). */
+export type Sugestao = { [C in CampoLido]: { campo: C; valor: Valores[C]; mensagemId: string; inicio: number; fim: number } }[CampoLido];
+export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[] };
+
+/** Tira acentos sem mudar a posição das letras. */
+const simples = (t: string) => Array.from({ length: t.length }, (_, i) => t.charAt(i).normalize('NFD').charAt(0).toLowerCase() || ' ').join('');
+
+const AMBIENTES: [TipoAmbiente, RegExp][] = [
+  ['cozinha', /\b(?:co[zs]inha|cosina)s?\b/g],
+  ['lavanderia', /\b(?:lavanderia|area de servico)\b/g],
+  ['banheiro', /\b(?:banheiro|lavabo|gabinete da pia do banho)\b/g],
+  ['escritorio', /\b(?:escritorio|home ?office|trabalho de casa)\b/g],
+  ['quarto', /\b(?:quarto|dormitorio|suite|closet|guarda[- ]?roupas?)\b/g],
+  ['sala', /\b(?:sala|home theater|painel (?:de|da|pra|para) ?(?:a )?(?:tv|televisao))\b/g],
+];
+const ITENS: [ItemPedido, RegExp][] = [
+  ['ilha', /\bilha\b/g],
+  ['gavetas', /\b(?:gavet(?:a|as|ao|oes|oes|eiro|eiros|inhas?)|cesto)\b/g],
+  ['torre', /\b(?:torre(?: quente| do forno| de forno)?|forno embutido)\b/g],
+  ['espelho', /\bespelhos?\b/g],
+  ['nicho', /\b(?:nichos?|estante|prateleiras?)\b/g],
+  ['mesa', /\b(?:mesa de estudos?|escrivaninha|penteadeira)\b/g],
+  ['comoda', /\bcomoda\b/g],
+  ['cama', /\bcama\b/g],
+  ['painel', /\bpainel\b/g],
+];
+const TONS: [Cor, RegExp][] = [
+  ['verde', /\bverdes?(?:[- ](?:musgo|oliva|escuro|claro))?\b/g], ['azul', /\bazu(?:l|is)(?: marinho| petroleo)?\b/g], ['grafite', /\b(?:grafite|cinza|chumbo)\b/g],
+  ['terracota', /\bterracota\b/g], ['areia', /\b(?:areia|bege|off ?white|creme|fendi)\b/g], ['rosa', /\b(?:rosa|rose)\b/g], ['preto', /\bpret[oa]\b/g],
+];
+const MATERIAIS: [Acabamento, RegExp][] = [
+  ['laca', /\blac(?:a|as|ad[oa])\b/g], ['madeirado', /\b(?:a?madeirad[oa]|tom de madeira|cor de madeira|carvalho|freijo|nogueira)\b/g], ['branco', /\b(?:mdf branco|branc[oa]s?)\b/g],
+];
+const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const LARGURA = 'largura|comprimento|comprida?|parede|ponta a ponta', ALTURA = 'altura|alto|pe direito', OUTRA = 'profundidade|fundo|televisao|tv|polegadas';
+
+/** "não quero ilha" nega; "não pode faltar ilha" e "não abro mão da ilha" pedem. */
+function negado(t: string, inicio: number): boolean {
+  const antes = t.slice(Math.max(0, inicio - 32), inicio).split(/[.!?;,\n]|\bmas\b|\bso\b/).at(-1) ?? '';
+  if (/nao (?:pode|podem|deve) faltar|nao abro mao|nao vivo sem|nao (?:esquec|abr)/.test(antes)) return false;
+  return /\b(?:nao|sem|nem|tira|tirar|dispenso|nada de)\b/.test(antes);
+}
+
+/** RN-55 e RN-57: só regras próprias, e o que não está escrito não aparece. */
+export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
+  const achados: Sugestao[] = [];
+  for (const m of mensagens) {
+    if (m.autor !== 'cliente') continue;
+    const t = simples(m.texto);
+    const guardar = <C extends CampoLido>(campo: C, valor: Valores[C], inicio: number, fim: number) => achados.push({ campo, valor, mensagemId: m.id, inicio, fim } as Sugestao);
+    const procurar = <C extends CampoLido>(campo: C, lista: [Valores[C], RegExp][]) => {
+      for (const [valor, regra] of lista) for (const a of t.matchAll(regra)) if (!negado(t, a.index)) guardar(campo, valor, a.index, a.index + a[0].length);
+    };
+    procurar('ambiente', AMBIENTES); procurar('item', ITENS); procurar('cor', TONS); procurar('acabamento', MATERIAIS);
+
+    // Dinheiro primeiro: "15 mil" não pode virar medida.
+    const usados: [number, number][] = [];
+    for (const a of t.matchAll(/r\$\s*\d[\d.]*(?:,\d{1,2})?(?:\s*(?:mil|k)\b)?|\b\d[\d.]*(?:,\d+)?\s*(?:mil|k)\b|\b\d[\d.]*(?:,\d{2})?(?=\s*reais\b)/g)) {
+      const centavos = lerMoeda(a[0]);
+      if (centavos && centavos >= 50_000) { guardar('valor', centavos, a.index, a.index + a[0].length); usados.push([a.index, a.index + a[0].length]); }
+    }
+    const medidas = [...t.matchAll(/\b\d{1,4}(?:[.,]\d{1,3})?\s*(?:mm|cm|metros?|mts?|m)?(?![\d\p{L}])/gu)].filter((a) => !usados.some(([i, f]) => a.index < f && a.index + a[0].length > i));
+    medidas.forEach((a, i) => {
+      const texto = a[0].trim().replace(/mts?$/, 'm'), fim = a.index + a[0].trimEnd().length;
+      const temUnidade = /[a-z]$/.test(texto), decimal = /^\d[.,]\d{2}$/.test(texto);
+      const antes = t.slice(medidas[i - 1] ? medidas[i - 1]!.index + medidas[i - 1]![0].length : 0, a.index).split(/[.!?;\n]/).at(-1)!.slice(-34);
+      const depois = t.slice(fim, medidas[i + 1]?.index).split(/[.!?;,\n]| e /)[0]!.slice(0, 26);
+      const rotulo = (r: string, onde: string) => new RegExp(`\\b(?:${r})\\b`).test(onde);
+      if (!temUnidade && !decimal && !rotulo(`${LARGURA}|${ALTURA}`, antes + ' ' + depois)) return;
+      const mm = lerMedida(texto);
+      if (!mm || mm < 400) return;
+      // O que vem logo depois manda: "2,60 de altura". Só então vale o que veio antes: "altura 2,60".
+      const nome = rotulo(OUTRA, depois) ? 'outra' : rotulo(ALTURA, depois) ? 'altura' : /\b(?:de|na) (?:largura|comprimento)\b/.test(depois) ? 'largura'
+        : rotulo(OUTRA, antes) ? 'outra' : rotulo(ALTURA, antes) ? 'altura' : null;
+      if (nome === 'outra') return;
+      const porPar = /^\s*(?:x|por)\s*$/.test(t.slice(medidas[i - 1] ? medidas[i - 1]!.index + medidas[i - 1]![0].trimEnd().length : 0, a.index)) && i > 0;
+      const campo = nome ?? (porPar ? 'altura' : 'largura');
+      if (campo === 'altura' ? mm >= 1800 && mm <= 4500 : mm <= 12_000) guardar(campo, mm, a.index, fim);
+    });
+    for (const a of t.matchAll(new RegExp(`\\b(?:${MESES.join('|')})\\b`, 'g'))) {
+      const hoje = new Date(agora.getTime() - 3 * 3_600_000), mes = MESES.indexOf(a[0]);
+      guardar('prazo', `${hoje.getUTCFullYear() + (mes < hoje.getUTCMonth() ? 1 : 0)}-${String(mes + 1).padStart(2, '0')}-01`, a.index, a.index + a[0].length);
+    }
+  }
+  return resolver(achados, mensagens);
+}
+
+/** RN-38: vale o trecho mais recente. O valor anterior aparece como conflito. */
+function resolver(achados: Sugestao[], mensagens: Mensagem[]): Leitura {
+  const ordem = new Map(mensagens.map((m, i) => [m.id, i])), porCampo = new Map<string, Sugestao>(), conflitos: Leitura['conflitos'] = [];
+  achados.sort((a, b) => ordem.get(a.mensagemId)! - ordem.get(b.mensagemId)! || a.inicio - b.inicio);
+  for (const s of achados) {
+    const chave = s.campo === 'item' ? `item-${s.valor}` : s.campo, anterior = porCampo.get(chave);
+    // Na mesma mensagem, o primeiro ambiente é o assunto; os seguintes costumam ser contexto.
+    if (anterior && s.campo === 'ambiente' && anterior.mensagemId === s.mensagemId) continue;
+    if (anterior && anterior.valor !== s.valor) conflitos.push({ campo: s.campo, descartado: anterior });
+    if (!anterior || anterior.valor !== s.valor) porCampo.set(chave, s);
+  }
+  const lista = [...porCampo.values()], branco = lista.find((s) => s.campo === 'acabamento' && s.valor === 'branco'), cor = lista.find((s) => s.campo === 'cor');
+  // Uma cor pede laca. Branco e cor juntos: vale o mais recente.
+  const semSobra = branco && cor ? lista.filter((s) => s !== (ordem.get(branco.mensagemId)! >= ordem.get(cor.mensagemId)! ? cor : branco)) : lista;
+  return { sugestoes: semSobra.sort((a, b) => ordem.get(a.mensagemId)! - ordem.get(b.mensagemId)! || a.inicio - b.inicio), conflitos };
+}
+
+export const pegar = <C extends CampoLido>(l: Leitura, campo: C): Valores[C] | undefined => l.sugestoes.find((s) => s.campo === campo)?.valor as Valores[C] | undefined;
+export const pegarItens = (l: Leitura): ItemPedido[] => l.sugestoes.flatMap((s) => (s.campo === 'item' ? [s.valor] : []));
+
+export const ROTULO_ITEM: Record<ItemPedido, string> = {
+  ilha: 'Ilha', gavetas: 'Gavetas', torre: 'Torre do forno', espelho: 'Espelho', nicho: 'Nichos', mesa: 'Mesa de estudo', comoda: 'Cômoda', cama: 'Cama', painel: 'Painel de TV',
+};
+/** RN-40 */
+export function perguntaPara(falta: 'ambiente' | 'largura' | 'altura', nome: string): string {
+  const primeiro = nome.split(' ')[0];
+  if (falta === 'ambiente') return `${primeiro}, qual ambiente você quer planejar primeiro?`;
+  return falta === 'altura'
+    ? `${primeiro}, você consegue medir a altura da parede, do chão ao teto? Assim fecho o seu projeto.`
+    : `${primeiro}, quanto a parede tem de ponta a ponta? Pode ser uma medida aproximada.`;
+}
