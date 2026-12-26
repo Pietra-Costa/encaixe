@@ -1,0 +1,67 @@
+/* Única fonte de cores da interface. Componentes usam só os nomes do bloco @theme. */
+
+/* 1. Primitivos: a paleta, vinda da bancada do marceneiro. */
+:root {
+  --amarelo-trena: #f5c400;
+  --grafite: #1e2326;
+  --branco-chapa: #f4f5f2;
+  --verde-formica: #2f6b5b;
+  --lapis-vermelho: #c23424;
+  --branco: #ffffff;
+  --preto: #000000;
+}
+
+/* 2. Semânticos: a função de cada cor. O TemaLoja troca alguns destes valores. */
+:root {
+  --acao: var(--amarelo-trena);
+  --acao-forte: color-mix(in oklab, var(--acao) 88%, var(--preto));
+  --sobre-acao: var(--grafite);
+  --fundo: var(--branco-chapa);
+  --superficie: var(--branco);
+  --superficie-suave: color-mix(in oklab, var(--grafite) 7%, var(--branco));
+  --texto: var(--grafite);
+  --texto-suave: color-mix(in oklab, var(--grafite) 76%, var(--branco));
+  --titulo: var(--grafite);
+  --inverso: var(--grafite);
+  --sobre-inverso: var(--branco-chapa);
+  --borda: color-mix(in oklab, var(--grafite) 18%, var(--branco));
+  --borda-campo: color-mix(in oklab, var(--grafite) 60%, var(--branco));
+  --completo: var(--verde-formica);
+  --completo-suave: color-mix(in oklab, var(--verde-formica) 12%, var(--branco));
+  --alerta: var(--lapis-vermelho);
+  --alerta-suave: color-mix(in oklab, var(--lapis-vermelho) 9%, var(--branco));
+  --sobre-estado: var(--branco);
+  --marca: var(--amarelo-trena);
+  --foco: var(--verde-formica);
+}
+
+/* 3. Nomes disponíveis no Tailwind. As cores de fábrica são removidas de propósito. */
+@theme inline {
+  --color-*: initial;
+  --color-acao: var(--acao);
+  --color-acao-forte: var(--acao-forte);
+  --color-sobre-acao: var(--sobre-acao);
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-suave: var(--superficie-suave);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-titulo: var(--titulo);
+  --color-inverso: var(--inverso);
+  --color-sobre-inverso: var(--sobre-inverso);
+  --color-borda: var(--borda);
+  --color-borda-campo: var(--borda-campo);
+  --color-completo: var(--completo);
+  --color-completo-suave: var(--completo-suave);
+  --color-alerta: var(--alerta);
+  --color-alerta-suave: var(--alerta-suave);
+  --color-sobre-estado: var(--sobre-estado);
+  --color-marca: var(--marca);
+  --color-foco: var(--foco);
+
+  --font-sans: var(--fonte-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-controle: 0.375rem;
+  --radius-cartao: 0.625rem;
+}

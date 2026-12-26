@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+@import '../estilos/tokens.css';
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--fundo); color: var(--texto); font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-titulo); color: var(--titulo); text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+/* O amarelo da entrada termina em rabo de andorinha e entra na foto da cozinha. */
+@utility peca-entrada {
+  clip-path: polygon(0 2.5rem, 35% 2.5rem, 31% 0, 69% 0, 65% 2.5rem, 100% 2.5rem, 100% 100%, 0 100%);
+  @variant lg {
+    clip-path: polygon(0 0, calc(100% - 5rem) 0, calc(100% - 5rem) 36%, 100% 28%, 100% 72%, calc(100% - 5rem) 64%, calc(100% - 5rem) 100%, 0 100%);
+  }
+}
