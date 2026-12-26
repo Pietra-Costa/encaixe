@@ -14,3 +14,6 @@ export const ROTULO_AMBIENTE: Record<TipoAmbiente, string> = {
 export const ROTULO_AUTOR: Record<Autor, string> = { rute: 'Rute', nivaldo: 'Nivaldo', cliente: 'Cliente', sistema: 'Encaixe' };
 export const ROTULO_IMOVEL = { casa: 'Casa', apartamento: 'Apartamento' } as const;
 export const ROTULO_SITUACAO_IMOVEL = { novo: 'Novo', em_obra: 'Em obra', reforma: 'Reforma' } as const;
+export const ROTULO_ACABAMENTO = { branco: 'MDF branco', madeirado: 'Madeirado', laca: 'Laca' } as const;
+export const ROTULO_FERRAGEM = { simples: 'Simples', amortecida: 'Com amortecedor' } as const;
+export const ROTULO_ENTREGA = { conferencia: 'Conferência', producao: 'Produção', entrega: 'Entrega', montagem: 'Montagem', concluido: 'Concluído' } as const;

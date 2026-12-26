@@ -362,7 +362,10 @@
     }
    ],
    "imovel": "casa",
-   "situacao": "reforma"
+   "situacao": "reforma",
+   "entrega": {
+    "etapa": "producao"
+   }
   },
   {
    "id": "p-diego",
@@ -410,7 +413,16 @@
     }
    ],
    "imovel": "apartamento",
-   "situacao": "novo"
+   "situacao": "novo",
+   "entrega": {
+    "etapa": "montagem",
+    "dataEntrega": {
+     "dias": -2
+    },
+    "dataMontagem": {
+     "dias": 1
+    }
+   }
   },
   {
    "id": "p-renata",
@@ -488,7 +500,6 @@
    "pedidoId": "p-lucia",
    "versao": 1,
    "situacao": "enviada",
-   "total": 1148000,
    "aberturas": 2,
    "enviadaEm": {
     "dias": -4,
@@ -497,22 +508,22 @@
    "venceEm": {
     "dias": 11,
     "hora": "23:59"
-   }
+   },
+   "mensagem": ""
   },
   {
    "id": "o-rafael-1",
    "pedidoId": "p-rafael",
    "versao": 1,
    "situacao": "rascunho",
-   "total": 2090000,
-   "aberturas": 0
+   "aberturas": 0,
+   "mensagem": ""
   },
   {
    "id": "o-beatriz-1",
    "pedidoId": "p-beatriz",
    "versao": 1,
    "situacao": "enviada",
-   "total": 975000,
    "aberturas": 4,
    "enviadaEm": {
     "dias": -5,
@@ -521,14 +532,14 @@
    "venceEm": {
     "dias": 10,
     "hora": "23:59"
-   }
+   },
+   "mensagem": ""
   },
   {
    "id": "o-sonia-1",
    "pedidoId": "p-sonia",
    "versao": 1,
    "situacao": "aprovada",
-   "total": 1632000,
    "aberturas": 3,
    "enviadaEm": {
     "dias": -20,
@@ -544,14 +555,14 @@
      "dias": -18,
      "hora": "08:45"
     }
-   }
+   },
+   "mensagem": ""
   },
   {
    "id": "o-carla-1",
    "pedidoId": "p-carla",
    "versao": 1,
    "situacao": "aprovada",
-   "total": 864000,
    "aberturas": 2,
    "enviadaEm": {
     "dias": -15,
@@ -567,14 +578,14 @@
      "dias": -14,
      "hora": "19:20"
     }
-   }
+   },
+   "mensagem": ""
   },
   {
    "id": "o-renata-1",
    "pedidoId": "p-renata",
    "versao": 1,
    "situacao": "enviada",
-   "total": 389000,
    "aberturas": 1,
    "enviadaEm": {
     "dias": -20,
@@ -583,7 +594,8 @@
    "venceEm": {
     "dias": -5,
     "hora": "23:59"
-   }
+   },
+   "mensagem": ""
   }
  ],
  "mensagens": [
@@ -680,7 +692,8 @@
    "data": {
     "dias": -4,
     "hora": "11:20"
-   }
+   },
+   "propostaId": "o-lucia-1"
   },
   {
    "id": "m14",
@@ -776,7 +789,8 @@
    "data": {
     "dias": -5,
     "hora": "10:30"
-   }
+   },
+   "propostaId": "o-beatriz-1"
   },
   {
    "id": "m25",
@@ -799,7 +813,8 @@
    "data": {
     "dias": -20,
     "hora": "15:00"
-   }
+   },
+   "propostaId": "o-sonia-1"
   },
   {
    "id": "m29",
@@ -846,7 +861,8 @@
    "data": {
     "dias": -15,
     "hora": "10:00"
-   }
+   },
+   "propostaId": "o-carla-1"
   },
   {
    "id": "m37",
@@ -894,7 +910,8 @@
    "data": {
     "dias": -20,
     "hora": "14:10"
-   }
+   },
+   "propostaId": "o-renata-1"
   },
   {
    "id": "m46",

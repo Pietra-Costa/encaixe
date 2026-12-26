@@ -2,6 +2,17 @@
   "nome": "Prado Planejados",
   "corPrincipal": "#6E2436",
   "corApoio": "#F3DAD6",
+  "contato": "(11) 90000-0100",
+  "textoProposta": "Preparamos este projeto com base no que conversamos. Qualquer ajuste, é só falar com a gente.",
   "diasRetorno": 3,
-  "diasValidade": 15
+  "diasValidade": 15,
+  "margemPadrao": 35,
+  "margemMinima": 25,
+  "limiteDescontoRute": 5,
+  "precos": {
+    "chapa": { "branco": 13500, "madeirado": 24000, "laca": 52000 },
+    "porta": { "simples": 4500, "amortecida": 9800 },
+    "gaveta": { "simples": 9500, "amortecida": 19500 },
+    "hora": 8500
+  }
 }
