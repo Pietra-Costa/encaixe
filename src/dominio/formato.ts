@@ -1,7 +1,12 @@
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const exatos = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const percentual = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const metros = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
 export const formatarMoeda = (centavos: number) => reais.format(centavos / 100);
+/** Com centavos: para pagamento, onde a soma precisa bater à vista. */
+export const formatarValorExato = (centavos: number) => exatos.format(centavos / 100);
+export const formatarPercentual = (n: number) => `${percentual.format(n)}%`;
 export const formatarMedida = (mm: number) => `${metros.format(mm / 1000)} m`;
 
 function numero(texto: string): number {
