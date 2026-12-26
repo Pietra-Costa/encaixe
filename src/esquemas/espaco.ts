@@ -5,7 +5,12 @@ export const ETAPAS = ['chegou', 'entendendo', 'projetando', 'proposta_enviada',
 export const TIPOS_AMBIENTE = ['cozinha', 'quarto', 'sala', 'banheiro', 'lavanderia', 'escritorio'] as const;
 export const IMOVEIS = ['casa', 'apartamento'] as const;
 export const SITUACOES_IMOVEL = ['novo', 'em_obra', 'reforma'] as const;
-export const ACABAMENTOS = ['branco', 'madeirado', 'laca'] as const;
+export const ACABAMENTOS = ['branco', 'colorido', 'madeirado', 'vidro', 'laca'] as const;
+export const MADEIRAS = ['freijo', 'carvalho', 'nogueira', 'cinza'] as const;
+export const TAMPOS = ['granito', 'quartzo', 'marmore', 'madeira'] as const;
+export const ESTILOS = ['moderno', 'classico', 'industrial', 'minimalista', 'rustico'] as const;
+export const PAPEIS = ['venda', 'projeto', 'producao', 'montagem'] as const;
+export const UNIDADES = ['chapa', 'un', 'par', 'm²'] as const;
 export const CORES = ['verde', 'azul', 'grafite', 'terracota', 'areia', 'rosa', 'preto'] as const;
 export const FERRAGENS = ['simples', 'amortecida'] as const;
 export const TIPOS_MODULO = ['balcao', 'aereo', 'torre', 'ilha', 'guarda_roupa', 'comoda', 'cama', 'painel_tv', 'rack', 'nicho', 'mesa'] as const;
@@ -23,10 +28,12 @@ const Medida = z.object({ valor: z.int().min(100).max(20_000), origem: z.enum(['
 const cor = z.string().regex(/^#[0-9a-f]{6}$/i, 'Escolha uma cor válida.');
 const porcento = z.number().min(0).max(90);
 const Precos = z.object({
-  chapa: z.object({ branco: centavos, madeirado: centavos, laca: centavos }),
-  porta: z.object({ simples: centavos, amortecida: centavos }),
-  gaveta: z.object({ simples: centavos, amortecida: centavos }),
-  hora: centavos,
+  /** Por metro quadrado. */
+  chapa: z.object({ branco: centavos, colorido: centavos, madeirado: centavos, vidro: centavos, laca: centavos }),
+  tampo: z.object({ granito: centavos, quartzo: centavos, marmore: centavos, madeira: centavos }),
+  dobradica: z.object({ simples: centavos, amortecida: centavos }),
+  corredica: z.object({ simples: centavos, amortecida: centavos }),
+  puxador: centavos, hora: centavos,
 });
 const Loja = z.object({
   nome: texto.min(1), corPrincipal: cor, corApoio: cor, contato: texto, textoProposta: texto,
@@ -41,7 +48,8 @@ const Modulo = z.object({
   opcional: z.boolean().default(false),
 });
 const Desenho = z.object({
-  modulos: z.array(Modulo).min(1).max(16), acabamento: z.enum(ACABAMENTOS), cor: z.enum(CORES), ferragem: z.enum(FERRAGENS),
+  modulos: z.array(Modulo).min(1).max(16), acabamento: z.enum(ACABAMENTOS), cor: z.enum(CORES), madeira: z.enum(MADEIRAS),
+  tampo: z.enum(TAMPOS), ferragem: z.enum(FERRAGENS), estilo: z.enum(ESTILOS),
 });
 export const EsquemaDesenho = Desenho;
 /** original: o que o cliente pediu, para a trena sempre poder voltar. */
@@ -65,13 +73,21 @@ const Pedido = z.object({
   ambientes: z.array(Ambiente).max(10),
   proximaAcao: z.object({ texto: texto.min(1), data: dia }).optional(),
   token: z.string().optional(),
+  /** Quem cuida de cada parte. */
+  equipe: z.partialRecord(z.enum(PAPEIS), id).default({}),
+  /** Dia da visita para conferir as medidas. */
+  medicao: dia.optional(),
   entrega: z.object({ etapa: z.enum(ETAPAS_ENTREGA), dataEntrega: dia.optional(), dataMontagem: dia.optional() }).optional(),
 });
-const AmbienteVendido = z.object({ id, tipo: z.enum(TIPOS_AMBIENTE), largura: z.int(), altura: z.int(), desenho: Desenho, preco: centavos });
+/** Partes do preço de venda. Somam o preço, e nada diz sobre custo ou margem. */
+const Composicao = z.object({ chapas: centavos, tampo: centavos, ferragens: centavos, maoDeObra: centavos });
+const AmbienteVendido = z.object({ id, tipo: z.enum(TIPOS_AMBIENTE), largura: z.int(), altura: z.int(), desenho: Desenho, preco: centavos, composicao: Composicao });
 /** Cópia feita no envio: mudar preços ou a marca depois não altera o que o cliente recebeu (RN-24 e RN-32). */
 const Retrato = z.object({
   loja: Loja.pick({ nome: true, corPrincipal: true, corApoio: true, contato: true }),
   cliente: texto, ambientes: z.array(AmbienteVendido), total: centavos,
+  /** A versão completa, quando a loja oferece as duas. */
+  completa: z.object({ ambientes: z.array(AmbienteVendido), total: centavos }).optional(),
 });
 const Proposta = z.object({
   id, pedidoId: id, versao: z.int().positive(),
@@ -80,11 +96,12 @@ const Proposta = z.object({
   ajuste: z.number().min(-90).max(100).default(0), motivo: texto.optional(),
   autorizacao: z.enum(['dispensada', 'aguardando', 'autorizada', 'recusada']).default('dispensada'),
   mensagem: z.string().max(1500), mostrarPorAmbiente: z.boolean().default(true),
+  mostrarDetalhes: z.boolean().default(true), duasOpcoes: z.boolean().default(false),
   entrada: z.int().min(0).max(100).default(40), parcelas: z.int().min(0).max(24).default(5),
   retrato: Retrato.optional(), enviadaEm: momento.optional(), venceEm: momento.optional(),
   aberturas: z.int().nonnegative().default(0),
   mudanca: z.object({ texto: z.string().max(2000), data: momento }).optional(),
-  aprovacao: z.object({ nome: texto, data: momento }).optional(),
+  aprovacao: z.object({ nome: texto, data: momento, completa: z.boolean().optional() }).optional(),
 });
 const Mensagem = z.object({
   id, clienteId: id, pedidoId: id.optional(), canal: z.enum(CANAIS), autor: z.enum(AUTORES),
@@ -92,12 +109,28 @@ const Mensagem = z.object({
 });
 const Evento = z.object({ id, clienteId: id, pedidoId: id.optional(), data: momento, autor: z.enum(AUTORES), canal: z.enum(CANAIS).optional(), texto });
 
+const quantidade = z.number().min(0).max(100_000);
+const Pessoa = z.object({ id, nome: texto.min(1), funcao: texto.min(1), papeis: z.array(z.enum(PAPEIS)).min(1), whatsapp: texto.optional() });
+/** chave liga o item à lista de material dos projetos. */
+const Material = z.object({ id, chave: texto, nome: texto.min(1), unidade: z.enum(UNIDADES), estoque: quantidade, minimo: quantidade, fornecedorId: id.optional() });
+const Fornecedor = z.object({
+  id, nome: texto.min(1), vende: texto, whatsapp: texto.optional(), email: texto.optional(), prazoDias: z.int().min(0).max(180),
+  mensagens: z.array(z.object({ id, autor: z.enum(['loja', 'fornecedor']), texto: z.string().trim().min(1).max(4000), data: momento })).default([]),
+});
+const Compra = z.object({
+  id, fornecedorId: id, situacao: z.enum(['pedida', 'recebida', 'cancelada']), criadaEm: momento, previsao: dia,
+  itens: z.array(z.object({ chave: texto, nome: texto, unidade: z.enum(UNIDADES), quantidade: quantidade.positive() })).min(1),
+});
+
 export const EsquemaLoja = Loja;
 export const EsquemaEspaco = z.object({
   loja: Loja,
   parceiros: z.array(z.object({ id, nome: texto, tipo: texto })),
   clientes: z.array(Cliente), pedidos: z.array(Pedido), propostas: z.array(Proposta),
   mensagens: z.array(Mensagem), eventos: z.array(Evento),
+  equipe: z.array(Pessoa), materiais: z.array(Material), fornecedores: z.array(Fornecedor), compras: z.array(Compra),
+  /** Vendas do caderno, de antes do Encaixe. Só alimentam os gráficos. */
+  vendasAnteriores: z.array(z.object({ data: dia, canal: z.enum(CANAIS), valor: centavos })),
 });
 
 export type Espaco = z.infer<typeof EsquemaEspaco>;
@@ -117,6 +150,16 @@ export type Desenho = z.infer<typeof Desenho>;
 export type Projeto = z.infer<typeof Projeto>;
 export type Retrato = z.infer<typeof Retrato>;
 export type AmbienteVendido = z.infer<typeof AmbienteVendido>;
+export type Composicao = z.infer<typeof Composicao>;
+export type Pessoa = z.infer<typeof Pessoa>;
+export type Material = z.infer<typeof Material>;
+export type Fornecedor = z.infer<typeof Fornecedor>;
+export type Compra = z.infer<typeof Compra>;
+export type Papel = (typeof PAPEIS)[number];
+export type Unidade = (typeof UNIDADES)[number];
+export type Madeira = (typeof MADEIRAS)[number];
+export type Tampo = (typeof TAMPOS)[number];
+export type Estilo = (typeof ESTILOS)[number];
 export type Acabamento = (typeof ACABAMENTOS)[number];
 export type Cor = (typeof CORES)[number];
 export type Ferragem = (typeof FERRAGENS)[number];
