@@ -6,23 +6,33 @@ import Link from 'next/link';
 import { useOptimistic, useState, useTransition } from 'react';
 import { moverPedido } from '@/app/acoes/atendimento';
 import { PainelMover, pedirMudanca, type Recusa } from '@/componentes/crm/PainelMover';
+import { Quadro } from '@/componentes/crm/Quadro';
 import { SeloProposta } from '@/componentes/crm/Selos';
+import { Botao } from '@/componentes/ui/Botao';
 import { Dialogo, JanelaDialogo } from '@/componentes/ui/Dialogo';
+import { Selo } from '@/componentes/ui/Selo';
 import type { CartaoDoFunil } from '@/dominio/cartao';
-import { ROTULO_CANAL, ROTULO_ETAPA } from '@/dominio/rotulos';
+import { formatarMoeda } from '@/dominio/formato';
+import { ROTULO_ETAPA } from '@/dominio/rotulos';
 import type { Etapa } from '@/esquemas/espaco';
 
-const estiloColuna = cva('flex w-68 shrink-0 snap-start flex-col rounded-cartao p-2.5', {
-  variants: { alvo: { true: 'bg-completo-suave outline-2 outline-completo', false: 'bg-superficie-suave' } },
+const ETAPAS = Object.keys(ROTULO_ETAPA) as Etapa[];
+const estiloColuna = cva('min-w-0 flex-col rounded-b-cartao border-borda p-2 transition-colors lg:flex lg:min-h-96 lg:border-x lg:border-b', {
+  variants: { alvo: { true: 'bg-marca-suave', false: '' }, ativa: { true: 'flex', false: 'hidden' } },
 });
 
 function Conteudo({ c }: { c: CartaoDoFunil }) {
   return (
     <>
-      <span className="flex justify-between gap-2"><span className="font-semibold">{c.nome}</span><span className="tabular-nums">{c.valor}</span></span>
-      <span className="block text-texto-suave">{c.ambientes}, {ROTULO_CANAL[c.canal]}</span>
-      {c.proposta !== 'nao_feita' && <span className="mt-1.5 block"><SeloProposta situacao={c.proposta} /></span>}
-      {c.acao && <span className={`mt-1.5 block text-sm ${c.acao.atrasada ? 'font-semibold text-alerta' : ''}`}>{c.acao.texto}, {c.acao.atrasada ? `atrasada desde ${c.acao.quando}` : c.acao.quando}</span>}
+      {c.movel && <Quadro movel={c.movel} className="h-24" />}
+      <span className="block px-3 pt-2.5">
+        <span className="block truncate font-semibold">{c.nome}</span>
+        <span className="block truncate text-texto-suave">{c.ambientes}</span>
+        {c.valor && <span className="mt-0.5 block font-titulo text-lg font-bold tabular-nums">{c.valor}</span>}
+        {c.falta && <span className="mt-1.5 block text-sm">{c.falta}</span>}
+        {(c.proposta === 'respondida' || c.proposta === 'vencida' || c.proposta === 'aberta') && <span className="mt-1.5 block"><SeloProposta situacao={c.proposta} /></span>}
+        {c.entrega && <span className="mt-1.5 block"><Selo tom="completo">{c.entrega}</Selo></span>}
+      </span>
     </>
   );
 }
@@ -30,36 +40,32 @@ function Conteudo({ c }: { c: CartaoDoFunil }) {
 function Card({ c }: { c: CartaoDoFunil }) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: c.id });
   return (
-    <li className={`rounded-cartao border border-borda bg-superficie ${isDragging ? 'opacity-40' : ''}`}>
-      <div ref={setNodeRef} {...listeners} className="cursor-grab touch-manipulation">
-        <Link href={`/atendimento?cliente=${c.clienteId}`} draggable={false} className="block rounded-cartao p-3 pb-1">
-          <Conteudo c={c} />
-        </Link>
+    <li className={`overflow-hidden rounded-cartao border border-borda bg-superficie transition-colors hover:border-borda-campo ${isDragging ? 'opacity-40' : ''}`}>
+      <div ref={setNodeRef} {...listeners} className="cursor-grab touch-manipulation"><Link href={`/clientes/${c.clienteId}`} draggable={false} className="block -outline-offset-3"><Conteudo c={c} /></Link></div>
+      <div className="flex items-center justify-between gap-1 py-1 pr-1 pl-3">
+        <span className={`min-w-0 text-sm ${c.acao?.atrasada ? 'font-semibold text-alerta' : 'text-texto-suave'}`}>{c.acao ? (c.acao.atrasada ? `Atrasado, era ${c.acao.quando}` : `Agir ${c.acao.quando}`) : 'Venda feita'}</span>
+        <Dialogo titulo={`Mover ${c.nome}`} botao="Mover" rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="compacto"><PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} /></Dialogo>
       </div>
-      <Dialogo titulo={`Mover ${c.nome}`} botao="Mover" rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="compacto">
-        <PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} />
-      </Dialogo>
     </li>
   );
 }
 
-function Coluna({ etapa, cartoes }: { etapa: Etapa; cartoes: CartaoDoFunil[] }) {
+function Coluna({ etapa, cartoes, ativa }: { etapa: Etapa; cartoes: CartaoDoFunil[]; ativa: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: etapa });
   return (
-    <section ref={setNodeRef} aria-label={ROTULO_ETAPA[etapa]} className={estiloColuna({ alvo: isOver })}>
-      <h3 className="mb-2 flex justify-between px-1 font-bold">{ROTULO_ETAPA[etapa]} <span className="font-normal tabular-nums">{cartoes.length}</span></h3>
-      {cartoes.length === 0 ? <p className="px-1 text-texto-suave">Nenhum pedido aqui.</p> : <ul className="grid gap-2">{cartoes.map((c) => <Card key={c.id} c={c} />)}</ul>}
+    <section ref={setNodeRef} aria-label={ROTULO_ETAPA[etapa]} className={estiloColuna({ alvo: isOver, ativa })}>
+      {cartoes.length === 0 ? <p className="px-1 py-3 text-center text-texto-suave">Nenhum pedido aqui</p> : <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">{cartoes.map((c) => <Card key={c.id} c={c} />)}</ul>}
     </section>
   );
 }
 
 export function SecaoFunil({ cartoes }: { cartoes: CartaoDoFunil[] }) {
   const [visiveis, moverNaTela] = useOptimistic(cartoes, (lista, m: { id: string; etapa: Etapa }) => lista.map((c) => (c.id === m.id ? { ...c, etapa: m.etapa } : c)));
-  const [arrastando, setArrastando] = useState<string | null>(null);
+  const [arrastando, setArrastando] = useState<string | null>(null), [ativa, setAtiva] = useState<Etapa>('chegou');
   const [recusa, setRecusa] = useState<(Recusa & { cartao: CartaoDoFunil }) | null>(null);
   const [, iniciar] = useTransition();
   const sensores = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }));
-  const ativo = visiveis.find((c) => c.id === arrastando);
+  const daEtapa = (e: Etapa) => visiveis.filter((c) => c.etapa === e), movido = visiveis.find((c) => c.id === arrastando);
 
   function soltar({ active, over }: DragEndEvent) {
     setArrastando(null);
@@ -73,10 +79,22 @@ export function SecaoFunil({ cartoes }: { cartoes: CartaoDoFunil[] }) {
   }
   return (
     <DndContext id="funil" sensors={sensores} onDragStart={(e) => setArrastando(String(e.active.id))} onDragCancel={() => setArrastando(null)} onDragEnd={soltar}>
-      <div role="region" aria-label="Etapas do funil" tabIndex={0} className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6">
-        {(Object.keys(ROTULO_ETAPA) as Etapa[]).map((e) => <Coluna key={e} etapa={e} cartoes={visiveis.filter((c) => c.etapa === e)} />)}
+      {/* No celular, uma etapa por vez. No computador, a trena mede o caminho inteiro. */}
+      <div role="group" aria-label="Escolher etapa" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:hidden">
+        {ETAPAS.map((e) => <Botao key={e} tamanho="compacto" variante={ativa === e ? 'principal' : 'secundario'} aria-pressed={ativa === e} onClick={() => setAtiva(e)} className="justify-between!"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="tabular-nums">{daEtapa(e).length}</span></Botao>)}
       </div>
-      <DragOverlay>{ativo && <div className="rotate-2 cursor-grabbing rounded-cartao border border-borda-campo bg-superficie p-3 shadow-lg"><Conteudo c={ativo} /></div>}</DragOverlay>
+      <div className="mt-3 lg:mt-0 lg:overflow-x-auto lg:pb-3">
+        <div className="lg:min-w-[66rem]">
+          <div aria-hidden className="regua hidden grid-cols-6 overflow-hidden rounded-t-cartao bg-marca text-texto lg:grid">
+            {ETAPAS.map((e) => {
+              const lista = daEtapa(e), soma = lista.reduce((s, c) => s + c.centavos, 0);
+              return <div key={e} className="border-l-2 border-texto px-3 pt-2.5 pb-4 first:border-l-0"><p className="flex items-baseline justify-between gap-2 font-titulo font-bold"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="text-xl tabular-nums">{lista.length}</span></p><p className="text-sm tabular-nums">{soma ? formatarMoeda(soma) : 'sem valor ainda'}</p></div>;
+            })}
+          </div>
+          <div className="lg:grid lg:grid-cols-6">{ETAPAS.map((e) => <Coluna key={e} etapa={e} cartoes={daEtapa(e)} ativa={ativa === e} />)}</div>
+        </div>
+      </div>
+      <DragOverlay>{movido && <div className="rotate-2 cursor-grabbing overflow-hidden rounded-cartao border border-borda-campo bg-superficie pb-3 shadow-lg"><Conteudo c={movido} /></div>}</DragOverlay>
       {recusa && (
         <JanelaDialogo titulo={`Mover ${recusa.cartao.nome}`} aoFechar={() => setRecusa(null)}>
           <PainelMover acao={moverPedido} pedidoId={recusa.cartao.id} clienteId={recusa.cartao.clienteId} etapa={recusa.cartao.etapa} recusaInicial={recusa} />
