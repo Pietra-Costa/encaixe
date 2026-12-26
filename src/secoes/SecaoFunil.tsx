@@ -2,6 +2,7 @@
 
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { cva } from 'class-variance-authority';
+import { ArrowRightLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useOptimistic, useState, useTransition } from 'react';
 import { moverPedido } from '@/app/acoes/atendimento';
@@ -19,8 +20,8 @@ import { ROTULO_ETAPA } from '@/dominio/rotulos';
 import type { Etapa } from '@/esquemas/espaco';
 
 const ETAPAS = Object.keys(ROTULO_ETAPA) as Etapa[];
-const estiloColuna = cva('min-w-0 flex-col rounded-b-cartao border-borda p-2 transition-colors lg:flex lg:min-h-96 lg:border-x lg:border-b', {
-  variants: { alvo: { true: 'bg-marca-suave', false: '' }, ativa: { true: 'flex', false: 'hidden' } },
+const estiloColuna = cva('min-w-0 flex-col rounded-cartao transition-colors lg:flex lg:min-h-96 lg:bg-superficie-suave lg:p-2', {
+  variants: { alvo: { true: 'lg:bg-marca-suave', false: '' }, ativa: { true: 'flex', false: 'hidden' } },
 });
 
 function Conteudo({ c }: { c: CartaoDoFunil }) {
@@ -33,7 +34,6 @@ function Conteudo({ c }: { c: CartaoDoFunil }) {
         {c.valor && <span className="mt-0.5 block font-titulo text-lg font-bold tabular-nums">{c.valor}</span>}
         {c.falta && <span className="mt-1.5 block text-sm">{c.falta}</span>}
         {(c.proposta === 'respondida' || c.proposta === 'vencida' || c.proposta === 'aberta') && <span className="mt-1.5 block"><SeloProposta situacao={c.proposta} /></span>}
-        {c.equipe.length > 0 && <span className="mt-2 flex -space-x-1.5">{c.equipe.map((p) => <Avatar key={p.id} iniciais={p.iniciais} nome={p.nome} />)}</span>}
         {c.entrega && <span className="mt-1.5 block"><Selo tom="completo">{c.entrega}</Selo></span>}
       </span>
     </>
@@ -46,8 +46,11 @@ function Card({ c }: { c: CartaoDoFunil }) {
     <li className={`overflow-hidden rounded-cartao border border-borda bg-superficie transition-colors hover:border-borda-campo ${isDragging ? 'opacity-40' : ''}`}>
       <div ref={setNodeRef} {...listeners} className="cursor-grab touch-manipulation"><Link href={`/clientes/${c.clienteId}`} draggable={false} className="block -outline-offset-3"><Conteudo c={c} /></Link></div>
       <div className="flex items-center justify-between gap-1 py-1 pr-1 pl-3">
-        <span className={`min-w-0 text-sm ${c.acao?.atrasada ? 'font-semibold text-alerta' : 'text-texto-suave'}`}>{c.acao ? (c.acao.atrasada ? `Atrasado, era ${c.acao.quando}` : `Agir ${c.acao.quando}`) : 'Venda feita'}</span>
-        <Dialogo titulo={`Mover ${c.nome}`} botao="Mover" rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="compacto"><PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} /></Dialogo>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex shrink-0 -space-x-0.5">{c.equipe.map((p) => <Avatar key={p.id} iniciais={p.iniciais} nome={p.nome} className="size-6 text-[0.625rem]" />)}</span>
+          {c.acao && <span className={`truncate text-sm ${c.acao.atrasada ? 'font-semibold text-alerta' : 'text-texto-suave'}`}><span className="sr-only">{c.acao.atrasada ? 'Atrasado, era ' : 'Agir '}</span>{c.acao.quando}</span>}
+        </span>
+        <Dialogo titulo={`Mover ${c.nome}`} botao={<ArrowRightLeft aria-hidden className="size-4" />} rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="icone"><PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} /></Dialogo>
       </div>
     </li>
   );
@@ -83,20 +86,20 @@ export function SecaoFunil({ cartoes }: { cartoes: CartaoDoFunil[] }) {
   }
   return (
     <DndContext id="funil" sensors={sensores} onDragStart={(e) => setArrastando(String(e.active.id))} onDragCancel={() => setArrastando(null)} onDragEnd={soltar}>
-      <Selecao rotulo="Quem cuida" required opcoes={pessoas} vazio="Toda a equipe" value={pessoa} onChange={(e) => setPessoa(e.target.value)} className="mb-4 max-w-64" />
+      <Selecao rotulo="Quem cuida" rotuloOculto required opcoes={pessoas} vazio="Toda a equipe" value={pessoa} onChange={(e) => setPessoa(e.target.value)} className="mb-4 max-w-56 lg:absolute lg:top-0 lg:right-0 lg:mb-0" />
       {/* No celular, uma etapa por vez. No computador, a trena mede o caminho inteiro. */}
       <div role="group" aria-label="Escolher etapa" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:hidden">
-        {ETAPAS.map((e) => <Botao key={e} tamanho="compacto" variante={ativa === e ? 'principal' : 'secundario'} aria-pressed={ativa === e} onClick={() => setAtiva(e)} className="justify-between!"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="tabular-nums">{daEtapa(e).length}</span></Botao>)}
+        {ETAPAS.map((e) => <Botao key={e} tamanho="compacto" variante={ativa === e ? 'escolhido' : 'secundario'} aria-pressed={ativa === e} onClick={() => setAtiva(e)} className="justify-between!"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="tabular-nums">{daEtapa(e).length}</span></Botao>)}
       </div>
-      <div className="mt-3 lg:mt-0 lg:overflow-x-auto lg:pb-3">
+      <div className="mt-3 lg:mt-0 relative lg:overflow-x-auto lg:pb-3">
         <div className="lg:min-w-[66rem]">
-          <div aria-hidden className="regua hidden grid-cols-6 overflow-hidden rounded-t-cartao bg-marca text-texto lg:grid">
+          <div aria-hidden className="mb-2 hidden grid-cols-6 gap-3 lg:grid">
             {ETAPAS.map((e) => {
               const lista = daEtapa(e), soma = lista.reduce((s, c) => s + c.centavos, 0);
-              return <div key={e} className="border-l-2 border-texto px-3 pt-2.5 pb-4 first:border-l-0"><p className="flex items-baseline justify-between gap-2 font-titulo font-bold"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="text-xl tabular-nums">{lista.length}</span></p><p className="text-sm tabular-nums">{soma ? formatarMoeda(soma) : 'sem valor ainda'}</p></div>;
+              return <div key={e} className="border-t-3 border-marca px-1 pt-2"><p className="flex items-baseline justify-between gap-2 font-titulo font-bold"><span className="truncate">{ROTULO_ETAPA[e]}</span><span className="font-sans font-normal text-texto-suave tabular-nums">{lista.length}</span></p><p className="text-sm text-texto-suave tabular-nums">{soma ? formatarMoeda(soma) : 'sem valor ainda'}</p></div>;
             })}
           </div>
-          <div className="lg:grid lg:grid-cols-6">{ETAPAS.map((e) => <Coluna key={e} etapa={e} cartoes={daEtapa(e)} ativa={ativa === e} />)}</div>
+          <div className="lg:grid lg:grid-cols-6 lg:gap-3">{ETAPAS.map((e) => <Coluna key={e} etapa={e} cartoes={daEtapa(e)} ativa={ativa === e} />)}</div>
         </div>
       </div>
       <DragOverlay>{movido && <div className="rotate-2 cursor-grabbing overflow-hidden rounded-cartao border border-borda-campo bg-superficie pb-3 shadow-lg"><Conteudo c={movido} /></div>}</DragOverlay>

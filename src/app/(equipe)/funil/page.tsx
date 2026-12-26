@@ -11,9 +11,11 @@ export default async function PaginaFunil() {
   const cartoes = [...espaco.pedidos].sort((a, b) => (a.proximaAcao?.data ?? '9').localeCompare(b.proximaAcao?.data ?? '9')).map((p) => cartaoDoFunil(espaco, p, agora));
   return (
     <main className="px-4 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-3xl font-bold sm:text-4xl">Funil</h1>
-      <p className="mt-1 mb-5 text-texto-suave">Do primeiro oi à venda. Arraste um pedido ou use Mover: se faltar algo, eu aviso o quê.</p>
+      <div className="relative">
+      <h1 className="text-2xl font-bold sm:text-3xl">Funil</h1>
+      <p className="mt-1 mb-5 text-texto-suave">Mude o pedido de etapa quando ele avançar. Se faltar algo, eu aviso.</p>
       <SecaoFunil cartoes={cartoes} />
+      </div>
     </main>
   );
 }
