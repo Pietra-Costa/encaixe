@@ -12,13 +12,15 @@ Fonte única das regras do sistema. Cada regra tem um código para ser citada no
 | **Projeto** | O móvel em 3D de um ambiente |
 | **Proposta** | O que o cliente recebe. Tem versões |
 | **Parceiro** | Arquiteto ou outra pessoa que indicou |
-| **Gaveta** | Onde ficam os pedidos parados |
+| **Material** | Chapa, tampo, ferragem ou outro item do estoque |
+| **Compra** | Um pedido feito a um fornecedor |
 
 ## 2. Perfis
 
 | Ação | Rute (atendimento) | Nivaldo (dono) | Cliente (link) |
 |---|:---:|:---:|:---:|
-| Cadastrar clientes, pedidos e ambientes | ✓ | ✓ | Só o próprio pedido |
+| Cadastrar clientes, pedidos e ambientes | ✓ | ✓ | — |
+| Cuidar de estoque, compras, agenda e equipe | ✓ | ✓ | — |
 | Montar projeto e enviar proposta | ✓ | ✓ | — |
 | Dar desconto | Até 5% ⚙ | Até a margem mínima | — |
 | Passar da margem mínima | — | Com motivo | — |
@@ -33,13 +35,11 @@ Fonte única das regras do sistema. Cada regra tem um código para ser citada no
 
 - **RN-02** Para salvar um cliente bastam nome, canal de origem e WhatsApp **ou** e-mail.
 - **RN-03** Telefone e e-mail são comparados sem espaços, pontuação ou diferença de maiúsculas. Se já existirem, o sistema mostra a pasta encontrada e pergunta se é a mesma pessoa.
-- **RN-04** No link público, um contato repetido entra na pasta existente como novo pedido. O visitante **não** é informado de que já havia cadastro.
-- **RN-05** Todo pedido tem um responsável. Os que chegam pelo link começam com a Rute.
+- **RN-05** Todo pedido tem um responsável. Quem abre o pedido fica responsável pela venda.
 - **RN-06** O pedido pode indicar um parceiro. O sistema mostra quantos pedidos vieram dele, mas não calcula comissão.
 - **RN-07** Cada medida é "informada pelo cliente" ou "conferida pela loja". Alterar uma medida conferida exige nova conferência.
-- **RN-08** Cada ambiente aceita até 3 imagens, em JPG, PNG ou WebP, reduzidas antes do envio.
 - **RN-09** Ações importantes entram na linha do tempo com data, autor e canal. Esses registros não são editados.
-- **RN-10** Excluir um cliente pede confirmação e apaga pedidos, propostas e imagens dele.
+- **RN-10** Excluir um cliente pede confirmação e apaga os pedidos e as propostas dele.
 
 ## 4. Funil
 
@@ -68,7 +68,7 @@ Fonte única das regras do sistema. Cada regra tem um código para ser citada no
 ## 6. Preço
 
 ```
-custo           = chapas (m² × preço) + ferragens + mão de obra (horas × valor)
+custo           = chapas (m² × preço) + tampo (m² × preço) + ferragens + mão de obra (horas × valor)
 preço calculado = custo ÷ (1 − margem padrão)
 preço final     = preço calculado × (1 − desconto) ou × (1 + acréscimo)
 preço mínimo    = custo ÷ (1 − margem mínima)
@@ -114,22 +114,6 @@ preço mínimo    = custo ÷ (1 − margem mínima)
 - **RN-41** A trena é ferramenta da loja. Ela protege até 2 itens e busca a versão mais parecida que caiba no valor. Se nada couber, mostra o menor valor possível. O mesmo pedido sempre gera o mesmo resultado.
 - **RN-42** No link, o cliente vê o projeto, aprova ou escreve a mudança que deseja. Aprovar vale só para a versão mais recente, dentro da validade, com nome e data registrados.
 
-## 9. Gaveta
-
-- **RN-43** Todo pedido guardado precisa de um motivo e lembra a etapa em que estava.
-
-| Motivo | Volta quando |
-|---|---|
-| Agora não | Chega a data combinada |
-| Obra atrasada | Chega a nova data |
-| Acima do valor | Uma versão passa a caber no valor informado |
-| Fechou com outro | Não volta sozinho |
-| Não quer contato | Não volta sozinho, e a mensagem fica bloqueada |
-
-- **RN-44** O pedido volta para a etapa em que estava, com a ação "Retomar contato" para o mesmo dia.
-- **RN-45** Depois de 2 voltas automáticas, só retorna manualmente.
-- **RN-46** Proposta de pedido na Gaveta não pode ser aprovada.
-
 ## 10. Depois da venda
 
 Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
@@ -146,13 +130,9 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-53** Valor em aberto é a soma das propostas em Proposta enviada e Em conversa.
 - **RN-54** Conversão são os pedidos com proposta aprovada divididos pelos pedidos que já tiveram proposta enviada. Sem envios, mostra "ainda sem dados".
 
-## 12. IA e dados
+## 12. Leitura e dados
 
-- **RN-55** A leitura da conversa funciona com regras próprias. A IA é um reforço opcional e também só sugere.
-- **RN-56** Telefone e e-mail são retirados do texto antes de ir para a IA.
-- **RN-57** O que a IA não encontrar fica vazio. Ela não inventa medida, prazo nem valor.
-- **RN-58** Se a IA falhar ou não estiver configurada, o resultado das regras próprias e a edição manual continuam disponíveis.
-- **RN-59** O link de pedido informa para que os dados serão usados e pede só o necessário.
+- **RN-55** A leitura da conversa funciona com regras de texto próprias, sem IA externa. Ela só sugere: o que não encontrar fica vazio, sem inventar medida, prazo nem valor.
 - **RN-60** Cada visitante usa uma cópia própria dos dados fictícios e pode recomeçar a demonstração.
 
 ## 13. Atendimento e acompanhamento
@@ -163,3 +143,58 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-64** A lista de atendimento põe primeiro quem espera resposta da loja há mais tempo.
 - **RN-65** "Responder como cliente" oferece respostas prontas e texto livre. É identificado como simulação e segue o mesmo caminho das respostas feitas pelo link.
 - **RN-66** Clientes, pedidos, ambientes, projetos e rascunhos podem ser criados, editados e excluídos. Propostas enviadas só mudam por nova versão, e aprovadas não são excluídas separadamente.
+
+## 14. Proposta detalhada
+
+- **RN-67** A proposta mostra o projeto em 3D e em 2D com medidas, a lista de materiais e para onde vai o valor: chapas, tampo, ferragens e mão de obra. São **valores de venda**, e a soma é sempre o total. A loja pode esconder os detalhes, e nesse caso eles nem são enviados à página. O custo segue a RN-26.
+- **RN-68** Quando a trena baixou o preço, a loja pode oferecer duas opções no mesmo link: **Essencial** (a versão ajustada) e **Completa** (o que foi pedido). As duas recebem o mesmo ajuste de preço. A que o cliente aprovar vira o projeto do pedido.
+
+## 15. Materiais e fornecedores
+
+- **RN-69** Pedido aprovado e ainda em Conferência reserva o material que vai gastar. A quantidade sai do projeto vendido, com 15% de perda nas chapas, arredondada para chapas inteiras.
+- **RN-70** O estoque mostra quanto tem, quanto está prometido, quanto está a caminho e o mínimo. A situação é uma destas: falta comprar, a caminho, abaixo do mínimo, tem ou não tem.
+- **RN-71** O que falta é agrupado por fornecedor, com quantidades e mensagem prontas para revisar. O envio é simulado e fica na conversa do fornecedor, separada do Atendimento.
+- **RN-72** A Produção só começa com todo o material no estoque. Ao começar, o que o projeto gasta sai do estoque.
+- **RN-73** Receber uma compra soma ao estoque, uma vez só. Cancelar não soma. Fornecedor com compra a caminho não pode ser excluído.
+
+## 16. Equipe e agenda
+
+- **RN-74** Cada pedido pode ter uma pessoa em cada parte: venda, medida e projeto, produção e montagem. Quem sai da equipe sai dos pedidos. Rute e Nivaldo não podem ser excluídos.
+- **RN-75** A agenda reúne medições, entregas, montagens e chegada de material. Avisa quando ninguém foi escalado e quando a mesma pessoa tem mais de uma casa no dia.
+
+## 17. Gráficos, conversas e projeto
+
+- **RN-76** O Painel mostra as vendas de 6 meses, por mês e por canal. Conta propostas aprovadas e o histórico anterior ao Encaixe. Mês sem venda aparece com zero.
+- **RN-77** Uma conversa copiada ou exportada do WhatsApp pode ser colada. A loja diz quem é o cliente, e as mensagens entram na conversa. Colar de novo não repete mensagens com data.
+- **RN-78** Quando chega o dia de retomar o contato, a mensagem já vem escrita conforme a situação da proposta. Enviar marca o próximo retorno.
+- **RN-79** O estilo sugere acabamento, tampo e puxador, e cada um pode ser trocado: moderno, clássico, industrial, minimalista ou rústico.
+- **RN-80** No 2D, os módulos podem ser arrastados com o dedo, o mouse ou as setas. Os vizinhos abrem espaço, e nenhum módulo se sobrepõe nem sai da parede.
+
+## 18. Previsto, fora desta versão
+
+Os códigos ficam reservados. Nada disto aparece na tela.
+
+### Link público de pedido, imagens e IA externa
+
+- **RN-04** No link público, um contato repetido entra na pasta existente como novo pedido. O visitante **não** é informado de que já havia cadastro.
+- **RN-08** Cada ambiente aceita até 3 imagens, em JPG, PNG ou WebP, reduzidas antes do envio.
+- **RN-56** Telefone e e-mail são retirados do texto antes de ir para a IA.
+- **RN-57** O que a IA não encontrar fica vazio. Ela não inventa medida, prazo nem valor.
+- **RN-58** Se a IA falhar ou não estiver configurada, o resultado das regras próprias e a edição manual continuam disponíveis.
+- **RN-59** O link de pedido informa para que os dados serão usados e pede só o necessário.
+
+### Gaveta de pedidos parados
+
+- **RN-43** Todo pedido guardado precisa de um motivo e lembra a etapa em que estava.
+
+| Motivo | Volta quando |
+|---|---|
+| Agora não | Chega a data combinada |
+| Obra atrasada | Chega a nova data |
+| Acima do valor | Uma versão passa a caber no valor informado |
+| Fechou com outro | Não volta sozinho |
+| Não quer contato | Não volta sozinho, e a mensagem fica bloqueada |
+
+- **RN-44** O pedido volta para a etapa em que estava, com a ação "Retomar contato" para o mesmo dia.
+- **RN-45** Depois de 2 voltas automáticas, só retorna manualmente.
+- **RN-46** Proposta de pedido na Gaveta não pode ser aprovada.
