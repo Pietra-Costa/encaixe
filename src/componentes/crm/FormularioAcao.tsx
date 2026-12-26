@@ -1,0 +1,72 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react';
+import { Aviso } from '@/componentes/ui/Aviso';
+import { Botao, BotaoLink } from '@/componentes/ui/Botao';
+import { useFecharDialogo } from '@/componentes/ui/Dialogo';
+import type { Resultado } from '@/dominio/resultado';
+
+export type AcaoDeFormulario = (f: FormData) => Promise<Resultado>;
+
+type Props = {
+  acao: AcaoDeFormulario;
+  textoBotao: string;
+  variante?: ComponentProps<typeof Botao>['variante'];
+  /** Valores enviados junto, sem aparecer. */
+  ocultos?: Record<string, string>;
+  /** Para onde ir depois de salvar. ":id" vira o id criado. */
+  irPara?: string;
+  limparAoSalvar?: boolean;
+  /** Enter envia e Shift+Enter quebra a linha. */
+  enviarComEnter?: boolean;
+  className?: string;
+  children?: ReactNode;
+};
+
+/** Envia para o servidor, mostra o erro ao lado do botão e nunca apaga o que foi digitado. */
+export function FormularioAcao({ acao, textoBotao, variante, ocultos = {}, irPara, limparAoSalvar, enviarComEnter, className = 'grid gap-4', children }: Props) {
+  const [erro, setErro] = useState<Extract<Resultado, { ok: false }> | null>(null);
+  const [enviando, iniciar] = useTransition();
+  const formulario = useRef<HTMLFormElement>(null);
+  const fechar = useFecharDialogo();
+  const router = useRouter();
+
+  function enviar(evento: SubmitEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (enviando) return;
+    const dados = new FormData(evento.currentTarget, evento.nativeEvent.submitter);
+    iniciar(async () => {
+      let r: Resultado;
+      try { r = await acao(dados); } catch { r = { ok: false, erro: 'Não foi possível salvar. Confira a internet e tente de novo.' }; }
+      if (!r.ok) return setErro(r);
+      setErro(null);
+      if (limparAoSalvar) formulario.current?.reset();
+      if (irPara) router.push(irPara.replace(':id', r.id ?? ''));
+      fechar();
+    });
+  }
+  function teclar(e: KeyboardEvent<HTMLFormElement>) {
+    if (!enviarComEnter || e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || !(e.target instanceof HTMLTextAreaElement)) return;
+    e.preventDefault();
+    e.currentTarget.requestSubmit();
+  }
+
+  return (
+    <form ref={formulario} onSubmit={enviar} onKeyDown={teclar} className={className}>
+      {Object.entries(ocultos).map(([nome, valor]) => <input key={nome} type="hidden" name={nome} value={valor} />)}
+      {children}
+      {erro && (
+        <Aviso tom="alerta" titulo={erro.erro}>
+          {erro.duplicadoId && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <BotaoLink href={`/clientes/${erro.duplicadoId}`} variante="secundario" tamanho="compacto">Abrir a pasta existente</BotaoLink>
+              <Botao type="submit" name="mesmoAssim" value="sim" variante="secundario" tamanho="compacto" disabled={enviando}>É outra pessoa, salvar</Botao>
+            </div>
+          )}
+        </Aviso>
+      )}
+      <Botao type="submit" variante={variante} carregando={enviando} className="justify-self-start">{textoBotao}</Botao>
+    </form>
+  );
+}
