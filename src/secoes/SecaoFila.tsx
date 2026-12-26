@@ -2,8 +2,9 @@ import { cva } from 'class-variance-authority';
 import Link from 'next/link';
 import { Selo } from '@/componentes/ui/Selo';
 import { acharCliente } from '@/dominio/base';
-import { CLIENTE_INICIAL, filaDeAtendimento, pedidoAtual } from '@/dominio/conversa';
+import { filaDeAtendimento } from '@/dominio/conversa';
 import { diaDe, formatarDia, formatarEspera } from '@/dominio/datas';
+import { sugestaoDeMontagem } from '@/dominio/painel';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { Espaco } from '@/esquemas/espaco';
 
@@ -13,7 +14,7 @@ const estiloItem = cva('block border-b border-borda border-l-4 px-4 py-3', {
 
 /** RN-64 */
 export function SecaoFila({ espaco, agora, abertoId, className = '' }: { espaco: Espaco; agora: Date; abertoId?: string; className?: string }) {
-  const fila = filaDeAtendimento(espaco), esperando = fila.filter((f) => f.esperaDesde).length;
+  const sugerido = sugestaoDeMontagem(espaco, agora)?.cliente.id, fila = filaDeAtendimento(espaco), esperando = fila.filter((f) => f.esperaDesde).length;
   return (
     <section aria-labelledby="titulo-fila" className={`flex-col bg-superficie ${className}`}>
       <div className="border-b border-borda px-5 py-4">
@@ -31,7 +32,7 @@ export function SecaoFila({ espaco, agora, abertoId, className = '' }: { espaco:
                 </span>
               </span>
               <span className="mt-0.5 line-clamp-1 text-texto-suave">{ultima ? `${ROTULO_CANAL[ultima.canal]}: ${ultima.texto}` : 'Ainda sem mensagens'}</span>
-              {clienteId === CLIENTE_INICIAL && pedidoAtual(espaco, clienteId)?.etapa === 'chegou' && <Selo tom="destaque" className="mt-1.5">Comece por aqui</Selo>}
+              {clienteId === sugerido && <Selo tom="destaque" className="mt-1.5">Pronto para montar</Selo>}
             </Link>
           </li>
         ))}

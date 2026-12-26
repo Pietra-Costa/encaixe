@@ -13,7 +13,8 @@ import { Selecao } from '@/componentes/ui/Selecao';
 import { acharCliente } from '@/dominio/base';
 import { conversaDe, pedidoAtual } from '@/dominio/conversa';
 import { diaDe, formatarDia, formatarHora } from '@/dominio/datas';
-import { situacaoProposta, ultimaProposta } from '@/dominio/proposta';
+import { passoPrincipal } from '@/dominio/painel';
+import { propostaVisivel, situacaoProposta } from '@/dominio/proposta';
 import { ROTULO_AUTOR, ROTULO_CANAL } from '@/dominio/rotulos';
 import type { Espaco } from '@/esquemas/espaco';
 
@@ -26,9 +27,9 @@ const RESPOSTAS = { antes: ['A parede tem 2,60 m de altura', 'Pode me mandar uma
 /** RN-36, RN-61 e RN-65 */
 export function SecaoConversa({ espaco, clienteId, agora, className = '' }: { espaco: Espaco; clienteId: string; agora: Date; className?: string }) {
   const cliente = acharCliente(espaco, clienteId), conversa = conversaDe(espaco, clienteId), pedido = pedidoAtual(espaco, clienteId);
-  const hoje = diaDe(agora);
+  const hoje = diaDe(agora), passo = pedido && passoPrincipal(espaco, pedido);
   const ultimoCanal = conversa.findLast((m) => m.canal in CANAIS_DE_TEXTO)?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email');
-  const proposta = pedido && ultimaProposta(espaco, pedido.id);
+  const proposta = pedido && propostaVisivel(espaco, pedido.id);
   const campoCanal = (rotulo: string, rotuloOculto = false) => <Selecao rotulo={rotulo} rotuloOculto={rotuloOculto} name="canal" required opcoes={CANAIS_DE_TEXTO} defaultValue={ultimoCanal} />;
   return (
     <section aria-labelledby="titulo-conversa" className={`min-w-0 flex-col ${className}`}>
@@ -38,7 +39,8 @@ export function SecaoConversa({ espaco, clienteId, agora, className = '' }: { es
           <h2 id="titulo-conversa" className="text-xl font-bold">{cliente.nome}</h2>
           {pedido && <SeloProposta situacao={situacaoProposta(espaco, pedido, agora)} />}
         </div>
-        <BotaoLink href={`/clientes/${clienteId}`} variante="secundario" tamanho="compacto" className="xl:hidden">Ver pasta</BotaoLink>
+        <BotaoLink href={`/clientes/${clienteId}`} variante="secundario" tamanho="compacto" className="xl:hidden">Pasta</BotaoLink>
+        {pedido && passo?.texto === 'Montar projeto' && conversa.length > 0 && <BotaoLink href={passo.href} tamanho="compacto"><span className="sm:hidden">Montar</span><span className="hidden sm:inline">Montar projeto</span></BotaoLink>}
       </div>
       <RolagemNoFim chave={`${clienteId}-${conversa.length}`} rotulo={`Conversa com ${cliente.nome}`} className="min-h-0 flex-1 px-4 py-5 sm:px-6">
         {conversa.length === 0 && <EstadoVazio titulo="Nenhuma mensagem ainda">Escreva a primeira abaixo ou simule uma mensagem do cliente.</EstadoVazio>}
@@ -50,6 +52,7 @@ export function SecaoConversa({ espaco, clienteId, agora, className = '' }: { es
                 {(!anterior || diaDe(new Date(anterior.data)) !== dia) && <p className="my-2 justify-self-center text-sm text-texto-suave">{formatarDia(dia, hoje)}</p>}
                 <div className={estiloBalao({ lado: m.autor === 'cliente' ? 'cliente' : 'loja' })}>
                   <p className="break-words whitespace-pre-wrap">{m.texto}</p>
+                  {m.propostaId && pedido && <BotaoLink href={`/pedidos/${m.pedidoId ?? pedido.id}/proposta`} variante="secundario" tamanho="compacto" className="my-1.5">Ver proposta</BotaoLink>}
                   <p className="mt-1 text-sm opacity-80">{m.autor === 'cliente' ? '' : `${ROTULO_AUTOR[m.autor]}, `}{ROTULO_CANAL[m.canal]}, {formatarHora(m.data)}</p>
                 </div>
               </li>
