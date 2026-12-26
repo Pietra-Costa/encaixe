@@ -1,8 +1,8 @@
-import type { Acabamento, Cor, Mensagem, TipoAmbiente } from '@/esquemas/espaco';
+import type { Acabamento, Cor, Estilo, Madeira, Mensagem, Tampo, TipoAmbiente } from '@/esquemas/espaco';
 import { lerMedida, lerMoeda } from './formato';
 import type { ItemPedido } from './projeto';
 
-type Valores = { ambiente: TipoAmbiente; largura: number; altura: number; item: ItemPedido; cor: Cor; acabamento: Acabamento; valor: number; prazo: string };
+type Valores = { ambiente: TipoAmbiente; largura: number; altura: number; item: ItemPedido; cor: Cor; acabamento: Acabamento; madeira: Madeira; tampo: Tampo; estilo: Estilo; valor: number; prazo: string };
 export type CampoLido = keyof Valores;
 /** inicio e fim marcam o trecho na mensagem original (RN-37). */
 export type Sugestao = { [C in CampoLido]: { campo: C; valor: Valores[C]; mensagemId: string; inicio: number; fim: number } }[CampoLido];
@@ -35,8 +35,11 @@ const TONS: [Cor, RegExp][] = [
   ['terracota', /\bterracota\b/g], ['areia', /\b(?:areia|bege|off ?white|creme|fendi)\b/g], ['rosa', /\b(?:rosa|rose)\b/g], ['preto', /\bpret[oa]\b/g],
 ];
 const MATERIAIS: [Acabamento, RegExp][] = [
-  ['laca', /\blac(?:a|as|ad[oa])\b/g], ['madeirado', /\b(?:a?madeirad[oa]|tom de madeira|cor de madeira|carvalho|freijo|nogueira)\b/g], ['branco', /\b(?:mdf branco|branc[oa]s?)\b/g],
+  ['colorido', /\bmdf colorido\b/g], ['vidro', /\b(?:vidro refletivo|portas? de vidro)\b/g], ['laca', /\blac(?:a|as|ad[oa])\b/g], ['madeirado', /\b(?:a?madeirad[oa]|tom de madeira|cor de madeira|carvalho(?: claro)?|freijo|nogueira)\b/g], ['branco', /\b(?:mdf branco|branc[oa]s?)\b/g],
 ];
+const TONS_DE_MADEIRA: [Madeira, RegExp][] = [['carvalho', /\bcarvalho(?: claro)?\b/g], ['freijo', /\bfreijo\b/g], ['nogueira', /\bnogueira\b/g]];
+const PEDRAS: [Tampo, RegExp][] = [['granito', /\bgranito\b/g], ['quartzo', /\bquartzo\b/g], ['marmore', /\bmarmore\b/g], ['madeira', /\b(?:tampo|bancada) de madeira\b/g]];
+const JEITOS: [Estilo, RegExp][] = [['moderno', /\bmodern[oa]s?\b/g], ['classico', /\b(?:classic[oa]s?|provencal|moldura)\b/g], ['industrial', /\bindustrial\b/g], ['minimalista', /\b(?:minimalista|clean|sem puxador)\b/g], ['rustico', /\b(?:rustic[oa]s?|fazenda|ripad[oa]s?)\b/g]];
 const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const LARGURA = 'largura|comprimento|comprida?|parede|ponta a ponta', ALTURA = 'altura|alto|pe direito', OUTRA = 'profundidade|fundo|televisao|tv|polegadas';
 
@@ -57,7 +60,7 @@ export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
     const procurar = <C extends CampoLido>(campo: C, lista: [Valores[C], RegExp][]) => {
       for (const [valor, regra] of lista) for (const a of t.matchAll(regra)) if (!negado(t, a.index)) guardar(campo, valor, a.index, a.index + a[0].length);
     };
-    procurar('ambiente', AMBIENTES); procurar('item', ITENS); procurar('cor', TONS); procurar('acabamento', MATERIAIS);
+    procurar('ambiente', AMBIENTES); procurar('item', ITENS); procurar('cor', TONS); procurar('acabamento', MATERIAIS); procurar('madeira', TONS_DE_MADEIRA); procurar('tampo', PEDRAS); procurar('estilo', JEITOS);
 
     // Dinheiro primeiro: "15 mil" não pode virar medida.
     const usados: [number, number][] = [];
@@ -109,6 +112,12 @@ function resolver(achados: Sugestao[], mensagens: Mensagem[]): Leitura {
 }
 
 export const pegar = <C extends CampoLido>(l: Leitura, campo: C): Valores[C] | undefined => l.sugestoes.find((s) => s.campo === campo)?.valor as Valores[C] | undefined;
+/** Os materiais citados, prontos para montar. Uma cor sem material vira laca. */
+export function pegarMateriais(l: Leitura) {
+  const cor = pegar(l, 'cor'), madeira = pegar(l, 'madeira'), dito = pegar(l, 'acabamento');
+  const acabamento = cor && dito !== 'colorido' ? 'laca' as const : dito ?? (madeira ? 'madeirado' as const : undefined);
+  return { acabamento, cor, madeira, tampo: pegar(l, 'tampo'), estilo: pegar(l, 'estilo') };
+}
 export const pegarItens = (l: Leitura): ItemPedido[] => l.sugestoes.flatMap((s) => (s.campo === 'item' ? [s.valor] : []));
 
 export const ROTULO_ITEM: Record<ItemPedido, string> = {
