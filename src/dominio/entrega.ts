@@ -1,6 +1,7 @@
 import { ETAPAS_ENTREGA, type Espaco, type Pedido } from '@/esquemas/espaco';
 import { acharPedido, ErroDeRegra, registrar, type Contexto } from './base';
 import { diaDe, somarDias } from './datas';
+import { baixarMaterial, materialQueFalta } from './estoque';
 import { ROTULO_AMBIENTE, ROTULO_ENTREGA } from './rotulos';
 
 const DIAS_POS_MONTAGEM = 7;
@@ -17,6 +18,9 @@ export function avancarEntrega(e: Espaco, ctx: Contexto, { pedidoId, data }: { p
   if (destino === 'producao') {
     const faltas = medidasSemConferir(p);
     if (faltas.length) throw new ErroDeRegra('A produção só começa com todas as medidas conferidas pela loja.', { faltas });
+    const material = materialQueFalta(e, p);
+    if (material.length) throw new ErroDeRegra('Falta material para começar. Veja em Materiais.', { faltas: material });
+    baixarMaterial(e, p);
   }
   if (destino === 'entrega' || destino === 'montagem') {
     if (!data) throw new ErroDeRegra(`Marque a data da ${ROTULO_ENTREGA[destino].toLowerCase()}.`);
