@@ -3,7 +3,7 @@
 > **Da mensagem solta à proposta aprovada, tudo se encaixa.**
 > CRM para lojas familiares de móveis planejados.
 
-**Status:** versão 5, com o centro em quem vende. Falta checar se já existe marca parecida com "Encaixe".
+**Status:** versão 6, com o centro em quem vende e o caminho até a oficina. Falta checar se já existe marca parecida com "Encaixe".
 **Entrega:** segunda-feira, 28/12/2026, 23h59 (Brasília).
 
 ---
@@ -31,7 +31,9 @@ Loja familiar de móveis planejados, com 2 a 6 pessoas e sem CRM. Nossa loja fic
 | Atendimento no balcão se perde | Dados anotados em papel | O mesmo cadastro, preenchido na hora |
 | Proposta demorada e sem padrão | Foto e preço soltos no WhatsApp | **Gerador de proposta** com a marca da loja |
 | Cada cliente tem uma condição | Desconto dado de cabeça | Preço ajustável, com margem protegida |
-| Ninguém retoma o contato | Proposta enviada e esquecida | Próxima ação e **Gaveta** |
+| Ninguém retoma o contato | Proposta enviada e esquecida | Próxima ação e **mensagem de retorno** já escrita |
+| Falta chapa no meio da produção | "Achei que tinha" | **Materiais**: cada venda reserva o que gasta, e a compra sai pronta |
+| Ninguém sabe quem vai a cada casa | Montador em dois endereços no mesmo dia | **Agenda e equipe**, com aviso de choque |
 | Depois da venda, tudo volta ao WhatsApp | "Quando vocês vêm montar?" | Acompanhamento de produção, entrega e montagem |
 
 O cliente também ganha, porque recebe resposta mais rápida e uma proposta clara. Mas ele é consequência: **quem usa e paga pelo Encaixe é a loja.**
@@ -51,11 +53,10 @@ Balcão ────┘
 Fechado ─→ Conferência ─→ Produção ─→ Entrega ─→ Montagem ─→ Concluído
 ```
 
-O pedido pode entrar de três formas, todas funcionando:
+O pedido pode entrar de duas formas, as duas funcionando:
 
 1. **Cadastro rápido:** a Rute preenche no balcão ou durante a ligação.
-2. **Link de pedido:** a loja coloca na bio do Instagram, e o cliente informa o que quer.
-3. **Conversa:** a mensagem chega por um canal simulado, ou a Rute cola um texto, e o sistema sugere os campos para ela conferir.
+2. **Conversa:** a mensagem chega por um canal simulado, ou a Rute cola a conversa do WhatsApp, e o sistema sugere os campos para ela conferir.
 
 ## 4. O UAU: a conversa vira projeto
 
@@ -107,7 +108,6 @@ A Rute abre a conversa da Ana. Ela tem mensagens do Instagram, do WhatsApp e do 
 - Largura, altura e profundidade, marcadas como **informadas pelo cliente** ou **conferidas pela loja**.
 - Estilo, cores e acabamento.
 - O que não pode faltar, como ilha, gavetas ou espaço para a TV.
-- Até 3 imagens, como foto do espaço, planta ou referência.
 - Observações.
 
 Um cliente pode ter vários pedidos, e um pedido pode ter vários ambientes. **O card do funil é o pedido.**
@@ -123,7 +123,7 @@ As regras completas ficam em [regras-de-negocio.md](regras-de-negocio.md). As pr
 - **Proposta:** depois de enviada, não muda; qualquer alteração vira nova versão.
 - **Leitura da conversa:** sugere, mostra o trecho de origem e nunca salva sem confirmação.
 - **Situação da proposta:** não feita, rascunho, enviada, aberta, respondida ou aprovada.
-- **Produção:** só começa com todas as medidas conferidas pela loja.
+- **Produção:** só começa com as medidas conferidas e o material no estoque.
 
 ## 7. Usuários e acesso
 
@@ -131,20 +131,22 @@ As regras completas ficam em [regras-de-negocio.md](regras-de-negocio.md). As pr
 |---|---|
 | **Rute (atendimento)** | Clientes, pedidos, projetos, propostas e desconto de até 5% |
 | **Nivaldo (dono)** | Tudo acima, mais preços, margem, marca da loja e autorizações |
-| **Cliente (link)** | Fazer pedido, responder à própria proposta e acompanhar a entrega |
+| **Cliente (link)** | Responder à própria proposta e acompanhar a entrega |
 
 A equipe entra por dois botões, **sem senha**. Cada visitante recebe uma cópia dos dados fictícios, com opção de recomeçar a demonstração.
 
 ## 8. Telas
 
-1. **Atendimento:** é a tela inicial. Mostra quem espera resposta, a conversa única e a pasta do cliente ao lado, com os botões "Montar projeto" e "Fazer proposta".
-2. **Funil:** kanban, lista Hoje, três números, entregas e Gaveta.
-3. **Clientes:** busca, cadastro, edição e pasta completa.
-4. **Projeto:** conversa de um lado e móvel em 3D do outro, com módulos, acabamentos, preço e trena.
-5. **Proposta:** edição de um lado e resultado do outro, com o botão de envio.
-6. **Minha loja:** marca, preços e margem.
-7. **Página da proposta:** o cliente vê o móvel em 3D, aprova ou pede mudança. Depois, acompanha a entrega.
-8. **Link de pedido:** formulário público para a bio do Instagram.
+1. **Painel:** é a tela inicial. Sugere o próximo projeto e mostra números, gráficos de venda e o que fazer hoje.
+2. **Atendimento:** mostra quem espera resposta, a conversa única e a pasta do cliente ao lado, com os botões "Montar projeto" e "Fazer proposta".
+3. **Funil:** kanban, com filtro por pessoa da equipe.
+4. **Clientes:** busca, cadastro, edição e pasta completa.
+5. **Projeto:** conversa de um lado e móvel do outro, em 3D ou em 2D com medidas, com estilos, acabamentos, preço e trena. No 2D, os módulos podem ser arrastados.
+6. **Proposta:** edição de um lado e resultado do outro, com materiais, mão de obra e até duas opções.
+7. **Materiais:** estoque, compras e conversa com fornecedores.
+8. **Agenda e equipe:** quem vai a cada casa, dia a dia.
+9. **Minha loja:** marca, preços e margem.
+10. **Página da proposta:** o cliente vê o móvel em 3D e 2D, aprova ou pede mudança. Depois, acompanha a entrega.
 
 ### O que o avaliador consegue fazer
 Criar, editar e excluir clientes, pedidos, ambientes, projetos e rascunhos de proposta; conversar pelos canais simulados; responder como cliente; enviar e aprovar. Tudo continua salvo depois de recarregar.
@@ -172,7 +174,7 @@ Versão completa em [identidade-visual.pdf](identidade/identidade-visual.pdf); l
 
 ### Prado Planejados, a loja
 - Vinho `#6E2436` e rosa claro `#F3DAD6`, com logo próprio.
-- Aparece no link de pedido e na proposta.
+- Aparece na proposta.
 - Ao trocar a marca em "Minha loja", as próximas propostas mudam junto.
 
 ## 10. Storytelling: demonstração em 2 minutos
@@ -193,21 +195,20 @@ O caso do Paulo mostra o atendimento no balcão, começando do zero.
 |---|---|---|
 | App e servidor | Next.js + TypeScript | Um projeto só, simples de publicar |
 | Visual | Tailwind CSS | Rapidez com identidade própria |
-| 3D | React Three Fiber | Móveis montados com blocos |
+| 3D | three.js | Móveis montados com blocos |
 | Kanban | dnd-kit | Arrastar; no celular, também botão "Mover" |
 | Dados de exemplo | JSON no repositório | Fáceis de ler e editar |
-| Gravação | Supabase, uma cópia do JSON por visitante | A resposta do cliente chega à loja; também guarda as imagens |
-| Leitura da conversa | Regras próprias; Gemini gratuito como reforço opcional | O UAU funciona mesmo sem API |
-| Validação e testes | Zod + Vitest | Conferem dados, preço e resposta da IA |
+| Gravação | Supabase, uma cópia do JSON por visitante | A resposta do cliente chega à loja |
+| Leitura da conversa | Regras de texto próprias, sem IA externa | Funciona sempre, sem custo e sem chave |
+| Validação e testes | Zod + Vitest | Conferem dados, preço e regras |
 | Publicação | Vercel | Sugerida no manual |
-
-**Cuidados com a IA:** chave só no servidor; telefone e e-mail removidos do texto antes do envio; resultado sempre conferido por uma pessoa. Se a IA falhar, valem as regras próprias e a edição manual.
 
 ## 12. Dados de exemplo
 
-- 12 clientes fictícios, com todos os canais e o balcão representados.
+- 13 clientes fictícios, com todos os canais e o balcão representados.
 - Pedidos em todas as etapas, alguns incompletos de propósito.
-- 2 pedidos na Gaveta e 2 depois da venda, um deles em montagem.
+- 3 pedidos depois da venda: um esperando material, um em produção e um em montagem.
+- 5 pessoas na equipe, 3 fornecedores, estoque com faltas e 6 meses de vendas.
 - 1 arquiteto parceiro com indicações.
 - Projetos prontos de cozinha, quarto e sala.
 - Conversas completas, com mensagens de canais diferentes do mesmo cliente.
@@ -217,11 +218,10 @@ O caso do Paulo mostra o atendimento no balcão, começando do zero.
 
 **Canais simulados:** Instagram, Facebook, WhatsApp e e-mail funcionam dentro do sistema com mensagens fictícias, e a tela avisa isso. O link da proposta é real.
 
-**Entra:** o caminho completo da seção 3, com cozinha, quarto e sala em 3D. Os outros ambientes podem ser cadastrados, mas ainda não têm projeto 3D, e a tela avisa isso.
+**Entra:** o caminho completo da seção 3, com os seis ambientes em 3D e em 2D, 5 estilos e 5 acabamentos. Também estoque, fornecedores, agenda e equipe.
 
-**Fica de fora, e será dito na entrega:** integração automática com redes sociais, comissão de parceiros, foto assinada da montagem, painel de gráficos, plano de corte, estoque, controle interno da fábrica, nota fiscal, pagamento e assinatura digital.
+**Fica de fora, e será dito na entrega:** integração automática com redes sociais, link público de pedido, envio de fotos, Gaveta de pedidos parados, comissão de parceiros, plano de corte, custo real de cada compra, nota fiscal, pagamento e assinatura digital.
 
-**Se o tempo apertar, cortar nesta ordem:** retorno da Gaveta por preço, projeto 3D da sala, envio de imagens, reforço por IA, link público de pedido.
 **Nunca cortar:** atendimento, conversa que vira projeto e gerador de proposta.
 
 ## 14. Etapas

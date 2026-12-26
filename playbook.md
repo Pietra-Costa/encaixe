@@ -3,7 +3,7 @@
 Guia para uma IA construir o projeto. Leia junto com:
 
 - [plano.md](plano.md): público, dores, história, identidade e escopo.
-- [regras-de-negocio.md](regras-de-negocio.md): regras RN-01 a RN-66.
+- [regras-de-negocio.md](regras-de-negocio.md): regras RN-01 a RN-80.
 
 **Em caso de conflito:** regras de negócio > playbook > plano. Se ainda houver dúvida que mude o comportamento do produto, pergunte antes de programar.
 
@@ -15,6 +15,19 @@ Guia para uma IA construir o projeto. Leia junto com:
 4. Faça o commit e publique ao fim de cada etapa.
 
 ---
+
+## 0. O que mudou desde este roteiro
+
+O roteiro abaixo é o plano original de construção. Onde houver diferença, vale isto:
+
+| No roteiro | Como ficou |
+|---|---|
+| React Three Fiber | three.js puro, em `src/movel3d` |
+| IA externa como reforço da leitura | Só regras de texto próprias, em `src/dominio/leitura.ts` |
+| Gaveta, link público de pedido e envio de imagens | Fora desta versão (seção 18 das regras) |
+| Tela inicial em Atendimento | Painel, com sugestão, gráficos e tarefas do dia |
+| Sem estoque nem equipe | Materiais, fornecedores, compras, agenda e equipe (RN-69 a RN-75) |
+| Proposta só em 3D, com uma opção | 3D e 2D, materiais, mão de obra e duas opções (RN-67 e RN-68) |
 
 ## 1. O produto em um minuto
 

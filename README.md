@@ -10,7 +10,15 @@ CRM para lojas familiares de móveis planejados. As mensagens do cliente, vindas
 2. Puxe a **trena** até o valor da cliente. O projeto muda até caber, e o app explica cada troca.
 3. Faça a **proposta** com a marca da loja, ajuste o preço e envie.
 4. Abra o **link do cliente** em outra aba ou no celular. Aprovar ou pedir mudança aparece na hora para a loja.
-5. Depois da venda, acompanhe conferência, produção, entrega e montagem.
+5. Depois da venda, o app **reserva o material** do projeto, mostra o que falta e prepara o pedido ao fornecedor. A produção só começa com tudo no estoque.
+
+### Também vale experimentar
+
+- **Colar conversa**, em Atendimento: cole um texto do WhatsApp (há um exemplo pronto) e veja o projeto nascer dele.
+- **2D e arrastar**, no projeto: mova os módulos com o mouse, o dedo ou as setas. Troque o estilo e veja a cozinha mudar.
+- **Duas opções** na proposta: a versão que coube no valor e a completa, no mesmo link, com materiais e mão de obra.
+- **Agenda e equipe**: quem vai a cada casa, com aviso quando alguém tem duas visitas no mesmo dia.
+- **Materiais**: estoque, compras e conversa com fornecedores.
 
 A leitura das mensagens usa regras de texto, sem IA externa: funciona sempre e não custa nada.
 
