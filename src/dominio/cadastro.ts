@@ -18,8 +18,8 @@ function validarContato(e: Espaco, dados: DadosCliente, opcoes: { ignorarId?: st
 }
 
 /** RN-02, RN-03, RN-05 e RN-16 */
-export function criarCliente(e: Espaco, ctx: Contexto, entrada: { cliente: DadosCliente; pedido: DadosPedido; ambientes: TipoAmbiente[]; mesmoAssim?: boolean }): string {
-  validarContato(e, entrada.cliente, { mesmoAssim: entrada.mesmoAssim });
+export function criarCliente(e: Espaco, ctx: Contexto, entrada: { cliente: DadosCliente; pedido: DadosPedido; ambientes: TipoAmbiente[]; mesmoAssim?: boolean; /** Uma conversa colada pode chegar sem telefone. */ semContato?: boolean }): string {
+  if (!entrada.semContato || entrada.cliente.whatsapp) validarContato(e, entrada.cliente, { mesmoAssim: entrada.mesmoAssim });
   const id = ctx.novoId();
   e.clientes.push({ id, ...entrada.cliente });
   registrar(e, ctx, { clienteId: id, canal: entrada.cliente.canal }, 'Cadastrou o cliente');
@@ -48,6 +48,7 @@ export function criarPedido(e: Espaco, ctx: Contexto, { clienteId, dados, ambien
   const c = acharCliente(e, clienteId), id = ctx.novoId();
   e.pedidos.push({
     id, clienteId, canal: c.canal, responsavel: ctx.autor === 'nivaldo' ? 'nivaldo' : 'rute',
+    equipe: { venda: ctx.autor === 'nivaldo' ? 'nivaldo' : 'rute' },
     etapa: ambientes.length ? 'entendendo' : 'chegou', criadoEm: ctx.agora.toISOString(), ...dados,
     ambientes: ambientes.map((tipo) => ({ id: ctx.novoId(), tipo, naoPodeFaltar: [] })),
     proximaAcao: { texto: ACAO_RESPONDER, data: diaDe(ctx.agora) },
