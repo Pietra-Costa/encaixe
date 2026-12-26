@@ -7,7 +7,7 @@ export const estiloEntrada = cva(
 );
 
 /** rotuloOculto: só leitores de tela recebem o rótulo. Use quando o contexto já explica o campo. */
-export type PropsMoldura = { rotulo: string; rotuloOculto?: boolean; ajuda?: string; erro?: string };
+export type PropsMoldura = { rotulo: string; rotuloOculto?: boolean; ajuda?: ReactNode; erro?: string };
 export const idDaNota = (idCampo: string) => `${idCampo}-nota`;
 
 /** Rótulo e nota iguais para Campo, Selecao e AreaTexto. */
@@ -20,7 +20,7 @@ export function MolduraCampo({ rotulo, rotuloOculto, ajuda, erro, idCampo, obrig
         {!obrigatorio && <span className="font-normal text-texto-suave"> (opcional)</span>}
       </label>
       {children}
-      {nota && <p id={idDaNota(idCampo)} className={`mt-1.5 text-sm ${erro ? 'text-alerta' : 'text-texto-suave'}`}>{nota}</p>}
+      {nota && <p id={idDaNota(idCampo)} className={`mt-1.5 text-sm break-words ${erro ? 'text-alerta' : 'text-texto-suave'}`}>{nota}</p>}
     </div>
   );
 }
