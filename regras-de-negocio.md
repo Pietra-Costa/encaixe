@@ -107,8 +107,8 @@ preço mínimo    = custo ÷ (1 − margem mínima)
 ## 8. Da conversa ao projeto
 
 - **RN-36** Todas as mensagens do cliente formam uma conversa única, em ordem, com o canal de cada uma.
-- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada sugestão mostra o trecho de onde saiu.
-- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o conflito é mostrado.
+- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada campo mostra o trecho e o canal de onde saiu. "Uns 15 mil" aparece como estimativa.
+- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o anterior aparece no próprio campo. Medida conferida pela loja vale mais do que a conversa.
 - **RN-39** O que não foi encontrado aparece como "Falta". O 3D pode usar uma medida provisória, identificada na tela, mas a proposta não é enviada enquanto ela existir.
 - **RN-40** Para cada falta, o sistema prepara uma pergunta. A vendedora revisa e envia.
 - **RN-41** A trena é ferramenta da loja. Ela protege até 2 itens e busca a versão mais parecida que caiba no valor. Se nada couber, mostra o menor valor possível. O mesmo pedido sempre gera o mesmo resultado.
@@ -147,7 +147,7 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 ## 14. Proposta detalhada
 
 - **RN-67** A proposta mostra o projeto em 3D e em 2D com medidas, a lista de materiais e para onde vai o valor: chapas, tampo, ferragens e mão de obra. São **valores de venda**, e a soma é sempre o total. A loja pode esconder os detalhes, e nesse caso eles nem são enviados à página. O custo segue a RN-26.
-- **RN-68** Quando a trena baixou o preço, a loja pode oferecer duas opções no mesmo link: **Essencial** (a versão ajustada) e **Completa** (o que foi pedido). As duas recebem o mesmo ajuste de preço. A que o cliente aprovar vira o projeto do pedido.
+- **RN-68** Quando a trena baixou o preço, a loja pode oferecer duas opções no mesmo link: **Essencial** (a versão ajustada) e **Completa** (o que foi pedido). As duas recebem o mesmo ajuste de preço, e a página diz o que muda e o que é igual nas duas, sem custo nem margem. A que o cliente aprovar vira o projeto do pedido.
 
 ## 15. Materiais e fornecedores
 
