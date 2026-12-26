@@ -1,3 +1,4 @@
+import { vistaDaProposta } from '@/dominio/vista';
 import { describe, expect, it } from 'vitest';
 import { acharPedido } from '@/dominio/base';
 import { salvarAmbiente } from '@/dominio/cadastro';
@@ -85,6 +86,13 @@ describe('RN-68: duas opções', () => {
     expect(totalDaProposta(e, x)).toBe(total);
     expect(p.ambientes[0]!.projeto).toMatchObject({ tampo: 'quartzo', ferragem: 'amortecida' });
     expect(x.retrato!.completa).toBeUndefined();
+  });
+  it('conta ao cliente o que muda e o que é igual, sem custo nem diferença de preço', () => {
+    const { e, p, x } = preparar(), v = vistaDaProposta(e, p, x, contexto().agora), d = v.diferencas!;
+    expect(d).toHaveLength(1);
+    expect(d[0]!.mudam).toEqual(['Tampo de granito cinza no lugar de quartzo branco', 'Ferragem simples, sem amortecedor']);
+    expect(d[0]!.iguais).toEqual(expect.arrayContaining(['Torre do forno', 'MDF branco']));
+    expect(JSON.stringify(d)).not.toMatch(/custo|margem|diferenca/i);
   });
   it('a completa respeita o que foi arrastado', () => {
     const e = novoEspaco(), p = acharPedido(e, 'p-rafael'), a = p.ambientes[0]!;

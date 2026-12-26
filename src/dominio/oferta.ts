@@ -1,6 +1,7 @@
 import type { AmbienteVendido, Composicao, Desenho, TipoAmbiente } from '@/esquemas/espaco';
 import { listaDeMaterial, type ItemDaLista } from './lista';
 import { comAjuste, comporPreco, dividirPagamento, somarComposicoes } from './preco';
+import { iguaisEntre, passosEntre } from './trocas';
 
 /** Um ambiente com o preço de tabela ainda sem ajuste. Pesos não revelam custo nem margem. */
 export type AmbienteBase = { id: string; tipo: TipoAmbiente; largura: number; altura: number; desenho: Desenho; base: number; pesos: Composicao };
@@ -24,3 +25,11 @@ export function mostrarOpcao(vendidos: AmbienteVendido[], { porAmbiente, detalhe
     total, composicao: detalhes ? somarComposicoes(vendidos.map((a) => a.composicao)) : undefined, ...dividirPagamento(total, entrada, parcelas),
   };
 }
+
+export type Diferenca = { id: string; tipo: TipoAmbiente; mudam: string[]; iguais: string[] };
+type ComDesenho = Pick<AmbienteVendido, 'id' | 'tipo' | 'desenho'>;
+/** RN-68: em cada ambiente, o que a essencial muda e o que mantém. */
+export const compararOpcoes = (completa: ComDesenho[], essencial: ComDesenho[]): Diferenca[] => essencial.flatMap((a) => {
+  const de = completa.find((c) => c.id === a.id)?.desenho, mudam = de ? passosEntre(de, a.desenho).map((p) => p.texto) : [];
+  return de && mudam.length ? [{ id: a.id, tipo: a.tipo, mudam, iguais: iguaisEntre(de, a.desenho) }] : [];
+});
