@@ -1,3 +1,5 @@
+'use client';
+
 import { aprovarProposta, pedirMudanca } from '@/app/acoes/proposta';
 import { BotaoImprimir } from '@/componentes/crm/BotaoImprimir';
 import { FolhaProposta } from '@/componentes/crm/FolhaProposta';
@@ -21,7 +23,7 @@ export function SecaoPropostaCliente({ vista: v, token }: { vista: VistaProposta
     <section aria-labelledby="titulo-andamento" className="border-b border-borda px-5 py-6 sm:px-8"><h2 id="titulo-andamento" className="mb-3 text-xl font-bold">Projeto aprovado. Acompanhe por aqui</h2><PassosEntrega entrega={v.entrega} /></section>
   ) : undefined;
   return (
-    <FolhaProposta vista={v} topo={topo} acoes={
+    <FolhaProposta vista={v} topo={topo} acoes={({ completa, total }) => (
       <div className="grid gap-4 print:hidden">
         {v.mudanca && v.situacao !== 'aprovada' && <Aviso tom="sucesso" titulo="A loja recebeu o seu pedido">“{v.mudanca}” A resposta aparece neste mesmo link.</Aviso>}
         {vencida && <Aviso tom="alerta" titulo="Esta proposta venceu">Os valores podem ter mudado. Peça uma atualização, leva um toque.</Aviso>}
@@ -30,7 +32,8 @@ export function SecaoPropostaCliente({ vista: v, token }: { vista: VistaProposta
           <div className="flex flex-wrap gap-3">
             {!vencida && (
               <Dialogo titulo="Aprovar o projeto" botao="Aprovar projeto" tamanho="grande">
-                <FormularioAcao acao={aprovarProposta} ocultos={{ token, propostaId: v.id }} textoBotao={`Aprovar por ${formatarValorExato(v.total)}`}>
+                <FormularioAcao acao={aprovarProposta} ocultos={{ token, propostaId: v.id, completa: completa ? 'sim' : '' }} textoBotao={`Aprovar por ${formatarValorExato(total)}`}>
+                  {v.completa && <p>Você escolheu a opção <strong>{completa ? 'Completa' : 'Essencial'}</strong>.</p>}
                   <p>Ao aprovar, a loja começa a preparar o seu projeto. Nada é cobrado agora.</p>
                   <Campo rotulo="Seu nome" name="nome" required maxLength={120} autoComplete="name" defaultValue={v.cliente} />
                 </FormularioAcao>
@@ -41,6 +44,6 @@ export function SecaoPropostaCliente({ vista: v, token }: { vista: VistaProposta
         )}
         <div className="-ml-4"><BotaoImprimir /></div>
       </div>
-    } />
+    )} />
   );
 }

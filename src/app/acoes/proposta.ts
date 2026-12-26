@@ -10,10 +10,11 @@ import { primeiraAberturaRecente } from '@/servidor/sessao';
 
 const Alvo = z.object({ pedidoId: campoTexto('Pedido não informado.') });
 const inteiro = (nome: string, max: number) => z.coerce.number({ error: `Confira ${nome}.` }).int(`Confira ${nome}.`).min(0, `Confira ${nome}.`).max(max, `Confira ${nome}: até ${max}.`);
+const marcado = z.string().optional().transform(Boolean);
 const Proposta = Alvo.extend({
   ajuste: z.string().default('0').transform((t) => Number(t.replace(',', '.'))).pipe(z.number({ error: 'Confira o ajuste.' }).min(-90, 'O desconto vai até 90%.').max(100, 'O acréscimo vai até 100%.')),
   motivo: opcional, mensagem: campoTexto('Escreva uma mensagem para o cliente.', 1500),
-  mostrarPorAmbiente: z.string().optional().transform(Boolean), entrada: inteiro('a entrada', 100), parcelas: inteiro('as parcelas', 24),
+  mostrarPorAmbiente: marcado, mostrarDetalhes: marcado, duasOpcoes: marcado, entrada: inteiro('a entrada', 100), parcelas: inteiro('as parcelas', 24),
 });
 
 export async function salvarProposta(f: FormData) {
@@ -47,8 +48,8 @@ export async function abrirProposta(token: string) {
 }
 export async function aprovarProposta(f: FormData) {
   return alterarPorLink(String(f.get('token')), (e, ctx, pedidoId) => {
-    const { nome, propostaId } = lerFormulario(DoLink.extend({ propostaId: campoTexto('Proposta não informada.'), nome: campoTexto('Escreva seu nome para aprovar.', 120) }), f);
-    venda.aprovarProposta(e, ctx, { pedidoId, propostaId, nome });
+    const { nome, propostaId, completa } = lerFormulario(DoLink.extend({ completa: marcado, propostaId: campoTexto('Proposta não informada.'), nome: campoTexto('Escreva seu nome para aprovar.', 120) }), f);
+    venda.aprovarProposta(e, ctx, { pedidoId, propostaId, nome, completa });
   });
 }
 export async function pedirMudanca(f: FormData) {

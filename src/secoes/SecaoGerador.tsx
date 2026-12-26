@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { enviarProposta, excluirRascunho, salvarProposta } from '@/app/acoes/proposta';
 import { FolhaProposta } from '@/componentes/crm/FolhaProposta';
 import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
@@ -12,14 +12,14 @@ import { Marcador } from '@/componentes/ui/Marcador';
 import { Selecao } from '@/componentes/ui/Selecao';
 import { formatarMoeda, formatarPercentual, formatarValorExato, lerMoeda } from '@/dominio/formato';
 import type { Perfil } from '@/dominio/perfil';
-import { comAjuste, dividirPagamento } from '@/dominio/preco';
+import { mostrarOpcao, somarPrecos, vender, type AmbienteBase } from '@/dominio/oferta';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { DadosProposta } from '@/dominio/venda';
 import type { VistaProposta } from '@/dominio/vista';
 import type { Canal, Proposta } from '@/esquemas/espaco';
 
 type Props = {
-  pedidoId: string; perfil: Perfil; vista: VistaProposta; bases: Record<string, number>; inicial: DadosProposta;
+  pedidoId: string; perfil: Perfil; vista: VistaProposta; bases: AmbienteBase[]; completas?: AmbienteBase[]; inicial: DadosProposta;
   autorizacao?: Proposta['autorizacao']; temRascunho: boolean; descontoLivre: number; pendencias: string[]; canal: Canal; naoContatar: boolean; valorPretendido?: number;
 };
 const TIPOS = { nenhum: 'Preço de tabela', desconto: 'Desconto', acrescimo: 'Acréscimo' };
@@ -27,11 +27,11 @@ const CANAIS_DE_ENVIO = Object.fromEntries(Object.entries(ROTULO_CANAL).filter((
 const lerNumero = (t: string) => Number(t.replace(',', '.'));
 
 /** RN-20 a RN-30: a loja ajusta e vê, ao lado, exatamente o que o cliente vai receber. */
-export function SecaoGerador({ pedidoId, perfil, vista, bases, inicial, autorizacao, temRascunho, descontoLivre, pendencias, canal, naoContatar, valorPretendido }: Props) {
+export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicial, autorizacao, temRascunho, descontoLivre, pendencias, canal, naoContatar, valorPretendido }: Props) {
   const [ajuste, setAjuste] = useState(inicial.ajuste), [tipo, setTipo] = useState<keyof typeof TIPOS>(inicial.ajuste < 0 ? 'desconto' : inicial.ajuste > 0 ? 'acrescimo' : 'nenhum');
-  const totalCom = (a: number) => Object.values(bases).reduce((s, b) => s + comAjuste(b, a), 0), tabela = totalCom(0);
+  const totalCom = (a: number) => somarPrecos(vender(bases, a)), tabela = totalCom(0);
   const [percentual, setPercentual] = useState(inicial.ajuste ? formatarPercentual(Math.abs(inicial.ajuste)).replace('%', '') : ''), [final, setFinal] = useState(formatarMoeda(totalCom(inicial.ajuste)));
-  const [motivo, setMotivo] = useState(inicial.motivo ?? ''), [mensagem, setMensagem] = useState(inicial.mensagem), [porAmbiente, setPorAmbiente] = useState(inicial.mostrarPorAmbiente);
+  const [motivo, setMotivo] = useState(inicial.motivo ?? ''), [mensagem, setMensagem] = useState(inicial.mensagem), [porAmbiente, setPorAmbiente] = useState(inicial.mostrarPorAmbiente), [detalhes, setDetalhes] = useState(inicial.mostrarDetalhes ?? true), [querDuas, setQuerDuas] = useState(inicial.duasOpcoes ?? false);
   const [entrada, setEntrada] = useState(String(inicial.entrada)), [parcelas, setParcelas] = useState(String(inicial.parcelas));
 
   const aplicar = (a: number) => { setAjuste(a); setFinal(formatarMoeda(totalCom(a))); };
@@ -46,8 +46,12 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, inicial, autoriza
   }
 
   const total = totalCom(ajuste), pEntrada = Math.min(100, Math.max(0, Math.round(Number(entrada)) || 0)), nParcelas = Math.min(24, Math.max(0, Math.round(Number(parcelas)) || 0));
-  const previa = useDeferredValue<VistaProposta>({ ...vista, mensagem, total, ...dividirPagamento(total, pEntrada, nParcelas), ambientes: vista.ambientes.map((a) => ({ ...a, preco: porAmbiente ? comAjuste(bases[a.id] ?? 0, ajuste) : undefined })) });
-  const dados = { pedidoId, ajuste: String(ajuste), motivo, mensagem, mostrarPorAmbiente: porAmbiente ? 'sim' : '', entrada, parcelas };
+  const duas = querDuas && Boolean(completas);
+  const previa = useDeferredValue(useMemo<VistaProposta>(() => {
+    const como = { porAmbiente, detalhes, entrada: pEntrada, parcelas: nParcelas };
+    return { ...vista, mensagem, ...mostrarOpcao(vender(bases, ajuste), como), completa: duas && completas ? mostrarOpcao(vender(completas, ajuste), como) : undefined };
+  }, [vista, mensagem, bases, completas, ajuste, duas, porAmbiente, detalhes, pEntrada, nParcelas]));
+  const dados = { pedidoId, ajuste: String(ajuste), motivo, mensagem, mostrarPorAmbiente: porAmbiente ? 'sim' : '', mostrarDetalhes: detalhes ? 'sim' : '', duasOpcoes: duas ? 'sim' : '', entrada, parcelas };
   const pedeNivaldo = -ajuste > descontoLivre + 1e-9, mesmoAjuste = ajuste === inicial.ajuste, liberado = !pedeNivaldo || perfil === 'nivaldo' || (mesmoAjuste && autorizacao === 'autorizada');
   const impedimento = pendencias.length ? null : naoContatar ? 'Este cliente pediu para não receber contato.' : null;
 
@@ -72,7 +76,15 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, inicial, autoriza
             <Campo rotulo="Entrada (%)" type="number" min={0} max={100} required value={entrada} onChange={(e) => setEntrada(e.target.value)} />
             <Campo rotulo="Parcelas" type="number" min={0} max={24} required value={parcelas} onChange={(e) => setParcelas(e.target.value)} ajuda="0 é à vista" />
           </div>
-          <Marcador rotulo="Mostrar o valor de cada ambiente" checked={porAmbiente} onChange={(e) => setPorAmbiente(e.target.checked)} />
+        </section>
+        <section aria-labelledby="titulo-mostrar" className="grid gap-1 border-t border-borda pt-5">
+          <h2 id="titulo-mostrar" className="mb-1 text-xl font-bold">O que o cliente vê</h2>
+          <Marcador rotulo="Valor de cada ambiente" checked={porAmbiente} onChange={(e) => setPorAmbiente(e.target.checked)} />
+          <Marcador rotulo="Materiais e mão de obra" checked={detalhes} onChange={(e) => setDetalhes(e.target.checked)} />
+          {completas
+            ? <Marcador rotulo={`Também a versão completa, por ${formatarMoeda(somarPrecos(vender(completas, ajuste)))}`} checked={duas} onChange={(e) => setQuerDuas(e.target.checked)} />
+            : <p className="text-sm text-texto-suave">Para oferecer duas opções, use a trena no projeto: esta vira a essencial e o pedido original, a completa.</p>}
+          {detalhes && <p className="text-sm text-texto-suave">Os valores são de venda e somam o total. O custo da loja nunca aparece.</p>}
         </section>
         <AreaTexto rotulo="Mensagem para o cliente" required rows={4} maxLength={1500} value={mensagem} onChange={(e) => setMensagem(e.target.value)} className="border-t border-borda pt-5" />
 

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { BotaoLink } from '@/componentes/ui/Botao';
 import { acharCliente } from '@/dominio/base';
 import { conversaDe } from '@/dominio/conversa';
-import { ambientesComProjeto, descontoLivre, pendenciasDoEnvio, precosBase, ultimaProposta } from '@/dominio/proposta';
+import { ambientesComProjeto, basesCompletas, basesDaProposta, descontoLivre, pendenciasDoEnvio, ultimaProposta } from '@/dominio/proposta';
 import { vistaDaProposta } from '@/dominio/vista';
 import type { DadosProposta } from '@/dominio/venda';
 import { SecaoAcompanhamento } from '@/secoes/SecaoAcompanhamento';
@@ -21,7 +21,7 @@ export default async function PaginaProposta({ params, searchParams }: PageProps
   const rascunho = ultima?.situacao === 'rascunho' ? ultima : undefined;
   const editar = pedido.etapa !== 'fechado' && ambientesComProjeto(pedido).length > 0 && (!ultima || rascunho || nova);
   const inicial: DadosProposta = ultima
-    ? { ajuste: ultima.ajuste, motivo: ultima.motivo, mensagem: ultima.mensagem, mostrarPorAmbiente: ultima.mostrarPorAmbiente, entrada: ultima.entrada, parcelas: ultima.parcelas }
+    ? { ajuste: ultima.ajuste, motivo: ultima.motivo, mensagem: ultima.mensagem, mostrarPorAmbiente: ultima.mostrarPorAmbiente, mostrarDetalhes: ultima.mostrarDetalhes, duasOpcoes: ultima.duasOpcoes, entrada: ultima.entrada, parcelas: ultima.parcelas }
     : { ajuste: 0, mensagem: espaco.loja.textoProposta, mostrarPorAmbiente: true, entrada: 40, parcelas: 6 };
   const doCliente = conversaDe(espaco, cliente.id).filter((m) => m.autor === 'cliente').at(-1);
   return (
@@ -34,8 +34,8 @@ export default async function PaginaProposta({ params, searchParams }: PageProps
       {editar || !ultima
         ? <SecaoGerador
             key={rascunho?.id ?? 'nova'} pedidoId={id} perfil={perfil} inicial={inicial} autorizacao={rascunho?.autorizacao} temRascunho={Boolean(rascunho)}
-            vista={vistaDaProposta(espaco, pedido, { id: 'previa', pedidoId: id, versao: 1, situacao: 'rascunho', autorizacao: 'dispensada', aberturas: 0, ...inicial, motivo: undefined }, agora)}
-            bases={Object.fromEntries(precosBase(espaco, pedido).map((b) => [b.ambiente.id, b.base]))} descontoLivre={descontoLivre(espaco, pedido)} pendencias={pendenciasDoEnvio(pedido)}
+            vista={vistaDaProposta(espaco, pedido, { id: 'previa', pedidoId: id, versao: 1, situacao: 'rascunho', autorizacao: 'dispensada', aberturas: 0, mostrarDetalhes: true, duasOpcoes: false, ...inicial, motivo: undefined }, agora)}
+            bases={basesDaProposta(espaco, pedido)} completas={basesCompletas(espaco, pedido)} descontoLivre={descontoLivre(espaco, pedido)} pendencias={pendenciasDoEnvio(pedido)}
             canal={doCliente?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email')} naoContatar={cliente.naoContatar} valorPretendido={pedido.valorPretendido}
           />
         : <SecaoAcompanhamento espaco={espaco} pedido={pedido} proposta={ultima} agora={agora} />}
