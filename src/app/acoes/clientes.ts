@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import * as cadastro from '@/dominio/cadastro';
+import { erroDoTelefone } from '@/dominio/contato';
 import { CANAIS, IMOVEIS, SITUACOES_IMOVEL, TIPOS_AMBIENTE } from '@/esquemas/espaco';
 import { alterar } from '@/servidor/espaco';
 import { campoMedida, campoMoeda, campoTexto, lerFormulario, opcional } from '@/servidor/formulario';
@@ -9,7 +10,7 @@ import { campoMedida, campoMoeda, campoTexto, lerFormulario, opcional } from '@/
 const Cliente = z.object({
   nome: campoTexto('Falta o nome do cliente.'),
   canal: z.enum(CANAIS, { error: 'Escolha por onde o cliente chegou.' }),
-  whatsapp: opcional.refine((t) => !t || t.replace(/\D/g, '').length >= 10, 'O WhatsApp precisa do DDD e do número.'),
+  whatsapp: opcional.refine((t) => !t || !erroDoTelefone(t), 'Confira o DDD e o número do WhatsApp.'),
   email: opcional.refine((t) => !t || z.email().safeParse(t).success, 'Este e-mail parece incompleto.'),
   cidade: opcional, bairro: opcional, preferenciaContato: opcional,
   naoContatar: z.string().optional().transform(Boolean),

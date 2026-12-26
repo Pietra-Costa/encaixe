@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarTelefone } from '@/dominio/contato';
+import { erroDoEmail, erroDoTelefone, formatarTelefone, mascararTelefone } from '@/dominio/contato';
 import { diaDe, formatarDia, formatarEspera, momentoEm, somarDias } from '@/dominio/datas';
 import { formatarMedida, lerMedida, lerMoeda } from '@/dominio/formato';
 import { novoEspaco } from './apoio';
@@ -27,5 +27,8 @@ describe('datas no fuso da loja', () => {
 });
 
 describe('telefone', () => {
+  it.each([['', ''], ['1', '(1'], ['11', '(11'], ['119', '(11) 9'], ['1130000001', '(11) 3000-0001'], ['11900000001', '(11) 90000-0001'], ['+55 (11) 90000-0001', '(11) 90000-0001'], ['119000000019', '(11) 90000-0001'], ['abc', '']])('mascara %s', (t, v) => expect(mascararTelefone(t)).toBe(v));
+  it.each([['(11) 90000-0001', true], ['(11) 3000-0001', true], ['', true], ['(11) 9000-0001', false], ['(01) 90000-0001', false], ['11', false]])('confere %s', (t, certo) => expect(!erroDoTelefone(t)).toBe(certo));
+  it.each([['ana@email.com', true], ['ana@loja.com.br', true], ['', true], ['ana@', false], ['ana@email', false], ['ana.com', false]])('confere %s', (t, certo) => expect(!erroDoEmail(t)).toBe(certo));
   it.each([['11900000001', '(11) 90000-0001'], ['+55 11 3000 0001', '(11) 3000-0001'], ['123', '123']])('mostra %s', (t, v) => expect(formatarTelefone(t)).toBe(v));
 });
