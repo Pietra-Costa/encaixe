@@ -2,46 +2,61 @@ import { criarPedido, editarCliente, excluirCliente } from '@/app/acoes/clientes
 import { CamposCliente } from '@/componentes/crm/CamposCliente';
 import { CamposPedido } from '@/componentes/crm/CamposPedido';
 import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
+import { BotaoLink } from '@/componentes/ui/Botao';
 import { Dialogo } from '@/componentes/ui/Dialogo';
 import { EstadoVazio } from '@/componentes/ui/EstadoVazio';
 import { acharCliente } from '@/dominio/base';
 import { formatarTelefone } from '@/dominio/contato';
+import { pedidoAtual } from '@/dominio/conversa';
 import type { Perfil } from '@/dominio/perfil';
+import { ambientesComProjeto } from '@/dominio/proposta';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
-import type { Espaco } from '@/esquemas/espaco';
-import { SecaoPedido } from './SecaoPedido';
+import type { Cliente, Espaco } from '@/esquemas/espaco';
+import { SecaoPedido, SecaoPedidoResumido } from './SecaoPedido';
 
-/** Dados do cliente e seus pedidos. Aparece ao lado da conversa e na página da pasta. */
-export function SecaoPasta({ espaco, clienteId, perfil, agora, className = '' }: { espaco: Espaco; clienteId: string; perfil: Perfil; agora: Date; className?: string }) {
-  const c = acharCliente(espaco, clienteId);
-  const pedidos = espaco.pedidos.filter((p) => p.clienteId === clienteId).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
-  const dados: [string, string | undefined][] = [
-    ['WhatsApp', c.whatsapp && formatarTelefone(c.whatsapp)], ['E-mail', c.email], ['Chegou por', ROTULO_CANAL[c.canal]],
-    ['Onde mora', [c.bairro, c.cidade].filter(Boolean).join(', ')], ['Prefere', c.preferenciaContato],
-  ];
+type Props = { espaco: Espaco; clienteId: string; agora: Date };
+const dadosDe = (c: Cliente): [string, string | undefined][] => [
+  ['WhatsApp', c.whatsapp && formatarTelefone(c.whatsapp)], ['E-mail', c.email], ['Chegou por', ROTULO_CANAL[c.canal]],
+  ['Onde mora', [c.bairro, c.cidade].filter(Boolean).join(', ')], ['Prefere', c.preferenciaContato],
+];
+
+/** Coluna ao lado da conversa. */
+export function SecaoPastaLateral({ espaco, clienteId, agora, className = '' }: Props & { className?: string }) {
+  const c = acharCliente(espaco, clienteId), p = pedidoAtual(espaco, clienteId);
   return (
-    <section aria-label={`Pasta de ${c.nome}`} className={`content-start gap-4 ${className}`}>
-      <div>
-        <h2 className="text-xl font-bold">Pasta</h2>
-        <dl className="mt-2">
-          {dados.filter(([, v]) => v).map(([r, v]) => <div key={r} className="flex justify-between gap-3"><dt className="text-texto-suave">{r}</dt><dd className="min-w-0 text-right break-words">{v}</dd></div>)}
-        </dl>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Dialogo titulo="Editar cliente" botao="Editar cliente" variante="secundario" tamanho="compacto">
-            <FormularioAcao acao={editarCliente} ocultos={{ id: c.id }} textoBotao="Salvar cliente"><CamposCliente cliente={c} /></FormularioAcao>
-          </Dialogo>
-          <Dialogo titulo={`Novo pedido de ${c.nome}`} botao="Novo pedido" variante="secundario" tamanho="compacto">
-            <FormularioAcao acao={criarPedido} ocultos={{ clienteId: c.id }} textoBotao="Criar pedido"><CamposPedido parceiros={espaco.parceiros} /></FormularioAcao>
-          </Dialogo>
+    <aside aria-label={`Pasta de ${c.nome}`} className={`content-start gap-4 ${className}`}>
+      {p ? <SecaoPedidoResumido espaco={espaco} pedido={p} agora={agora} /> : <EstadoVazio titulo="Nenhum pedido aberto">Abra a pasta para criar um.</EstadoVazio>}
+      <dl>{dadosDe(c).filter(([, v]) => v).map(([r, v]) => <div key={r} className="flex justify-between gap-3"><dt className="text-texto-suave">{r}</dt><dd className="min-w-0 text-right break-words">{v}</dd></div>)}</dl>
+      <BotaoLink href={`/clientes/${clienteId}`} variante="secundario">Abrir pasta completa</BotaoLink>
+    </aside>
+  );
+}
+
+export function SecaoCabecalhoCliente({ espaco, clienteId, perfil }: Omit<Props, 'agora'> & { perfil: Perfil }) {
+  const c = acharCliente(espaco, clienteId);
+  return (
+    <header>
+      <BotaoLink href="/clientes" variante="discreto" tamanho="compacto" className="-ml-3">Todos os clientes</BotaoLink>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold sm:text-4xl">{c.nome}</h1>
+        <div className="flex flex-wrap gap-2">
+          <BotaoLink href={`/atendimento?cliente=${clienteId}`} variante="secundario">Abrir conversa</BotaoLink>
+          <Dialogo titulo="Editar cliente" botao="Editar cliente" variante="secundario"><FormularioAcao acao={editarCliente} ocultos={{ id: c.id }} textoBotao="Salvar cliente"><CamposCliente cliente={c} /></FormularioAcao></Dialogo>
+          <Dialogo titulo={`Novo pedido de ${c.nome}`} botao="Novo pedido" variante="secundario"><FormularioAcao acao={criarPedido} ocultos={{ clienteId: c.id }} textoBotao="Criar pedido"><CamposPedido parceiros={espaco.parceiros} /></FormularioAcao></Dialogo>
           {perfil === 'nivaldo' && (
-            <Dialogo titulo={`Excluir ${c.nome}?`} botao="Excluir" rotuloBotao="Excluir cliente" variante="discreto" tamanho="compacto">
+            <Dialogo titulo={`Excluir ${c.nome}?`} botao="Excluir" rotuloBotao="Excluir cliente" variante="discreto">
               <FormularioAcao acao={excluirCliente} ocultos={{ id: c.id }} textoBotao="Excluir cliente e tudo dele" variante="perigo" irPara="/clientes"><p>Pedidos, propostas, mensagens e histórico também serão apagados. Não dá para desfazer.</p></FormularioAcao>
             </Dialogo>
           )}
         </div>
       </div>
-      {pedidos.length === 0 && <EstadoVazio titulo="Nenhum pedido aberto">Crie um pedido para registrar os ambientes e as medidas.</EstadoVazio>}
-      {pedidos.map((p) => <SecaoPedido key={p.id} espaco={espaco} pedido={p} agora={agora} />)}
-    </section>
+      <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2">{dadosDe(c).filter(([, v]) => v).map(([r, v]) => <div key={r} className="min-w-0"><dt className="text-sm text-texto-suave">{r}</dt><dd className="break-words">{v}</dd></div>)}</dl>
+    </header>
   );
+}
+
+export function SecaoPedidos({ espaco, clienteId, agora }: Props) {
+  const pedidos = espaco.pedidos.filter((p) => p.clienteId === clienteId).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)), primeiro = pedidos.find((p) => ambientesComProjeto(p).length);
+  if (!pedidos.length) return <EstadoVazio titulo="Nenhum pedido aberto">Crie um pedido para registrar os ambientes e as medidas.</EstadoVazio>;
+  return <div className="grid gap-6">{pedidos.map((p) => <SecaoPedido key={p.id} espaco={espaco} pedido={p} agora={agora} com3d={p === primeiro} />)}</div>;
 }
