@@ -406,8 +406,9 @@ type Sugestao = {
 | Rota | Conteúdo |
 |---|---|
 | `/` | Promessa e entrada como Rute ou Nivaldo |
-| `/atendimento` | Tela inicial: fila, conversa única e pasta ao lado |
-| `/funil` | Hoje, três números, Vendas, Entregas e Gaveta |
+| `/painel` | Tela inicial: sugestão de montagem, números, Hoje e projetos |
+| `/atendimento` | Fila, conversa única e pasta ao lado |
+| `/funil` | Pedidos por etapa, com miniatura do projeto |
 | `/clientes` | Busca e cadastro |
 | `/clientes/[id]` | Pasta completa |
 | `/pedidos/[id]/projeto/[ambienteId]` | Conversa, móvel 3D, preço e trena |

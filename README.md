@@ -4,7 +4,15 @@
 
 CRM para lojas familiares de móveis planejados. As mensagens do cliente, vindas de vários canais, formam uma conversa só, que vira projeto 3D e proposta.
 
-> Em construção. Pronto até aqui: clientes, atendimento em uma conversa só, próxima ação e funil. Faltam o projeto 3D e a proposta.
+## O que dá para fazer
+
+1. No **Painel**, toque em "Montar projeto de Ana". O app lê as mensagens, marca os trechos usados e monta a cozinha em 3D.
+2. Puxe a **trena** até o valor da cliente. O projeto muda até caber, e o app explica cada troca.
+3. Faça a **proposta** com a marca da loja, ajuste o preço e envie.
+4. Abra o **link do cliente** em outra aba ou no celular. Aprovar ou pedir mudança aparece na hora para a loja.
+5. Depois da venda, acompanhe conferência, produção, entrega e montagem.
+
+A leitura das mensagens usa regras de texto, sem IA externa: funciona sempre e não custa nada.
 
 ## Como rodar
 
@@ -40,6 +48,7 @@ src/componentes/   peças reutilizáveis
 src/secoes/        partes de página feitas de componentes
 src/esquemas/      formato dos dados, conferido com Zod
 src/dominio/       regras puras, sem React
+src/movel3d/       móveis em three.js, feitos a partir do projeto
 src/servidor/      sessão e gravação
 supabase/          tabelas do banco
 ```
