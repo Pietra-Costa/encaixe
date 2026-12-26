@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encaixe: teste da cozinha 3D</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--trena:#F5C400;--grafite:#1E2326;--chapa:#F4F5F2}*{box-sizing:border-box;margin:0}
+body{height:100dvh;display:flex;flex-direction:column;font:400 16px/1.4 Archivo,sans-serif;color:var(--grafite);background:var(--chapa);overflow:hidden}
+#cena{flex:1;min-height:0;position:relative}canvas{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.topo{position:absolute;left:24px;top:20px;pointer-events:none;z-index:1}.topo h1{font:700 26px/1.1 "Bricolage Grotesque",sans-serif}.topo p{font-size:15px;margin-top:4px}
+nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:14px 24px;background:#fff;border-top:1px solid #1e232622}
+fieldset{border:0;padding:0;display:flex;gap:8px;align-items:center}legend{float:left;margin-right:6px;font-size:15px}
+button{height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--grafite);background:none;color:inherit;font:600 15px Archivo,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--grafite);color:var(--chapa)}button.principal{background:var(--trena);border-color:var(--trena);margin-left:auto}
+button:focus-visible{outline:3px solid #2F6B5B;outline-offset:2px}
+@media(max-width:640px){nav{padding:12px 16px;gap:10px}fieldset{width:100%}fieldset button{flex:1;padding:0 6px}legend{display:none}nav>button{flex:1;padding:0 6px;margin:0}.topo{left:16px;top:14px}.topo h1{font-size:22px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body><main id="cena"><div class="topo"><h1>Cozinha da Ana</h1><p>Parede de 3,20 m, com ilha</p></div></main>
+<nav><fieldset><legend>Acabamento</legend><button data-acab="laca" aria-pressed="true">Laca verde</button><button data-acab="branco" aria-pressed="false">MDF branco</button><button data-acab="madeirado" aria-pressed="false">Madeirado</button></fieldset>
+<button id="ilha" aria-pressed="true">Ilha</button><button id="portas" aria-pressed="false">Abrir portas</button><button id="montar" class="principal">Montar</button></nav>
+<script type="module">
+const t0 = performance.now();
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { cozinha, ambiente, trocarAcabamento } from './movel.js';
+
+const alvo = document.getElementById('cena'), leve = matchMedia('(pointer:coarse)').matches || innerWidth < 768;
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+r.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.5 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; alvo.append(r.domElement);
+r.domElement.setAttribute('aria-label', 'Cozinha em 3D. Arraste para girar.'); r.domElement.setAttribute('role', 'img');
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#E9E6DE');
+const pm = new THREE.PMREMGenerator(r); cena.environment = pm.fromScene(new RoomEnvironment(), .04).texture; cena.environmentIntensity = .42; pm.dispose();
+const sol = new THREE.DirectionalLight('#FFF3E2', 2.7); sol.position.set(4.6, 4.4, 3.9); sol.target.position.set(0, .6, .8); sol.castShadow = true;
+sol.shadow.mapSize.setScalar(leve ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -3.6, right: 3.6, top: 3.2, bottom: -2.8, near: .5, far: 12 }); sol.shadow.bias = -.0003; sol.shadow.normalBias = .012; sol.shadow.radius = 5;
+cena.add(sol, sol.target, new THREE.HemisphereLight('#FFFFFF', '#C9C2B6', .5));
+const k = cozinha(); cena.add(ambiente(), k.raiz);
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 40), ctl = new OrbitControls(cam, r.domElement);
+ctl.target.set(.05, .92, 1.05); ctl.enableDamping = true; ctl.enablePan = false; ctl.minPolarAngle = .75; ctl.maxPolarAngle = 1.5; ctl.minAzimuthAngle = -.75; ctl.maxAzimuthAngle = 1.05;
+let comp; if (!leve) { const alvoR = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }); comp = new EffectComposer(r, alvoR); comp.addPass(new RenderPass(cena, cam)); const ao = new GTAOPass(cena, cam, 1, 1); ao.updateGtaoMaterial({ radius: .16, distanceExponent: 1.6, thickness: .35, scale: 1, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); ao.blendIntensity = .7; comp.addPass(ao); comp.addPass(new OutputPass()); }
+function medir() { const w = alvo.clientWidth, h = alvo.clientHeight; if (!w || !h) return; cam.aspect = w / h; const dist = Math.max(6.7, 6.9 / cam.aspect); ctl.minDistance = dist * .5; ctl.maxDistance = dist * 1.25; const dir = cam.position.lengthSq() ? cam.position.clone().sub(ctl.target).normalize() : new THREE.Vector3(.5, .3, 1).normalize(); cam.position.copy(ctl.target).addScaledVector(dir, dist); cam.updateProjectionMatrix(); r.setSize(w, h); comp?.setPixelRatio(r.getPixelRatio()); comp?.setSize(w, h); pedir(); }
+
+// Só desenha quando algo muda: poupa bateria do celular.
+let refino = 0, pedido = 0, inicio = null, abertura = 0, querAberto = 0, antes = 0;
+const pedir = () => { pedido ||= requestAnimationFrame(quadro); };
+const mola = t => { const c = 1.35; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
+function quadro(agora) {
+  pedido = 0; const dt = Math.min(.05, (agora - antes) / 1000 || .016); antes = agora; let segue = ctl.update();
+  if (inicio !== null) { inicio ||= agora; const s = (agora - inicio) / 1000; let fim = true; k.pecas.forEach((p, i) => { const t = THREE.MathUtils.clamp((s - i * .24) / .55, 0, 1); p.scale.setScalar(Math.max(.001, .82 + .18 * mola(t))); p.visible = t > 0 && p.userData.usar !== false; p.position.y = p.userData.y + (1 - mola(t)) * .45; if (t < 1) fim = false; }); if (fim) inicio = null; segue = true; }
+  if (abertura !== querAberto) { abertura = calmo ? querAberto : THREE.MathUtils.clamp(abertura + Math.sign(querAberto - abertura) * dt * 1.4, 0, 1); const e = abertura * abertura * (3 - 2 * abertura); k.moveis.forEach(m => m.userData.abrir(e)); segue = true; }
+  // Em movimento, desenho leve; parada, sombra de contato refinada.
+  clearTimeout(refino); r.render(cena, cam);
+  if (segue) pedir(); else if (comp) refino = setTimeout(() => comp.render(), 120);
+}
+k.pecas.forEach(p => { p.userData.y = p.position.y; }); ctl.addEventListener('change', pedir); new ResizeObserver(medir).observe(alvo); medir();
+const montar = () => { if (!calmo) { inicio = 0; } pedir(); };
+document.querySelectorAll('[data-acab]').forEach(b => b.onclick = () => { trocarAcabamento(b.dataset.acab); document.querySelectorAll('[data-acab]').forEach(o => o.setAttribute('aria-pressed', o === b)); pedir(); });
+const liga = (id, f) => { const b = document.getElementById(id); b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); f(v); pedir(); }; };
+liga('ilha', v => k.ilha.forEach(p => { p.visible = p.userData.usar = v; })); liga('portas', v => { querAberto = +v; });
+document.getElementById('montar').onclick = montar; montar(); window.__teste = { r, k, cam, ctl, cena, comp, leve, preparo: performance.now() - t0 };
+</script></body></html>
