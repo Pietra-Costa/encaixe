@@ -5,7 +5,7 @@ import { BotaoLink } from '@/componentes/ui/Botao';
 import { acharCliente } from '@/dominio/base';
 import { conversaDe } from '@/dominio/conversa';
 import { lerConversa } from '@/dominio/leitura';
-import { semOriginal } from '@/dominio/projeto';
+import { desenhoCompleto, semOriginal } from '@/dominio/projeto';
 import { ROTULO_AMBIENTE } from '@/dominio/rotulos';
 import { degrausDaTrena } from '@/dominio/trena';
 import { SecaoEditor } from '@/secoes/SecaoEditor';
@@ -34,8 +34,8 @@ export default async function PaginaProjeto({ params, searchParams }: PageProps<
         {projeto && pedido.etapa !== 'fechado' && <BotaoLink href={`/pedidos/${id}/projeto?ambiente=novo`} variante="discreto" tamanho="compacto">Outro ambiente</BotaoLink>}
         <BotaoLink href={`/clientes/${cliente.id}`} variante="secundario" tamanho="compacto">Pasta</BotaoLink>
       </div>
-      {ambiente && projeto && preco && ambiente.largura
-        ? <SecaoEditor key={ambiente.id} pedidoId={id} ambienteId={ambiente.id} titulo={titulo} nome={cliente.nome.split(' ')[0]!} projeto={projeto} largura={ambiente.largura.valor} valorPretendido={pedido.valorPretendido} precoInicial={preco} protegidosIniciais={protegidos} degrausIniciais={degrausDaTrena(projeto.original, espaco.loja, protegidos)} fechado={pedido.etapa === 'fechado'} />
+      {ambiente && projeto && preco && ambiente.largura && ambiente.altura
+        ? <SecaoEditor key={ambiente.id} pedidoId={id} ambienteId={ambiente.id} titulo={titulo} nome={cliente.nome.split(' ')[0]!} projeto={projeto} largura={ambiente.largura.valor} altura={ambiente.altura.valor} valorPretendido={pedido.valorPretendido} precoInicial={preco} protegidosIniciais={protegidos} degrausIniciais={degrausDaTrena(desenhoCompleto(projeto), espaco.loja, protegidos)} fechado={pedido.etapa === 'fechado'} />
         : <SecaoMontagem key={ambiente?.id ?? 'novo'} pedidoId={id} cliente={{ id: cliente.id, nome: cliente.nome, naoContatar: cliente.naoContatar, canal: mensagens.at(-1)?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email') }} mensagens={mensagens} leitura={novo ? { sugestoes: [], conflitos: [] } : lerConversa(mensagens, agora)} ambiente={ambiente} valorAtual={pedido.valorPretendido} />}
     </main>
   );
