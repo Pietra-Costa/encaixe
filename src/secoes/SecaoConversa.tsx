@@ -1,9 +1,9 @@
 import { cva } from 'class-variance-authority';
 import { enviarMensagem, responderComoCliente } from '@/app/acoes/atendimento';
+import { CampoResposta } from '@/componentes/crm/CampoResposta';
 import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
 import { RespostasProntas } from '@/componentes/crm/RespostasProntas';
 import { SeloProposta } from '@/componentes/crm/Selos';
-import { AreaTexto } from '@/componentes/ui/AreaTexto';
 import { Aviso } from '@/componentes/ui/Aviso';
 import { BotaoLink } from '@/componentes/ui/Botao';
 import { Dialogo } from '@/componentes/ui/Dialogo';
@@ -15,6 +15,7 @@ import { conversaDe, pedidoAtual } from '@/dominio/conversa';
 import { diaDe, formatarDia, formatarHora } from '@/dominio/datas';
 import { passoPrincipal } from '@/dominio/painel';
 import { propostaVisivel, situacaoProposta } from '@/dominio/proposta';
+import { mensagemDeRetomada } from '@/dominio/retomada';
 import { ROTULO_AUTOR, ROTULO_CANAL } from '@/dominio/rotulos';
 import type { Espaco } from '@/esquemas/espaco';
 
@@ -65,7 +66,7 @@ export function SecaoConversa({ espaco, clienteId, agora, className = '' }: { es
           <Aviso tom="alerta" titulo="Este cliente pediu para não receber contato." />
         ) : (
           <FormularioAcao key={clienteId} acao={enviarMensagem} ocultos={{ clienteId }} textoBotao="Enviar" limparAoSalvar enviarComEnter className="grid grid-cols-[1fr_auto] gap-2 [&>[role=alert]]:col-span-2">
-            <AreaTexto rotulo="Mensagem" rotuloOculto name="texto" required rows={2} maxLength={4000} placeholder={`Escreva para ${cliente.nome.split(' ')[0]}`} className="col-span-2" />
+            <CampoResposta nome={cliente.nome.split(' ')[0]!} sugestao={mensagemDeRetomada(espaco, clienteId, agora)} className="col-span-2" />
             <div className="flex max-w-56">{campoCanal('Responder por', true)}</div>
           </FormularioAcao>
         )}

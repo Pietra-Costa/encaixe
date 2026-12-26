@@ -2,6 +2,8 @@
 
 import { z } from 'zod';
 import { enviarMensagem as enviar, receberDoCliente } from '@/dominio/conversa';
+import { colarConversa as colar } from '@/dominio/colar';
+import { erroDoTelefone } from '@/dominio/contato';
 import { concluirAcao as concluir, moverPedido as mover } from '@/dominio/funil';
 import { CANAIS, ETAPAS } from '@/esquemas/espaco';
 import { alterar } from '@/servidor/espaco';
@@ -16,6 +18,14 @@ export async function enviarMensagem(f: FormData) {
 }
 export async function responderComoCliente(f: FormData) {
   return alterar((e, ctx) => receberDoCliente(e, ctx, lerFormulario(Mensagem, f)));
+}
+
+const Colagem = z.object({
+  texto: campoTexto('Cole a conversa primeiro.', 60_000), canal: z.enum(CANAIS, { error: 'Escolha de onde veio.' }), autorCliente: opcional, clienteId: opcional, nome: opcional,
+  whatsapp: opcional.refine((t) => !t || !erroDoTelefone(t), 'Confira o DDD e o número do WhatsApp.'),
+});
+export async function colarConversa(f: FormData) {
+  return alterar((e, ctx) => colar(e, ctx, lerFormulario(Colagem, f)));
 }
 
 const Mover = z.object({ pedidoId: campoTexto('Pedido não informado.'), destino: z.enum(ETAPAS), motivo: opcional });

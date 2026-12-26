@@ -1,5 +1,8 @@
 import { cva } from 'class-variance-authority';
 import Link from 'next/link';
+import { colarConversa } from '@/app/acoes/atendimento';
+import { FormularioColar } from '@/componentes/crm/FormularioColar';
+import { Dialogo } from '@/componentes/ui/Dialogo';
 import { Selo } from '@/componentes/ui/Selo';
 import { acharCliente } from '@/dominio/base';
 import { filaDeAtendimento } from '@/dominio/conversa';
@@ -8,6 +11,7 @@ import { sugestaoDeMontagem } from '@/dominio/painel';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { Espaco } from '@/esquemas/espaco';
 
+const CANAIS_COM_TEXTO = { whatsapp: ROTULO_CANAL.whatsapp, instagram: ROTULO_CANAL.instagram, facebook: ROTULO_CANAL.facebook, email: ROTULO_CANAL.email };
 const estiloItem = cva('block border-b border-borda border-l-4 px-4 py-3', {
   variants: { aberto: { true: 'border-l-marca bg-superficie-suave', false: 'border-l-transparent hover:bg-superficie-suave' } },
 });
@@ -20,6 +24,10 @@ export function SecaoFila({ espaco, agora, abertoId, className = '' }: { espaco:
       <div className="border-b border-borda px-5 py-4">
         <h1 id="titulo-fila" className="text-2xl font-bold">Atendimento</h1>
         <p className="text-texto-suave">{esperando === 0 ? 'Ninguém esperando resposta' : `${esperando} ${esperando === 1 ? 'pessoa espera' : 'pessoas esperam'} resposta`}</p>
+        <Dialogo titulo="Colar uma conversa" botao="Colar conversa" variante="secundario" tamanho="compacto" className="mt-3">
+          <p className="mb-4 text-texto-suave">Conversou pelo celular? Cole aqui. O Encaixe guarda as mensagens e já monta o primeiro projeto.</p>
+          <FormularioColar acao={colarConversa} loja={espaco.loja.nome} canais={CANAIS_COM_TEXTO} clientes={Object.fromEntries([...espaco.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((c) => [c.id, c.nome]))} />
+        </Dialogo>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {fila.map(({ clienteId, ultima, esperaDesde }) => (
