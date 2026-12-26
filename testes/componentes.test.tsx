@@ -1,8 +1,10 @@
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { BotaoMenu, MenuRecolhivel } from '@/componentes/crm/MenuRecolhivel';
 import { TemaLoja } from '@/componentes/marca/TemaLoja';
 import { Botao } from '@/componentes/ui/Botao';
 import { Campo } from '@/componentes/ui/Campo';
+import { BotaoGaveta, ConteudoGaveta, Gaveta } from '@/componentes/ui/Gaveta';
 import { ehPerfil } from '@/dominio/perfil';
 
 describe('Botao', () => {
@@ -41,5 +43,21 @@ describe('perfil', () => {
     expect(ehPerfil('rute')).toBe(true);
     expect(ehPerfil('admin')).toBe(false);
     expect(ehPerfil('toString')).toBe(false);
+  });
+});
+
+describe('MenuRecolhivel', () => {
+  const menu = (aberto: boolean) => html(<MenuRecolhivel abertoNoInicio={aberto} menu={<BotaoMenu />}>Tela</MenuRecolhivel>);
+  it('já nasce como a pessoa deixou e diz o que o botão faz', () => {
+    expect(menu(true)).toMatch(/data-menu="aberto".*aria-label="Fechar menu".*aria-expanded="true"/);
+    expect(menu(false)).toMatch(/data-menu="fechado".*aria-label="Abrir menu".*aria-expanded="false"/);
+  });
+});
+
+describe('Gaveta', () => {
+  it('começa fechada', () => {
+    const saida = html(<Gaveta><BotaoGaveta rotulo="Detalhes" /><ConteudoGaveta titulo="Detalhes">Dados</ConteudoGaveta></Gaveta>);
+    expect(saida).toContain('aria-expanded="false"');
+    expect(saida).not.toContain('Dados');
   });
 });
