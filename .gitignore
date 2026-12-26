@@ -1,0 +1,14 @@
+# Skill recebida sem licença: não publicar
+.claude/skills/uiux-expert/
+
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+
+# Gerados
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+__pycache__/
