@@ -1,4 +1,8 @@
+import type { Espaco } from '@/esquemas/espaco';
 import { diaDe, momentoEm, somarDias } from './datas';
+import { lerConversa, pegar, pegarItens } from './leitura';
+import { montarProjeto } from './projeto';
+import { tirarRetrato } from './venda';
 
 type Relativa = { dias?: number; hora?: string; minutos?: number };
 const ehRelativa = (v: object): v is Relativa => {
@@ -16,4 +20,24 @@ export function resolverDatas(valor: unknown, agora: Date): unknown {
     return valor.hora ? momentoEm(dia, valor.hora) : dia;
   }
   return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, resolverDatas(v, agora)]));
+}
+
+/** Os projetos e preços de exemplo saem das mesmas regras que o app usa, nunca de números escritos à mão. */
+export function completarSemente(e: Espaco, agora: Date, novoToken: () => string): Espaco {
+  for (const p of e.pedidos) {
+    for (const a of p.ambientes) {
+      if (!a.largura || !a.altura || a.projeto) continue;
+      const texto = `${a.naoPodeFaltar.join(', ')}. ${a.estilo ?? ''}.`;
+      const l = lerConversa([{ id: 's', clienteId: p.clienteId, canal: 'balcao', autor: 'cliente', texto, data: agora.toISOString() }], agora);
+      a.projeto = montarProjeto({ tipo: a.tipo, largura: a.largura.valor, altura: a.altura.valor, itens: pegarItens(l), acabamento: pegar(l, 'cor') ? 'laca' : pegar(l, 'acabamento'), cor: pegar(l, 'cor') });
+    }
+  }
+  for (const x of e.propostas) {
+    x.mensagem ||= e.loja.textoProposta;
+    if (x.situacao === 'rascunho') continue;
+    const p = e.pedidos.find((q) => q.id === x.pedidoId)!;
+    x.retrato = tirarRetrato(e, p, x.ajuste);
+    p.token ??= novoToken();
+  }
+  return e;
 }

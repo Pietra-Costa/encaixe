@@ -3,12 +3,13 @@ import { acharCliente, acharPedido, ErroDeRegra, exigirNivaldo, registrar, type 
 import { acharDuplicado } from './contato';
 import { ACAO_RESPONDER } from './conversa';
 import { diaDe } from './datas';
+import { refazerProjeto } from './projeto';
 import { ROTULO_AMBIENTE } from './rotulos';
 
 export type DadosCliente = Omit<Cliente, 'id'>;
 export type DadosPedido = Pick<Pedido, 'imovel' | 'situacao' | 'prazo' | 'valorPretendido' | 'quemDecide' | 'parceiroId'>;
 type Medidas = Partial<Record<'largura' | 'altura' | 'profundidade', { valor: number; conferida: boolean }>>;
-export type DadosAmbiente = Omit<Ambiente, 'id' | 'largura' | 'altura' | 'profundidade'> & Medidas;
+export type DadosAmbiente = Omit<Ambiente, 'id' | 'projeto' | 'largura' | 'altura' | 'profundidade'> & Medidas;
 
 function validarContato(e: Espaco, dados: DadosCliente, opcoes: { ignorarId?: string; mesmoAssim?: boolean } = {}) {
   if (!dados.whatsapp && !dados.email) throw new ErroDeRegra('Preencha o WhatsApp ou o e-mail.');
@@ -81,7 +82,13 @@ export function salvarAmbiente(e: Espaco, ctx: Contexto, { pedidoId, id, dados }
     const provisoria = antes?.origem === 'provisoria' && antes.valor === nova.valor;
     return { valor: nova.valor, origem: provisoria ? ('provisoria' as const) : ('cliente' as const) };
   };
-  const ambiente: Ambiente = { id: atual?.id ?? ctx.novoId(), ...resto, largura: medida('largura', largura), altura: medida('altura', altura), profundidade: medida('profundidade', profundidade) };
+  const refeitas = { largura: medida('largura', largura), altura: medida('altura', altura) };
+  const ambiente: Ambiente = { id: atual?.id ?? ctx.novoId(), ...resto, ...refeitas, profundidade: medida('profundidade', profundidade) };
+  // O projeto acompanha a parede: medida nova, módulos redistribuídos.
+  if (atual?.projeto && refeitas.largura && refeitas.altura) {
+    const igual = atual.tipo === resto.tipo && atual.largura?.valor === refeitas.largura.valor && atual.altura?.valor === refeitas.altura.valor;
+    ambiente.projeto = igual ? atual.projeto : refazerProjeto(atual.projeto, resto.tipo, refeitas.largura.valor, refeitas.altura.valor);
+  }
   if (atual) p.ambientes[p.ambientes.indexOf(atual)] = ambiente;
   else {
     if (p.ambientes.length >= 10) throw new ErroDeRegra('Cada pedido aceita até 10 ambientes.');

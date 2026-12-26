@@ -4,6 +4,7 @@ import { conversaDe, enviarMensagem, esperandoDesde, filaDeAtendimento, receberD
 import { acoesDeHoje, concluirAcao, moverPedido, oQueFalta } from '@/dominio/funil';
 import { numerosDoFunil } from '@/dominio/numeros';
 import { situacaoProposta } from '@/dominio/proposta';
+import { aprovarProposta } from '@/dominio/venda';
 import type { Etapa } from '@/esquemas/espaco';
 import { AGORA, contexto, HOJE, novoEspaco } from './apoio';
 
@@ -23,13 +24,15 @@ describe('funil', () => {
     expect(acharPedido(e, 'p-helena').etapa).toBe('projetando');
   });
   it('RN-14: volta livre, mas reabrir exige Nivaldo e motivo', () => {
-    const e = novoEspaco(), reabrir = { pedidoId: 'p-sonia', destino: 'em_conversa' as const };
+    const e = novoEspaco(), reabrir = { pedidoId: 'p-lucia', destino: 'proposta_enviada' as const };
+    aprovarProposta(e, contexto('cliente'), { pedidoId: 'p-lucia', propostaId: 'o-lucia-1', nome: 'Lúcia' });
+    expect(() => moverPedido(e, contexto('nivaldo'), { pedidoId: 'p-sonia', destino: 'em_conversa', motivo: 'x' })).toThrow('produção já começou');
     moverPedido(e, contexto(), { pedidoId: 'p-helena', destino: 'entendendo' });
     expect(acharPedido(e, 'p-helena').etapa).toBe('entendendo');
     expect(() => moverPedido(e, contexto('rute'), { ...reabrir, motivo: 'x' })).toThrow('Nivaldo');
     expect(() => moverPedido(e, contexto('nivaldo'), reabrir)).toThrow('por que');
     moverPedido(e, contexto('nivaldo'), { ...reabrir, motivo: 'Mudou a parede' });
-    expect(acharPedido(e, 'p-sonia').proximaAcao).toBeDefined();
+    expect(acharPedido(e, 'p-lucia').proximaAcao).toBeDefined();
     expect(e.eventos.at(-1)?.texto).toContain('Mudou a parede');
   });
   it('RN-15: concluir pede a próxima, nunca no passado', () => {
@@ -45,7 +48,7 @@ describe('funil', () => {
   });
   it('RN-52 a RN-54: três números', () => {
     const e = novoEspaco();
-    expect(numerosDoFunil(e, AGORA)).toEqual({ atrasadas: 2, valorEmAberto: (11480 + 9750 + 3890) * 100, conversao: 40 });
+    expect(numerosDoFunil(e, AGORA)).toEqual({ atrasadas: 2, valorEmAberto: e.propostas.filter((x) => ['p-lucia', 'p-beatriz', 'p-renata'].includes(x.pedidoId)).reduce((s, x) => s + x.retrato!.total, 0), conversao: 40 });
     e.propostas = [];
     expect(numerosDoFunil(e, AGORA).conversao).toBeNull();
   });
