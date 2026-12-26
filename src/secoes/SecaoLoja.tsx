@@ -7,7 +7,9 @@ import { TemaLoja, type MarcaDaLoja } from '@/componentes/marca/TemaLoja';
 import { AreaTexto } from '@/componentes/ui/AreaTexto';
 import { Campo } from '@/componentes/ui/Campo';
 import { formatarValorExato } from '@/dominio/formato';
-import type { Espaco } from '@/esquemas/espaco';
+import { TAMPO } from '@/dominio/materiais';
+import { ROTULO_ACABAMENTO, ROTULO_FERRAGEM } from '@/dominio/rotulos';
+import { ACABAMENTOS, FERRAGENS, TAMPOS, type Espaco } from '@/esquemas/espaco';
 
 type Loja = Espaco['loja'];
 
@@ -28,7 +30,7 @@ const Grupo = ({ titulo, ajuda, children }: { titulo: string; ajuda?: string; ch
 
 export function SecaoLoja({ loja }: { loja: Loja }) {
   const [nome, setNome] = useState(loja.nome), [contato, setContato] = useState(loja.contato), [texto, setTexto] = useState(loja.textoProposta), [cor, setCor] = useState(loja.corPrincipal), [apoio, setApoio] = useState(loja.corApoio);
-  const { chapa, porta, gaveta, hora } = loja.precos;
+  const { chapa, tampo, dobradica, corredica, puxador, hora } = loja.precos;
   const preco = (rotulo: string, name: string, valor: number) => <Campo key={name} rotulo={rotulo} name={name} required inputMode="decimal" defaultValue={formatarValorExato(valor)} />;
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
@@ -48,9 +50,11 @@ export function SecaoLoja({ loja }: { loja: Loja }) {
           <Campo rotulo="Retomar contato em (dias)" name="diasRetorno" type="number" min={1} max={90} required defaultValue={loja.diasRetorno} />
         </Grupo>
         <Grupo titulo="Tabela de custos" ajuda="Vale para projetos e rascunhos. Proposta enviada não muda.">
-          {preco('Chapa branca (m²)', 'chapaBranco', chapa.branco)}{preco('Chapa madeirada (m²)', 'chapaMadeirado', chapa.madeirado)}{preco('Laca (m²)', 'chapaLaca', chapa.laca)}
-          {preco('Porta, ferragem simples', 'portaSimples', porta.simples)}{preco('Porta, amortecida', 'portaAmortecida', porta.amortecida)}{preco('Hora de trabalho', 'hora', hora)}
-          {preco('Gaveta, ferragem simples', 'gavetaSimples', gaveta.simples)}{preco('Gaveta, amortecida', 'gavetaAmortecida', gaveta.amortecida)}
+          {ACABAMENTOS.map((a) => preco(`${ROTULO_ACABAMENTO[a]} (m²)`, `chapa.${a}`, chapa[a]))}
+          {TAMPOS.map((t) => preco(`Tampo de ${TAMPO[t].nome.toLowerCase()} (m²)`, `tampo.${t}`, tampo[t]))}
+          {FERRAGENS.map((f) => preco(`Dobradiça ${ROTULO_FERRAGEM[f].toLowerCase()}`, `dobradica.${f}`, dobradica[f]))}
+          {FERRAGENS.map((f) => preco(`Corrediça ${ROTULO_FERRAGEM[f].toLowerCase()} (par)`, `corredica.${f}`, corredica[f]))}
+          {preco('Puxador', 'puxador', puxador)}{preco('Hora de trabalho', 'hora', hora)}
         </Grupo>
       </FormularioAcao>
       <aside className="xl:sticky xl:top-6 xl:self-start"><h2 className="mb-2 font-semibold">Assim a proposta sai</h2><PreviaMarca marca={{ nome, corPrincipal: cor, corApoio: apoio }} contato={contato} texto={texto} /></aside>
