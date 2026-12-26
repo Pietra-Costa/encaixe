@@ -1,11 +1,10 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
 import { useRef } from 'react';
-import { AreaTexto } from '@/componentes/ui/AreaTexto';
-import { Botao } from '@/componentes/ui/Botao';
 
-/** Campo da conversa. Quando há uma sugestão, um toque a coloca no campo, pronta para ajustar. */
-export function CampoResposta({ nome, sugestao, className = '' }: { nome: string; sugestao: string | null; className?: string }) {
+/** Campo da conversa: cresce com o texto. Quando há uma sugestão, um toque a coloca no campo, pronta para ajustar. */
+export function CampoResposta({ nome, sugestao }: { nome: string; sugestao: string | null }) {
   const campo = useRef<HTMLTextAreaElement>(null);
   function usar() {
     if (!campo.current || !sugestao) return;
@@ -13,14 +12,13 @@ export function CampoResposta({ nome, sugestao, className = '' }: { nome: string
     campo.current.focus();
   }
   return (
-    <div className={`grid gap-2 ${className}`}>
+    <>
       {sugestao && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-controle bg-superficie-suave px-3 py-2.5">
-          <div className="min-w-0 flex-1 basis-60"><p className="font-semibold">Hora de voltar a falar com {nome}</p><p className="text-texto-suave">{sugestao}</p></div>
-          <Botao variante="secundario" tamanho="compacto" onClick={usar}>Usar esta mensagem</Botao>
-        </div>
+        <button type="button" onClick={usar} title={sugestao} className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-controle bg-marca-suave px-3 py-2 text-left text-sm">
+          <Sparkles aria-hidden className="size-4 shrink-0" /><span className="min-w-0 flex-1 truncate">{sugestao}</span><span className="shrink-0 font-semibold">Usar esta mensagem</span>
+        </button>
       )}
-      <AreaTexto ref={campo} rotulo="Mensagem" rotuloOculto name="texto" required rows={sugestao ? 3 : 2} maxLength={4000} placeholder={`Escreva para ${nome}`} />
-    </div>
+      <textarea ref={campo} name="texto" aria-label="Mensagem" required rows={1} maxLength={4000} placeholder={`Escreva para ${nome}`} className="field-sizing-content max-h-48 min-h-11 w-full resize-none bg-transparent px-2 py-2.5 text-base outline-none placeholder:text-texto-suave" />
+    </>
   );
 }

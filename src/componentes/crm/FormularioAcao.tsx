@@ -12,6 +12,8 @@ export type AcaoDeFormulario = (f: FormData) => Promise<Resultado>;
 type Props = {
   acao: AcaoDeFormulario;
   textoBotao: string;
+  /** Mostra só o ícone. O texto fica para leitores de tela. */
+  icone?: ReactNode;
   variante?: ComponentProps<typeof Botao>['variante'];
   /** Valores enviados junto, sem aparecer. */
   ocultos?: Record<string, string>;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** Envia para o servidor, mostra o erro ao lado do botão e nunca apaga o que foi digitado. */
-export function FormularioAcao({ acao, textoBotao, variante, ocultos = {}, irPara, limparAoSalvar, enviarComEnter, className = 'grid gap-4', children }: Props) {
+export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}, irPara, limparAoSalvar, enviarComEnter, className = 'grid gap-4', children }: Props) {
   const [erro, setErro] = useState<Extract<Resultado, { ok: false }> | null>(null);
   const [enviando, iniciar] = useTransition();
   const formulario = useRef<HTMLFormElement>(null);
@@ -66,7 +68,7 @@ export function FormularioAcao({ acao, textoBotao, variante, ocultos = {}, irPar
           )}
         </Aviso>
       )}
-      <Botao type="submit" variante={variante} carregando={enviando} className="justify-self-start">{textoBotao}</Botao>
+      <Botao type="submit" variante={variante} tamanho={icone ? 'icone' : undefined} aria-label={icone ? textoBotao : undefined} title={icone ? textoBotao : undefined} carregando={enviando} className="justify-self-start">{icone ? !enviando && icone : textoBotao}</Botao>
     </form>
   );
 }
