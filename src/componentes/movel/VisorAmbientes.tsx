@@ -16,7 +16,7 @@ export function VisorAmbientes({ ambientes, className = '' }: { ambientes: Ambie
       <VisorProjeto desenho={a.desenho} largura={a.largura} altura={a.altura} titulo={a.nome} className={`grow ${className}`} />
       {ambientes.length > 1 && (
         <div role="group" aria-label="Ambiente" className="flex flex-wrap gap-2 px-3 pb-2">
-          {ambientes.map((x, j) => <Botao key={x.id} tamanho="compacto" variante={x === a ? 'principal' : 'secundario'} aria-pressed={x === a} onClick={() => setI(j)}>{x.nome}</Botao>)}
+          {ambientes.map((x, j) => <Botao key={x.id} tamanho="compacto" variante={x === a ? 'escolhido' : 'secundario'} aria-pressed={x === a} onClick={() => setI(j)}>{x.nome}</Botao>)}
         </div>
       )}
     </div>

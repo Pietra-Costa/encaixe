@@ -8,7 +8,7 @@ export default async function PaginaLoja() {
   const { espaco: { loja }, perfil } = await carregar();
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
-      <h1 className="text-3xl font-bold sm:text-4xl">Minha loja</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">Minha loja</h1>
       {/* Custo e margem nem saem do servidor quando quem está usando é a Rute. */}
       {perfil === 'nivaldo'
         ? <><p className="mt-1 mb-6 text-texto-suave">Marca, preços e limites. Tudo vale na próxima proposta.</p><SecaoLoja loja={loja} /></>

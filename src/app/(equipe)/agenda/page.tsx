@@ -10,7 +10,7 @@ export default async function PaginaAgenda({ searchParams }: PageProps<'/agenda'
   const { espaco, agora } = await carregar(), { inicio } = await searchParams;
   return (
     <main className="mx-auto grid max-w-7xl gap-8 px-4 py-6 sm:px-8 sm:py-8">
-      <div><h1 className="text-3xl font-bold sm:text-4xl">Agenda e equipe</h1><p className="mt-1 text-texto-suave">Medições, entregas e montagens, com quem vai a cada casa.</p></div>
+      <div><h1 className="text-2xl font-bold sm:text-3xl">Agenda e equipe</h1><p className="mt-1 text-texto-suave">Medições, entregas e montagens, com quem vai a cada casa.</p></div>
       <SecaoAgenda espaco={espaco} agora={agora} inicio={ehDia(inicio) ? inicio : diaDe(agora)} />
       <SecaoEquipe espaco={espaco} />
     </main>

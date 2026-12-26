@@ -38,7 +38,7 @@ export function SecaoClientes({ espaco, busca, filtro, agora }: { espaco: Espaco
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold sm:text-4xl">Clientes</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Clientes</h1>
         <Dialogo titulo="Novo cliente" botao={<><Plus aria-hidden className="size-5" />Novo cliente</>}>
           <FormularioAcao acao={criarCliente} textoBotao="Salvar cliente" irPara="/clientes/:id">
             <CamposCliente />
@@ -55,7 +55,7 @@ export function SecaoClientes({ espaco, busca, filtro, agora }: { espaco: Espaco
       </form>
       <nav aria-label="Filtrar clientes" className="mt-3 flex flex-wrap gap-1.5">
         {(Object.keys(FILTROS) as Filtro[]).map((f) => (
-          <BotaoLink key={f} href={endereco(f)} aria-current={f === filtro ? 'true' : undefined} variante={f === filtro ? 'principal' : 'secundario'} tamanho="compacto">{FILTROS[f]} <span className="font-normal tabular-nums">{filtrarClientes(espaco, achados, f).length}</span></BotaoLink>
+          <BotaoLink key={f} href={endereco(f)} aria-current={f === filtro ? 'true' : undefined} variante={f === filtro ? 'escolhido' : 'discreto'} tamanho="compacto">{FILTROS[f]} <span className="font-normal tabular-nums">{filtrarClientes(espaco, achados, f).length}</span></BotaoLink>
         ))}
       </nav>
       <div className="mt-6">

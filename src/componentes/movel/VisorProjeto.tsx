@@ -16,8 +16,8 @@ export function VisorProjeto({ desenho, largura, altura, titulo, montagem, aoMov
       <div className={em2d ? 'hidden' : 'size-full'}><Movel3D desenho={desenho} largura={largura} titulo={titulo} montagem={montagem} className="size-full" /></div>
       {em2d && <Vista2D desenho={desenho} largura={largura} altura={altura} titulo={titulo} aoMover={aoMover} className="size-full overflow-y-auto pt-16!" />}
       <div role="group" aria-label="Como ver o projeto" className="absolute top-3 left-3 z-10 flex gap-1.5">
-        <Botao tamanho="compacto" variante={em2d ? 'secundario' : 'principal'} aria-pressed={!em2d} onClick={() => setEm2d(false)}>3D</Botao>
-        <Botao tamanho="compacto" variante={em2d ? 'principal' : 'secundario'} aria-pressed={em2d} onClick={() => setEm2d(true)}>{aoMover ? '2D e arrastar' : '2D com medidas'}</Botao>
+        <Botao tamanho="compacto" variante={em2d ? 'secundario' : 'escolhido'} aria-pressed={!em2d} onClick={() => setEm2d(false)}>3D</Botao>
+        <Botao tamanho="compacto" variante={em2d ? 'escolhido' : 'secundario'} aria-pressed={em2d} onClick={() => setEm2d(true)}>{aoMover ? '2D e arrastar' : '2D com medidas'}</Botao>
       </div>
     </div>
   );

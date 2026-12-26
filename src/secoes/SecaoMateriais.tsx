@@ -17,7 +17,7 @@ import { ROTULO_COMPRA } from '@/dominio/rotulos';
 import type { Espaco, Fornecedor } from '@/esquemas/espaco';
 
 const TOM = { falta: 'falta', a_caminho: 'destaque', repor: 'neutro', ok: 'completo', zerado: 'neutro' } as const;
-const estiloBalao = cva('max-w-[85%] rounded-cartao px-3.5 py-2.5', { variants: { autor: { fornecedor: 'justify-self-start border border-borda', loja: 'justify-self-end bg-inverso text-sobre-inverso' } } });
+const estiloBalao = cva('max-w-[85%] rounded-cartao px-3.5 py-2.5', { variants: { autor: { fornecedor: 'justify-self-start bg-superficie-suave', loja: 'justify-self-end bg-marca-suave' } } });
 
 /** RN-71: o que comprar agora, já separado por fornecedor. */
 export function SecaoComprar({ espaco, perfil }: { espaco: Espaco; perfil: Perfil }) {
@@ -32,7 +32,7 @@ export function SecaoComprar({ espaco, perfil }: { espaco: Espaco; perfil: Perfi
             <Cartao.Titulo>{fornecedor?.nome ?? 'Sem fornecedor ainda'}</Cartao.Titulo>
             {fornecedor && <Cartao.Texto>Entrega em {fornecedor.prazoDias === 1 ? '1 dia' : `${fornecedor.prazoDias} dias`}</Cartao.Texto>}
             <ul className="mt-3 mb-4">{itens.map((i) => <li key={i.chave} className="flex justify-between gap-3 border-b border-borda py-1.5"><span>{i.nome}{i.urgente && <span className="block text-sm font-semibold text-alerta">Falta para um projeto vendido</span>}</span><span className="shrink-0 font-semibold tabular-nums">{formatarQuantidade(i.quantidade, i.unidade)}</span></li>)}</ul>
-            <Dialogo titulo={`Pedir para ${fornecedor?.nome ?? 'um fornecedor'}`} botao="Preparar pedido" rotuloBotao={`Preparar pedido para ${fornecedor?.nome ?? 'um fornecedor'}`} className="mt-auto self-start">
+            <Dialogo titulo={`Pedir para ${fornecedor?.nome ?? 'um fornecedor'}`} botao="Preparar pedido" rotuloBotao={`Preparar pedido para ${fornecedor?.nome ?? 'um fornecedor'}`} variante="secundario" className="mt-auto self-start">
               <FormularioCompra acao={pedirCompra} loja={espaco.loja.nome} fornecedores={fornecedores} fornecedorId={fornecedor?.id} itens={itens.map(({ chave, nome, unidade, quantidade }) => ({ chave, nome, unidade, quantidade, custo: perfil === 'nivaldo' ? custoUnitario(chave, espaco.loja.precos) : undefined }))} />
             </Dialogo>
           </Cartao>
@@ -56,7 +56,7 @@ export function SecaoCompras({ espaco, agora }: { espaco: Espaco; agora: Date })
               <div className="min-w-0 flex-1 basis-60"><p className="font-semibold">{nome} <Selo tom={atrasada ? 'falta' : c.situacao === 'recebida' ? 'completo' : c.situacao === 'pedida' ? 'destaque' : 'neutro'}>{atrasada ? 'Atrasada' : ROTULO_COMPRA[c.situacao]}</Selo></p><p className="text-texto-suave">{c.itens.map((i) => `${i.nome}: ${formatarQuantidade(i.quantidade, i.unidade)}`).join('. ')}</p></div>
               {c.situacao === 'pedida' ? (
                 <div className="flex flex-wrap items-center gap-2"><span className="tabular-nums">Chega {formatarDia(c.previsao, hoje)}</span>
-                  <FormularioAcao acao={encerrarCompra} ocultos={{ id: c.id, situacao: 'recebida' }} textoBotao="Já chegou" />
+                  <FormularioAcao acao={encerrarCompra} ocultos={{ id: c.id, situacao: 'recebida' }} textoBotao="Já chegou" variante="secundario" />
                   <Dialogo titulo="Cancelar esta compra?" botao="Cancelar" rotuloBotao={`Cancelar compra de ${nome}`} variante="discreto"><FormularioAcao acao={encerrarCompra} ocultos={{ id: c.id, situacao: 'cancelada' }} textoBotao="Cancelar compra" variante="perigo"><p>Os itens voltam para a lista do que falta comprar. Avise o fornecedor.</p></FormularioAcao></Dialogo>
                 </div>
               ) : <span className="text-texto-suave tabular-nums">Pedida em {formatarData(diaDe(new Date(c.criadaEm)))}</span>}
@@ -134,8 +134,8 @@ export function SecaoFornecedores({ espaco }: { espaco: Espaco }) {
                 <dl className="mt-3">{([['WhatsApp', f.whatsapp && formatarTelefone(f.whatsapp)], ['E-mail', f.email], ['Entrega em', `${f.prazoDias} ${f.prazoDias === 1 ? 'dia' : 'dias'}`], ['A caminho', aCaminho ? `${aCaminho} ${aCaminho === 1 ? 'compra' : 'compras'}` : undefined]] as const).filter(([, v]) => v).map(([r, v]) => <div key={r} className="flex justify-between gap-3"><dt className="text-texto-suave">{r}</dt><dd className="min-w-0 text-right break-words">{v}</dd></div>)}</dl>
                 {ultima && <p className="mt-3 line-clamp-2 border-t border-borda pt-3 text-texto-suave">{ultima.autor === 'loja' ? 'Você: ' : ''}{ultima.texto}</p>}
                 <div className="mt-auto flex flex-wrap gap-1 pt-4">
-                  <Dialogo titulo={`Conversa com ${f.nome}`} botao="Conversar" rotuloBotao={`Conversar com ${f.nome}`} tamanho="compacto"><Conversa f={f} /></Dialogo>
-                  <Dialogo titulo={`Editar ${f.nome}`} botao="Editar" rotuloBotao={`Editar ${f.nome}`} variante="secundario" tamanho="compacto"><FormularioAcao acao={salvarFornecedor} ocultos={{ id: f.id }} textoBotao="Salvar fornecedor"><CamposFornecedor fornecedor={f} /></FormularioAcao></Dialogo>
+                  <Dialogo titulo={`Conversa com ${f.nome}`} botao="Conversar" rotuloBotao={`Conversar com ${f.nome}`} variante="secundario" tamanho="compacto"><Conversa f={f} /></Dialogo>
+                  <Dialogo titulo={`Editar ${f.nome}`} botao="Editar" rotuloBotao={`Editar ${f.nome}`} variante="discreto" tamanho="compacto"><FormularioAcao acao={salvarFornecedor} ocultos={{ id: f.id }} textoBotao="Salvar fornecedor"><CamposFornecedor fornecedor={f} /></FormularioAcao></Dialogo>
                   <Dialogo titulo={`Excluir ${f.nome}?`} botao="Excluir" rotuloBotao={`Excluir ${f.nome}`} variante="discreto" tamanho="compacto"><FormularioAcao acao={excluirFornecedor} ocultos={{ id: f.id }} textoBotao="Excluir fornecedor" variante="perigo"><p>A conversa e as compras antigas dele também serão apagadas. O estoque não muda.</p></FormularioAcao></Dialogo>
                 </div>
               </Cartao></li>

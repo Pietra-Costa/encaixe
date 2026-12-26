@@ -29,7 +29,7 @@ export default async function PaginaProjeto({ params, searchParams }: PageProps<
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="mr-auto text-2xl font-bold sm:text-3xl">{titulo}</h1>
         {(pedido.ambientes.length > 1 || (novo && pedido.ambientes.length > 0)) && (
-          <nav aria-label="Ambientes" className="flex flex-wrap gap-1.5">{pedido.ambientes.map((a) => <BotaoLink key={a.id} href={`/pedidos/${id}/projeto?ambiente=${a.id}`} variante={a === ambiente ? 'principal' : 'secundario'} aria-current={a === ambiente ? 'page' : undefined} tamanho="compacto">{ROTULO_AMBIENTE[a.tipo]}</BotaoLink>)}</nav>
+          <nav aria-label="Ambientes" className="flex flex-wrap gap-1.5">{pedido.ambientes.map((a) => <BotaoLink key={a.id} href={`/pedidos/${id}/projeto?ambiente=${a.id}`} variante={a === ambiente ? 'escolhido' : 'discreto'} aria-current={a === ambiente ? 'page' : undefined} tamanho="compacto">{ROTULO_AMBIENTE[a.tipo]}</BotaoLink>)}</nav>
         )}
         {projeto && pedido.etapa !== 'fechado' && <BotaoLink href={`/pedidos/${id}/projeto?ambiente=novo`} variante="discreto" tamanho="compacto">Outro ambiente</BotaoLink>}
         <BotaoLink href={`/clientes/${cliente.id}`} variante="secundario" tamanho="compacto">Pasta</BotaoLink>
