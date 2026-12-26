@@ -10,9 +10,28 @@
   "margemMinima": 25,
   "limiteDescontoRute": 5,
   "precos": {
-    "chapa": { "branco": 13500, "madeirado": 24000, "laca": 52000 },
-    "porta": { "simples": 4500, "amortecida": 9800 },
-    "gaveta": { "simples": 9500, "amortecida": 19500 },
-    "hora": 8500
+    "chapa": {
+      "branco": 12500,
+      "colorido": 21000,
+      "madeirado": 24000,
+      "vidro": 46000,
+      "laca": 52000
+    },
+    "tampo": {
+      "granito": 38000,
+      "quartzo": 69000,
+      "marmore": 89000,
+      "madeira": 56000
+    },
+    "dobradica": {
+      "simples": 900,
+      "amortecida": 2200
+    },
+    "corredica": {
+      "simples": 7500,
+      "amortecida": 16000
+    },
+    "puxador": 1400,
+    "hora": 7500
   }
 }

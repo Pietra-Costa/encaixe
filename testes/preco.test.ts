@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerConversa, pegar, pegarItens } from '@/dominio/leitura';
-import { comAjuste, dividirPagamento, precoCalculado, precoDoDesenho, precoMinimo } from '@/dominio/preco';
+import { comAjuste, comporPreco, dividirPagamento, pesosDoDesenho, precoCalculado, precoDoDesenho, precoMinimo } from '@/dominio/preco';
 import { dividir, montarProjeto, problemasDoProjeto, situacaoDosItens } from '@/dominio/projeto';
 import { degrausDaTrena, explicarTrocas, versaoPara } from '@/dominio/trena';
 import { TIPOS_AMBIENTE } from '@/esquemas/espaco';
@@ -39,6 +39,9 @@ describe('trena, com a cozinha da Ana', () => {
     const preco = precoDoDesenho(projeto, loja);
     expect(preco).toBeGreaterThan(pegar(l, 'valor')!);
     expect(preco).toBeLessThan(3_000_000);
+  });
+  it('RN-67: as partes mostradas ao cliente somam o preço, com qualquer ajuste', () => {
+    for (const ajuste of [0, -5, -7.35, 12]) { const preco = precoDoDesenho(projeto, loja, ajuste), c = comporPreco(preco, pesosDoDesenho(projeto, loja.precos)); expect(c.chapas + c.tampo + c.ferragens + c.maoDeObra).toBe(preco); expect(Math.min(...Object.values(c))).toBeGreaterThan(0); }
   });
   it('RN-41: acha uma versão que cabe nos R$ 15 mil sem tirar a ilha', () => {
     const v = versaoPara(degrausDaTrena(projeto, loja, [ilha.id]), 1_500_000)!;
