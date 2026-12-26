@@ -3,12 +3,11 @@ import { acharCliente, acharPedido, ErroDeRegra, exigirNivaldo, registrar, type 
 import { ACAO_RETOMAR, receberDoCliente } from './conversa';
 import { diaDe, momentoEm, somarDias } from './datas';
 import { formatarPercentual } from './formato';
-import { comAjuste } from './preco';
-import { semOriginal } from './projeto';
-import { pendenciasDoEnvio, precisaDoNivaldo, precosBase, propostaVisivel, ultimaProposta } from './proposta';
+import { somarPrecos, vender } from './oferta';
+import { basesCompletas, basesDaProposta, pendenciasDoEnvio, precisaDoNivaldo, precosBase, propostaVisivel, ultimaProposta } from './proposta';
 
 export const ACAO_MUDANCA = 'Responder ao pedido de mudança';
-export type DadosProposta = Pick<Proposta, 'ajuste' | 'motivo' | 'mensagem' | 'mostrarPorAmbiente' | 'entrada' | 'parcelas'>;
+export type DadosProposta = Pick<Proposta, 'ajuste' | 'motivo' | 'mensagem' | 'mostrarPorAmbiente' | 'entrada' | 'parcelas'> & Partial<Pick<Proposta, 'mostrarDetalhes' | 'duasOpcoes'>>;
 
 /** Edita o rascunho aberto. Se a última já foi enviada, abre uma nova versão (RN-32). */
 export function salvarProposta(e: Espaco, ctx: Contexto, { pedidoId, dados }: { pedidoId: string; dados: DadosProposta }): string {
@@ -20,7 +19,7 @@ export function salvarProposta(e: Espaco, ctx: Contexto, { pedidoId, dados }: { 
   const jaDecidida = rascunho?.ajuste === dados.ajuste && (rascunho.autorizacao === 'autorizada' || rascunho.autorizacao === 'recusada') ? rascunho.autorizacao : undefined;
   const autorizacao = !precisaDoNivaldo(e, p, dados.ajuste) ? 'dispensada' : ctx.autor === 'nivaldo' ? 'autorizada' : jaDecidida ?? 'aguardando';
   if (rascunho) Object.assign(rascunho, dados, { autorizacao });
-  else e.propostas.push({ id: ctx.novoId(), pedidoId, versao: (ultima?.versao ?? 0) + 1, situacao: 'rascunho', aberturas: 0, autorizacao, ...dados });
+  else e.propostas.push({ id: ctx.novoId(), pedidoId, versao: (ultima?.versao ?? 0) + 1, situacao: 'rascunho', aberturas: 0, autorizacao, mostrarDetalhes: true, duasOpcoes: false, ...dados });
   if (autorizacao === 'aguardando' && rascunho?.autorizacao !== 'aguardando') registrar(e, ctx, { clienteId: p.clienteId, pedidoId }, `Pediu ao Nivaldo um desconto de ${formatarPercentual(-dados.ajuste)}`);
   return ultimaProposta(e, pedidoId)!.id;
 }
@@ -39,10 +38,10 @@ export function excluirRascunho(e: Espaco, ctx: Contexto, pedidoId: string) {
   registrar(e, ctx, { clienteId: acharPedido(e, pedidoId).clienteId, pedidoId }, 'Excluiu o rascunho da proposta');
 }
 
-export function tirarRetrato(e: Espaco, p: Pedido, ajuste: number): Retrato {
-  const ambientes = precosBase(e, p).map(({ ambiente: a, base }) => ({ id: a.id, tipo: a.tipo, largura: a.largura.valor, altura: a.altura.valor, desenho: semOriginal(a.projeto), preco: comAjuste(base, ajuste) }));
+export function tirarRetrato(e: Espaco, p: Pedido, { ajuste, duasOpcoes = false }: { ajuste: number; duasOpcoes?: boolean }): Retrato {
+  const ambientes = vender(basesDaProposta(e, p), ajuste), completas = duasOpcoes ? basesCompletas(e, p) : undefined, completa = completas && vender(completas, ajuste);
   const { nome, corPrincipal, corApoio, contato } = e.loja;
-  return { loja: { nome, corPrincipal, corApoio, contato }, cliente: acharCliente(e, p.clienteId).nome, ambientes, total: ambientes.reduce((s, a) => s + a.preco, 0) };
+  return { loja: { nome, corPrincipal, corApoio, contato }, cliente: acharCliente(e, p.clienteId).nome, ambientes, total: somarPrecos(ambientes), completa: completa && { ambientes: completa, total: somarPrecos(completa) } };
 }
 
 /** RN-12, RN-17, RN-30 e RN-32: tudo em uma gravação só. */
@@ -55,7 +54,7 @@ export function enviarProposta(e: Espaco, ctx: Contexto, { pedidoId, canal, toke
   if (precisaDoNivaldo(e, p, x.ajuste) && x.autorizacao !== 'autorizada') throw new ErroDeRegra(x.autorizacao === 'recusada' ? 'O Nivaldo recusou este desconto. Mude o ajuste.' : 'Este desconto está esperando o Nivaldo.');
   for (const y of e.propostas) if (y.pedidoId === pedidoId && y.situacao === 'enviada') y.situacao = 'substituida';
   const agora = ctx.agora.toISOString(), hoje = diaDe(ctx.agora);
-  Object.assign(x, { situacao: 'enviada', retrato: tirarRetrato(e, p, x.ajuste), enviadaEm: agora, venceEm: momentoEm(somarDias(hoje, e.loja.diasValidade), '23:59') });
+  Object.assign(x, { situacao: 'enviada', retrato: tirarRetrato(e, p, x), enviadaEm: agora, venceEm: momentoEm(somarDias(hoje, e.loja.diasValidade), '23:59') });
   p.token ??= token;
   p.etapa = 'proposta_enviada';
   p.proximaAcao = { texto: ACAO_RETOMAR, data: somarDias(hoje, e.loja.diasRetorno) };
@@ -70,17 +69,25 @@ export function registrarAbertura(e: Espaco, ctx: Contexto, pedidoId: string) {
   if (!x) return;
   if (++x.aberturas === 1) registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, 'Abriu a proposta');
 }
-/** RN-42 e RN-47. Repetir o toque não aprova duas vezes. */
-export function aprovarProposta(e: Espaco, ctx: Contexto, { pedidoId, propostaId, nome }: { pedidoId: string; propostaId: string; nome: string }) {
+/** RN-42, RN-47 e RN-68. Repetir o toque não aprova duas vezes. */
+export function aprovarProposta(e: Espaco, ctx: Contexto, { pedidoId, propostaId, nome, completa = false }: { pedidoId: string; propostaId: string; nome: string; completa?: boolean }) {
   const p = acharPedido(e, pedidoId), x = propostaVisivel(e, pedidoId);
   if (x?.situacao === 'aprovada') return;
   if (!x || x.id !== propostaId) throw new ErroDeRegra('A loja atualizou esta proposta. Recarregue a página para ver a nova.');
   if (x.venceEm && Date.parse(x.venceEm) < ctx.agora.getTime()) throw new ErroDeRegra('Esta proposta venceu. Peça uma atualização para a loja.');
-  x.situacao = 'aprovada'; x.aprovacao = { nome, data: ctx.agora.toISOString() };
+  if (completa && !x.retrato?.completa) throw new ErroDeRegra('Esta opção não está mais disponível. Recarregue a página.');
+  if (x.retrato?.completa) {
+    // Fica só o que foi escolhido: é o que vai para a produção e para a lista de material.
+    if (completa) Object.assign(x.retrato, x.retrato.completa);
+    delete x.retrato.completa;
+    for (const v of x.retrato.ambientes) { const a = p.ambientes.find((y) => y.id === v.id); if (completa && a?.projeto) a.projeto = { ...v.desenho, original: a.projeto.original }; }
+    x.aprovacao = { nome, data: ctx.agora.toISOString(), completa };
+  } else x.aprovacao = { nome, data: ctx.agora.toISOString() };
+  x.situacao = 'aprovada';
   delete x.mudanca;
   p.etapa = 'fechado'; p.entrega = { etapa: 'conferencia' };
   delete p.proximaAcao;
-  registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, `Aprovou a proposta como ${nome}`);
+  registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, `Aprovou ${completa ? 'a versão completa' : 'a proposta'} como ${nome}`);
 }
 /** RN-18 */
 export function pedirMudanca(e: Espaco, ctx: Contexto, { pedidoId, texto }: { pedidoId: string; texto: string }) {

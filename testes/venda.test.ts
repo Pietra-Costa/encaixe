@@ -3,7 +3,8 @@ import { acharPedido } from '@/dominio/base';
 import { salvarAmbiente } from '@/dominio/cadastro';
 import { avancarEntrega } from '@/dominio/entrega';
 import { confirmarMontagem } from '@/dominio/montagem';
-import { propostaVisivel, situacaoProposta, totalDaProposta, ultimaProposta } from '@/dominio/proposta';
+import { moverModulo } from '@/dominio/arrumar';
+import { basesCompletas, propostaVisivel, situacaoProposta, totalDaProposta, ultimaProposta } from '@/dominio/proposta';
 import { aprovarProposta, decidirDesconto, enviarProposta, pedirMudanca, salvarProposta } from '@/dominio/venda';
 import { AGORA, contexto, HOJE, novoEspaco } from './apoio';
 
@@ -68,6 +69,37 @@ describe('preço e desconto', () => {
   it('RN-26: o retrato não leva custo, margem nem motivo', () => expect(JSON.stringify(novoEspaco().propostas.map((x) => x.retrato))).not.toMatch(/margem|custo|motivo|precos/i));
 });
 
+describe('RN-68: duas opções', () => {
+  const preparar = () => {
+    const e = novoEspaco(), pedidoId = 'p-rafael', p = acharPedido(e, pedidoId), a = p.ambientes[0]!;
+    p.ambientes = [a];
+    a.projeto = { ...a.projeto!, tampo: 'granito', ferragem: 'simples' };
+    salvarProposta(e, contexto(), { pedidoId, dados: { ...dados, duasOpcoes: true } });
+    enviarProposta(e, contexto(), { pedidoId, ...envio });
+    return { e, p, pedidoId, x: propostaVisivel(e, pedidoId)! };
+  };
+  it('a completa custa mais e, aprovada, vira o projeto do pedido', () => {
+    const { e, p, pedidoId, x } = preparar(), total = x.retrato!.completa!.total;
+    expect(total).toBeGreaterThan(x.retrato!.total);
+    aprovarProposta(e, contexto('cliente'), { pedidoId, propostaId: x.id, nome: 'Rafael', completa: true });
+    expect(totalDaProposta(e, x)).toBe(total);
+    expect(p.ambientes[0]!.projeto).toMatchObject({ tampo: 'quartzo', ferragem: 'amortecida' });
+    expect(x.retrato!.completa).toBeUndefined();
+  });
+  it('a completa respeita o que foi arrastado', () => {
+    const e = novoEspaco(), p = acharPedido(e, 'p-rafael'), a = p.ambientes[0]!;
+    a.projeto = { ...a.projeto!, tampo: 'granito', modulos: moverModulo(a.projeto!.modulos, 'm1', 9999, a.largura!.valor) };
+    const torre = basesCompletas(e, p)![0]!.desenho.modulos.find((m) => m.id === 'm1')!;
+    expect(torre.posicao).toBe(a.largura!.valor - torre.largura);
+  });
+  it('a essencial mantém o projeto, e sem segunda opção não há o que escolher', () => {
+    const { e, p, pedidoId, x } = preparar(), total = x.retrato!.total;
+    aprovarProposta(e, contexto('cliente'), { pedidoId, propostaId: x.id, nome: 'Rafael' });
+    expect([totalDaProposta(e, x), p.ambientes[0]!.projeto!.tampo]).toEqual([total, 'granito']);
+    expect(() => aprovarProposta(novoEspaco(), contexto('cliente'), { pedidoId: 'p-lucia', propostaId: 'o-lucia-1', nome: 'L', completa: true })).toThrow('não está mais disponível');
+  });
+});
+
 describe('depois', () => {
   it('RN-49 e RN-51: exige data e agenda a pós-venda', () => {
     const e = novoEspaco();
@@ -88,33 +120,38 @@ describe('depois', () => {
       [
         [
           "p-lucia",
-          13665.23,
+          12845.54,
           "aberta",
         ],
         [
           "p-rafael",
-          11116.17,
+          10483.27,
           "rascunho",
         ],
         [
           "p-beatriz",
-          10575.69,
+          9949.85,
           "respondida",
         ],
         [
           "p-sonia",
-          14428.16,
+          14316.76,
           "aprovada",
         ],
         [
           "p-carla",
-          9342.51,
+          7461.98,
           "aprovada",
         ],
         [
           "p-renata",
-          7228.75,
+          6621.59,
           "vencida",
+        ],
+        [
+          "p-otavio",
+          11524.52,
+          "aprovada",
         ],
       ]
     `);

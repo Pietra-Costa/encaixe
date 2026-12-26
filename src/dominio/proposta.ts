@@ -1,5 +1,8 @@
-import type { Ambiente, Espaco, Pedido, Proposta } from '@/esquemas/espaco';
-import { comAjuste, custoDoDesenho, precoCalculado, precoDoDesenho, precoMinimo } from './preco';
+import type { Ambiente, Desenho, Espaco, Pedido, Proposta } from '@/esquemas/espaco';
+import { manterArrumacao } from './arrumar';
+import type { AmbienteBase } from './oferta';
+import { comAjuste, custoDoDesenho, pesosDoDesenho, precoCalculado, precoDoDesenho, precoMinimo } from './preco';
+import { desenhoCompleto, semOriginal } from './projeto';
 import { ROTULO_AMBIENTE } from './rotulos';
 
 export type SituacaoProposta = 'nao_feita' | 'rascunho' | 'enviada' | 'aberta' | 'respondida' | 'aprovada' | 'vencida';
@@ -21,6 +24,22 @@ export const ambientesComProjeto = (p: Pedido) => p.ambientes.filter((a): a is C
 
 /** Preço de tabela de cada ambiente, sem arredondar e sem mostrar custo ou margem. */
 export const precosBase = (e: Espaco, p: Pedido) => ambientesComProjeto(p).map((a) => ({ ambiente: a, base: precoCalculado(custoDoDesenho(a.projeto, e.loja.precos), e.loja) }));
+const comBase = (e: Espaco, p: Pedido, qual: (projeto: ComProjeto['projeto'], largura: number) => Desenho): AmbienteBase[] => ambientesComProjeto(p).map((a) => {
+  const desenho = qual(a.projeto, a.largura.valor);
+  return { id: a.id, tipo: a.tipo, largura: a.largura.valor, altura: a.altura.valor, desenho, base: precoCalculado(custoDoDesenho(desenho, e.loja.precos), e.loja), pesos: pesosDoDesenho(desenho, e.loja.precos) };
+});
+export const basesDaProposta = (e: Espaco, p: Pedido) => comBase(e, p, semOriginal);
+/** O que o cliente pediu de início, só quando custa mais que a versão atual (RN-68). */
+export function basesCompletas(e: Espaco, p: Pedido): AmbienteBase[] | undefined {
+  const completas = comBase(e, p, (projeto, largura) => {
+    const completo = desenhoCompleto(projeto);
+    // O que foi arrastado à mão vale para as duas opções.
+    return { ...completo, modulos: manterArrumacao(completo.modulos, new Map(projeto.modulos.map((m) => [m.id, m.posicao])), largura) };
+  }), soma = (l: AmbienteBase[]) => l.reduce((s, a) => s + a.base, 0);
+  return soma(completas) - soma(basesDaProposta(e, p)) >= 100 ? completas : undefined;
+}
+/** O que foi vendido de fato: a cópia aprovada, não o rascunho do editor. */
+export const desenhosVendidos = (e: Espaco, p: Pedido): Desenho[] => e.propostas.find((x) => x.pedidoId === p.id && x.situacao === 'aprovada')?.retrato?.ambientes.map((a) => a.desenho) ?? ambientesComProjeto(p).map((a) => semOriginal(a.projeto));
 /** Enviada usa o retrato; rascunho acompanha a tabela atual (RN-24). */
 export function totalDaProposta(e: Espaco, x: Proposta): number {
   const pedido = e.pedidos.find((p) => p.id === x.pedidoId);
