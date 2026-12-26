@@ -1,5 +1,6 @@
 import type { Desenho } from '@/esquemas/espaco';
-import { nomeDoAcabamento } from './materiais';
+import { temTampo } from './lista';
+import { nomeDoAcabamento, TAMPO } from './materiais';
 
 export type Troca = { texto: string; diferenca: number };
 /** Um degrau: a partir deste preço, esta é a versão mais parecida com o pedido. */
@@ -17,6 +18,7 @@ export function itensProtegiveis(d: Desenho): { id: string; nome: string }[] {
     ...d.modulos.filter((m) => m.opcional).map((m) => ({ id: m.id, nome: m.nome })),
     ...(d.modulos.some((m) => m.interior === 'gavetas') ? [{ id: 'gavetas', nome: 'Gavetas' }] : []),
     { id: 'acabamento', nome: nomeDoAcabamento(d) },
+    ...(d.tampo !== 'granito' && d.modulos.some(temTampo) ? [{ id: 'tampo', nome: TAMPO[d.tampo].nome }] : []),
     ...(d.ferragem === 'amortecida' ? [{ id: 'ferragem', nome: 'Amortecedor' }] : []),
   ];
 }
