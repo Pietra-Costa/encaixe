@@ -2,6 +2,7 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BotaoMenu, MenuRecolhivel } from '@/componentes/crm/MenuRecolhivel';
 import { TemaLoja } from '@/componentes/marca/TemaLoja';
+import { Abas } from '@/componentes/ui/Abas';
 import { Botao } from '@/componentes/ui/Botao';
 import { Campo } from '@/componentes/ui/Campo';
 import { BotaoGaveta, ConteudoGaveta, Gaveta } from '@/componentes/ui/Gaveta';
@@ -60,4 +61,15 @@ describe('Gaveta', () => {
     expect(saida).toContain('aria-expanded="false"');
     expect(saida).not.toContain('Dados');
   });
+});
+
+describe('Abas', () => {
+  const preco = { id: 'preco', nome: 'Preço', conteudo: 'Trena' }, moveis = { id: 'moveis', nome: 'Móveis', conteudo: 'Lista' };
+  it('abre na primeira e guarda a outra escondida', () => {
+    const saida = html(<Abas rotulo="Ajustar" abas={[preco, moveis]} />);
+    expect(saida).toMatch(/aria-selected="true"[^>]*>Preço/);
+    expect(saida).toMatch(/aria-selected="false"[^>]*>Móveis/);
+    expect(saida).toMatch(/hidden=""[^>]*>Lista/);
+  });
+  it('com um conteúdo só, não mostra abas', () => expect(html(<Abas rotulo="Ajustar" abas={[moveis]} />)).toBe('Lista'));
 });
