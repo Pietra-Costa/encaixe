@@ -107,8 +107,8 @@ preço mínimo    = custo ÷ (1 − margem mínima)
 ## 8. Da conversa ao projeto
 
 - **RN-36** Todas as mensagens do cliente formam uma conversa única, em ordem, com o canal de cada uma.
-- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada campo mostra o trecho e o canal de onde saiu. "Uns 15 mil" aparece como estimativa.
-- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o anterior aparece no próprio campo. Medida conferida pela loja vale mais do que a conversa.
+- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada campo mostra o trecho e o canal de onde saiu. "Uns 15 mil" aparece como estimativa. Antes disso, o funil e a lista de clientes já mostram o que foi lido, com "a confirmar".
+- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o anterior aparece no próprio campo. Medida conferida pela loja vale mais do que a conversa. Se a pessoa pede dois ambientes, o sistema pergunta qual vem primeiro e só segue depois da escolha.
 - **RN-39** O que não foi encontrado aparece como "Falta". O 3D pode usar uma medida provisória, identificada na tela, mas a proposta não é enviada enquanto ela existir.
 - **RN-40** Para cada falta, o sistema prepara uma pergunta. A vendedora revisa e envia.
 - **RN-41** A trena é ferramenta da loja. Ela protege até 2 itens e busca a versão mais parecida que caiba no valor. Se nada couber, mostra o menor valor possível. O mesmo pedido sempre gera o mesmo resultado.

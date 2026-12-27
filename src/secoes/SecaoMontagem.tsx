@@ -29,6 +29,7 @@ import type { Ambiente, Canal, Mensagem, TipoAmbiente } from '@/esquemas/espaco'
 type Props = { pedidoId: string; cliente: { id: string; nome: string; canal: Canal; naoContatar: boolean }; mensagens: Mensagem[]; leitura: Leitura; ambiente?: Pick<Ambiente, 'id' | 'tipo' | 'largura' | 'altura'>; valorAtual?: number };
 const ITENS: Record<TipoAmbiente, ItemPedido[]> = { cozinha: ['ilha', 'gavetas', 'torre'], quarto: ['espelho', 'comoda', 'mesa', 'cama'], sala: ['painel', 'nicho'], banheiro: ['gavetas', 'espelho'], lavanderia: [], escritorio: ['gavetas'] };
 
+const lista = (l: string[]) => new Intl.ListFormat('pt-BR').format(l);
 const nomes = (l: ItemPedido[]) => l.map((i) => ROTULO_ITEM[i].toLowerCase()).join(', ');
 
 /** RN-37 a RN-40: sugere a partir da conversa, mostra de onde tirou e só salva quando a loja confirma. */
@@ -39,6 +40,8 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
   const texto = (mm?: number) => (mm ? formatarMedida(mm) : '');
   const lido = pegar(leitura, 'ambiente');
   const [tipo, setTipo] = useState<TipoAmbiente>(ambiente?.tipo ?? lido ?? 'cozinha');
+  const duvida = ambiente ? [] : leitura.duvida, [escolheu, setEscolheu] = useState(duvida.length === 0);
+  const escolher = (t: TipoAmbiente) => { setTipo(t); setEscolheu(true); };
   const [largura, setLargura] = useState(texto(conhecida('largura'))), [altura, setAltura] = useState(texto(conhecida('altura')));
   const [itens, setItens] = useState<ItemPedido[]>(pegarItens(leitura));
   const [materiais, setMateriais] = useState<Materiais>(() => { const { acabamento, cor, madeira, tampo, estilo } = desenharMontagem({ tipo: 'cozinha', itens: [], ...pegarMateriais(leitura) }); return { acabamento, cor, madeira, tampo, estilo }; });
@@ -88,7 +91,12 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
         <h2 id="titulo-lido" className="text-xl font-bold">{achou ? 'O que entendi da conversa' : 'Conte como vai ser'}</h2>
         <p className="mb-4 text-texto-suave">{achou ? 'Confira cada item. O que não mostra a frase da pessoa é sugestão minha. Nada é salvo antes de você confirmar.' : 'Não achei detalhes nas mensagens. Preencha o que souber.'}</p>
         <div className="grid gap-4">
-          <Selecao rotulo="Ambiente" required ajuda={origem('ambiente', tipo)} opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => setTipo(e.target.value as TipoAmbiente)} />
+          {!escolheu && (
+            <Aviso titulo={`Li ${lista(duvida.map((t) => ROTULO_AMBIENTE[t].toLowerCase()))}. Qual vamos montar primeiro?`}>
+              <span className="mt-2 flex flex-wrap gap-2">{duvida.map((t) => <Botao key={t} variante="secundario" tamanho="compacto" onClick={() => escolher(t)}>{ROTULO_AMBIENTE[t]}</Botao>)}</span>
+            </Aviso>
+          )}
+          <Selecao rotulo="Ambiente" required ajuda={origem('ambiente', tipo)} opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => escolher(e.target.value as TipoAmbiente)} />
           <div className="grid grid-cols-2 items-start gap-3">
             <div><Campo rotulo="Largura" required ajuda={daMedida('largura', L)} placeholder="3,20 m" value={largura} onChange={(e) => setLargura(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
             <div><Campo rotulo="Altura" required ajuda={daMedida('altura', A)} placeholder="2,60 m" value={altura} onChange={(e) => setAltura(e.target.value)} erro={erroAltura ?? (altura ? undefined : 'Falta a altura')} />{!altura && perguntar('altura')}</div>
@@ -103,7 +111,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
           {prazo && <Marcador rotulo={`Prazo: ${formatarMes(prazo)}`} ajuda={origem('prazo', prazo)} checked={comPrazo} onChange={(e) => setComPrazo(e.target.checked)} />}
           {(!L || !A) && <p className="text-texto-suave">Vou desenhar com {!L && `${formatarMedida(PROVISORIA.largura[tipo])} de largura`}{!L && !A && ' e '}{!A && `${formatarMedida(PROVISORIA.altura)} de altura`} até a medida certa chegar. A proposta só sai com as duas.</p>}
           {erro && <Aviso tom="alerta" titulo={erro} />}
-          <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>Usar este projeto</Botao></div>
+          <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={!escolheu || Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>{escolheu ? 'Usar este projeto' : 'Escolha o ambiente acima'}</Botao></div>
         </div>
       </section>
     </div>
