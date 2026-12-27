@@ -43,7 +43,7 @@ const JEITOS: [Estilo, RegExp][] = [['moderno', /\bmodern[oa]s?\b/g], ['classico
 const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 /** "não quero ilha" nega; "não pode faltar ilha" e "não abro mão da ilha" pedem. */
-function negado(t: string, inicio: number): boolean {
+export function negado(t: string, inicio: number): boolean {
   const antes = t.slice(Math.max(0, inicio - 32), inicio).split(/[.!?;,\n]|\bmas\b|\bso\b/).at(-1) ?? '';
   if (/nao (?:pode|podem|deve) faltar|nao abro mao|nao vivo sem|nao (?:esquec|abr)/.test(antes)) return false;
   return /\b(?:nao|sem|nem|tira|tirar|dispenso|nada de)\b/.test(antes);
@@ -51,12 +51,12 @@ function negado(t: string, inicio: number): boolean {
 
 const DE_APARENCIA: CampoLido[] = ['cor', 'acabamento'];
 /** "puxador preto" e "a geladeira é preta" não dão cor ao móvel. */
-const DE_OUTRA_COISA = /\b(?:puxador(?:es)?|geladeira|fogao|cooktop|forno|coifa|torneira|cuba|pia|parede|piso|chao|teto|azulejos?|sofa|bancada|tampo|granito|marmore|quartzo|pedra|eletrodomesticos?|metais)(?: (?:e|eh|sao|de|em|cor|na|bem|toda?|tem))*\s*$/;
+export const DE_OUTRA_COISA = /\b(?:puxador(?:es)?|geladeira|fogao|cooktop|forno|coifa|torneira|cuba|pia|parede|piso|chao|teto|azulejos?|sofa|bancada|tampo|granito|marmore|quartzo|pedra|eletrodomesticos?|metais)(?: (?:e|eh|sao|de|em|cor|na|bem|toda?|tem))*\s*$/;
 /** "março" sem cedilha se confunde com o nome Marco. */
 const ehMes = (original: string, t: string, i: number) => !/\b(?:rua|avenida|av)\b[^.!?\n]{0,16}$/.test(t.slice(0, i)) && (original.charAt(i + 3) === 'ç' || original.charAt(i + 3) === 'Ç' || /\b(?:em|ate|para|pra|de|desde|inicio|meados|fim|final)\s+$/.test(t.slice(0, i)));
 
 /** O quanto a pessoa quer este ambiente: 2 pediu, 1 citou, 0 é só a casa em volta. */
-function forca(t: string, inicio: number): 0 | 1 | 2 {
+export function forca(t: string, inicio: number): 0 | 1 | 2 {
   const antes = t.slice(Math.max(0, inicio - 48), inicio).split(/[.!?;\n]|, |\bmas\b/).at(-1)!;
   if (/\b(?:integrad[ao]|conjugad[ao]|abert[ao]|junto|ao lado|perto|colad[ao]|divide|encostad[ao]|passagem)\b[^,]*$/.test(antes)) return 0;
   if (/\b(?:quer(?:o|ia|emos|iamos)|precis(?:o|a|amos|ava)|gostaria|planejar|orcamento|orcar|fazer|fazem|montar|reformar|cotar|cotacao|quanto (?:fica|custa|sai))\b/.test(antes)) return 2;

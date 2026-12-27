@@ -1,6 +1,7 @@
 import type { Ambiente, Desenho, Espaco, TipoAmbiente } from '@/esquemas/espaco';
 import { acharPedido, ErroDeRegra, registrar, type Contexto } from './base';
 import { avancarSePuder } from './funil';
+import { emLista, naoDesenhoDoPedido } from './naoDesenho';
 import { montarProjeto, problemasDoProjeto, semOriginal, type Entrada, type ItemPedido } from './projeto';
 import { ROTULO_AMBIENTE } from './rotulos';
 
@@ -32,6 +33,9 @@ export function confirmarMontagem(e: Espaco, ctx: Contexto, m: Montagem): string
   if (m.prazo) p.prazo = m.prazo;
   avancarSePuder(e, p);
   registrar(e, ctx, { clienteId: p.clienteId, pedidoId: p.id }, `Montou o projeto: ${ROTULO_AMBIENTE[m.tipo].toLowerCase()}`);
+  // RN-39: o que ficou fora do desenho não some. Uma vez basta.
+  const fora = naoDesenhoDoPedido(e, p), nota = `Conferir com o cliente, fora do 3D e do preço: ${emLista(fora)}`;
+  if (fora.length && !e.eventos.some((x) => x.pedidoId === p.id && x.texto === nota)) registrar(e, ctx, { clienteId: p.clienteId, pedidoId: p.id }, nota);
   return ambiente.id;
 }
 
