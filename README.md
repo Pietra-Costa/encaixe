@@ -4,7 +4,7 @@
 
 **O CRM que acompanha cada cliente da primeira mensagem à montagem.** Feito para lojas familiares de móveis planejados.
 
-### [Abrir o CRM](https://encaixe-three.vercel.app) · [Manual de uso](manual.md) · [Parte técnica](#parte-técnica)
+### [Abrir o CRM](https://encaixe-three.vercel.app) · [Conhecer o produto](https://encaixe-three.vercel.app/conheca) · [Manual de uso](manual.md) · [Parte técnica](#parte-técnica)
 
 Funciona no computador e no celular, sem senha e já com dados de exemplo.
 
@@ -103,7 +103,7 @@ Para usar o Supabase, rode o SQL de `supabase/migrations/`, copie `.env.example`
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Abre o app para desenvolvimento |
-| `npm test` | Roda os 188 testes |
+| `npm test` | Roda os 189 testes |
 | `npm run tipos` | Confere os tipos |
 | `npm run lint` | Confere o código |
 | `npm run build` | Gera a versão de produção |
@@ -173,6 +173,7 @@ sequenceDiagram
 |---|---|
 | **Next.js com Server Actions** | Telas e servidor no mesmo projeto e com os mesmos tipos, sem manter uma API separada |
 | **TypeScript estrito e Zod** | O TypeScript protege o código. O Zod confere o que chega de fora: formulários, cookies e banco |
+| **GSAP com ScrollTrigger** | Anima a [página de apresentação](https://encaixe-three.vercel.app/conheca) com a rolagem. A cozinha 3D e os preços dela vêm do mesmo motor do CRM |
 | **Supabase, só pelo servidor** | Postgres gerenciado. A chave secreta não vai para o navegador |
 | **Um documento JSON por visitante** | Cada avaliador recebe uma loja isolada, e uma mudança que afeta pedido, proposta e estoque é gravada de uma vez |
 | **Interface de depósito** | O mesmo código grava no Supabase ou em arquivos, então o projeto roda sem configurar banco |
@@ -206,7 +207,7 @@ sequenceDiagram
 
 ### Qualidade
 
-São **188 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
+São **189 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
 
 ### Uso de IA
 
