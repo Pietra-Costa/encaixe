@@ -1,0 +1,66 @@
+# Manual de uso do Encaixe
+
+Abra [encaixe-three.vercel.app](https://encaixe-three.vercel.app) e escolha um perfil. Não há senha.
+
+- **Rute** atende e vende.
+- **Nivaldo** é o dono: define preços e autoriza descontos.
+
+## Roteiro de 2 minutos
+
+### 1. Comece pelo Painel
+
+Entre como **Rute**. O Painel mostra quem espera resposta, o que está atrasado e o que fazer hoje.
+
+![Painel](docs/painel.jpg)
+
+### 2. Transforme a conversa em projeto
+
+Toque em **Montar projeto de Ana**. Preencha a altura com **2,60** e toque em **Usar este projeto**.
+
+![Conversa e projeto lado a lado](docs/montagem.jpg)
+
+### 3. Ajuste ao orçamento
+
+Toque em **Ir ao valor de Ana**. O projeto se adapta e mostra o que mudou. Na aba **Móveis**, troque estilo, cor e materiais. Em **2D e arrastar**, mova os módulos.
+
+![Trena de orçamento](docs/trena.jpg)
+
+![Vista 2D com medidas](docs/planta.jpg)
+
+### 4. Envie a proposta
+
+Toque em **Salvar e fazer proposta**. Se quiser oferecer duas opções, marque **Também a versão completa**. Depois, toque em **Enviar proposta** e confirme.
+
+![Editor da proposta](docs/proposta.jpg)
+
+### 5. Aprove como cliente
+
+Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprovar projeto**. No Funil da loja, a Ana passa para **Fechado**.
+
+![Proposta no celular](docs/cliente.jpg)
+
+## O que cada tela faz
+
+| Tela | Para que serve |
+|---|---|
+| **Painel** | Ver as ações do dia, os projetos e as vendas |
+| **Atendimento** | Responder os clientes. **Colar** traz uma conversa de fora |
+| **Funil** | Acompanhar e mover os pedidos. Arraste ou use o botão de setas |
+| **Clientes** | Cadastrar e abrir a pasta de cada um |
+| **Materiais** | Ver o estoque, comprar o que falta e falar com fornecedores |
+| **Agenda e equipe** | Organizar visitas, montagens e pessoas |
+| **Minha loja** | Definir marca, contato e regras. Só o Nivaldo edita |
+
+![Funil](docs/funil.jpg)
+
+## Teste também
+
+- **Desconto acima de 5%:** faça como Rute, troque para o Nivaldo e autorize no Painel.
+- **Mudança pedida pelo cliente:** no link da proposta, toque em **Pedir mudança**. O pedido chega no Atendimento.
+- **Depois da venda:** abra a pasta do **Otávio**, compre o material que falta em **Materiais** e siga até a montagem.
+
+![Materiais](docs/materiais.jpg)
+
+## Trocar de perfil ou recomeçar
+
+Toque no nome do perfil, no menu. Ali você troca entre Rute e Nivaldo ou apaga suas mudanças para voltar aos dados de exemplo.
