@@ -31,7 +31,7 @@ export function Movel3D({ desenho, largura, titulo, className = '', montagem = 0
 
   return (
     <div className={`relative isolate overflow-hidden bg-superficie-suave ${className}`}>
-      {estado !== 'pronto' && <Miniatura desenho={desenho} largura={largura} titulo={titulo} className="absolute inset-0 size-full" />}
+      {estado !== 'pronto' && <Miniatura desenho={desenho} largura={largura} titulo={titulo} centralizada className="absolute inset-0 size-full" />}
       <div ref={alvo} role="img" aria-label={`${titulo}, em 3D. Arraste para girar.`} className="absolute inset-0" />
       {estado === 'pronto' && <Botao variante="secundario" tamanho="compacto" aria-pressed={aberto} onClick={() => setEscolha(!aberto)} className="absolute right-3 bottom-3">{aberto ? 'Fechar portas' : 'Abrir portas'}</Botao>}
       {estado === 'sem3d' && <p className="absolute inset-x-0 bottom-0 bg-superficie px-4 py-2 text-sm">Este aparelho não abre o 3D. Esta é a vista de frente.</p>}

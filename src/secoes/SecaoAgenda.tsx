@@ -17,13 +17,13 @@ import type { Espaco, Papel, Pessoa } from '@/esquemas/espaco';
 function Item({ c }: { c: Compromisso }) {
   const corpo = (
     <>
-      <span className="flex items-center justify-between gap-2"><Selo tom={c.tipo === 'montagem' ? 'destaque' : 'neutro'}>{ROTULO_COMPROMISSO[c.tipo]}</Selo>{c.pessoa && <Avatar iniciais={iniciais(c.pessoa.nome)} nome={c.pessoa.nome} />}</span>
+      <span className="flex flex-wrap items-center justify-between gap-1.5"><Selo tom={c.tipo === 'montagem' ? 'destaque' : 'neutro'}>{ROTULO_COMPROMISSO[c.tipo]}</Selo>{c.pessoa && <Avatar iniciais={iniciais(c.pessoa.nome)} nome={c.pessoa.nome} />}</span>
       <span className="mt-1.5 block font-semibold">{c.titulo}</span>{c.onde && <span className="block text-sm text-texto-suave">{c.onde}</span>}
       {c.tipo !== 'chegada' && <span className="block text-sm">{c.pessoa ? c.pessoa.nome : <span className="font-semibold text-alerta">Ninguém escalado</span>}</span>}
       {c.conflito && <span className="block text-sm font-semibold text-alerta">Mais de uma casa neste dia</span>}
     </>
   );
-  const estilo = 'block rounded-cartao border border-borda bg-superficie p-3';
+  const estilo = 'block min-w-0 rounded-cartao border border-borda bg-superficie p-3 break-words xl:p-2.5';
   return <Link href={c.clienteId ? `/clientes/${c.clienteId}` : '/materiais'} className={`${estilo} transition-colors hover:border-borda-campo`}>{corpo}</Link>;
 }
 
@@ -36,11 +36,11 @@ export function SecaoAgenda({ espaco, agora, inicio }: { espaco: Espaco; agora: 
         <h2 id="titulo-semana" className="text-xl font-bold">De {formatarDia(inicio, hoje)} a {formatarDia(somarDias(inicio, 6), hoje)}</h2>
         <div className="flex gap-1.5"><BotaoLink href={`/agenda?inicio=${somarDias(inicio, -7)}`} variante="secundario" tamanho="compacto">Antes</BotaoLink>{inicio !== hoje && <BotaoLink href="/agenda" variante="secundario" tamanho="compacto">Hoje</BotaoLink>}<BotaoLink href={`/agenda?inicio=${somarDias(inicio, 7)}`} variante="secundario" tamanho="compacto">Depois</BotaoLink></div>
       </div>
-      <ol className="grid gap-px overflow-hidden rounded-cartao border border-borda bg-borda xl:grid-cols-7">
+      <ol className="grid gap-px overflow-hidden rounded-cartao border border-borda bg-borda xl:grid-cols-[repeat(7,minmax(0,1fr))]">
         {dias.map(({ dia, itens }) => (
-          <li key={dia} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 bg-superficie-suave p-3 xl:min-h-72 xl:grid-cols-1 xl:content-start">
+          <li key={dia} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 bg-superficie-suave p-3 xl:min-h-72 xl:p-2 xl:grid-cols-1 xl:content-start">
             <p className={dia === hoje ? 'font-bold' : ''}><span className="block">{nomeDoDia(dia)}</span><span className="block text-texto-suave tabular-nums">{formatarDia(dia, hoje)}</span></p>
-            {itens.length ? <ul className="grid content-start gap-2">{itens.map((c, i) => <li key={i}><Item c={c} /></li>)}</ul> : <p className="text-sm text-texto-suave">Livre</p>}
+            {itens.length ? <ul className="grid min-w-0 grid-cols-1 content-start gap-2">{itens.map((c, i) => <li key={i}><Item c={c} /></li>)}</ul> : <p className="text-sm text-texto-suave">Livre</p>}
           </li>
         ))}
       </ol>
