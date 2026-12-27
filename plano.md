@@ -242,14 +242,14 @@ Os prompts estão no [playbook.md](playbook.md). A etapa 1 abaixo é o planejame
 
 ## 15. Checklist do manual
 
-- [ ] Abre em aba anônima
-- [ ] Todo botão faz alguma coisa
-- [ ] Só dados fictícios
-- [ ] Nenhuma chave secreta no código
-- [ ] README explica como rodar
-- [ ] Acessos funcionam (entrada sem senha explicada na entrega)
-- [ ] Já abre com dados de exemplo
+- [x] Abre em aba anônima
+- [x] Todo botão faz alguma coisa
+- [x] Só dados fictícios
+- [x] Nenhuma chave secreta no código
+- [x] README explica como rodar
+- [x] Acessos funcionam (entrada sem senha explicada na entrega)
+- [x] Já abre com dados de exemplo
 - [ ] Funciona no celular
-- [ ] Repositório público, com commits assinados pela IA
-- [ ] Link do manual abre sem pedir permissão
+- [x] Repositório público, com commits assinados pela IA
+- [x] Link do manual abre sem pedir permissão
 - [ ] Observações: ideia, diferencial e o que ficou de fora
