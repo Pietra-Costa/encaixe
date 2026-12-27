@@ -1,7 +1,7 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
-import { CalendarDays, Columns3, Ellipsis, LayoutDashboard, MessagesSquare, Package, Store, Users, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Columns3, Ellipsis, LayoutDashboard, MessagesSquare, Package, Presentation, Store, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -17,6 +17,7 @@ const DO_DIA: Item[] = [
 const DA_OFICINA: Item[] = [
   { href: '/materiais', nome: 'Materiais', Icone: Package }, { href: '/agenda', nome: 'Agenda e equipe', Icone: CalendarDays }, { href: '/loja', nome: 'Minha loja', Icone: Store },
 ];
+const SOBRE: Item = { href: '/conheca', nome: 'Landing page', Icone: Presentation };
 const estiloItem = cva('relative flex items-center font-semibold transition-colors', {
   variants: {
     forma: { lateral: 'min-h-11 gap-3 rounded-controle px-3 group-data-[menu=fechado]/menu:justify-center', rodape: 'min-w-0 flex-1 flex-col justify-center gap-0.5 text-xs', janela: 'gap-3 rounded-controle border border-borda px-4 py-3.5' },
@@ -52,8 +53,8 @@ export function Navegacao({ forma, avisos, className = '' }: { forma: 'lateral' 
       {DO_DIA.map((i) => link(i, forma))}
       {rodape ? (
         <button type="button" aria-haspopup="dialog" onClick={() => setMais(true)} className={estiloItem({ forma, atual: DA_OFICINA.some((i) => ehAtual(caminho, i.href)) })}><Ellipsis aria-hidden className="size-5" />Mais<Bolinha aviso={DA_OFICINA.map((i) => avisos[i.href]).find((a) => a?.quantos)} rodape /></button>
-      ) : <div className="mt-3 grid gap-1 border-t border-borda pt-3">{DA_OFICINA.map((i) => link(i, forma))}</div>}
-      {mais && <JanelaDialogo titulo="Mais" aoFechar={() => setMais(false)}><div className="grid gap-2">{DA_OFICINA.map((i) => link(i, 'janela', () => setMais(false)))}</div></JanelaDialogo>}
+      ) : <div className="mt-3 grid gap-1 border-t border-borda pt-3">{DA_OFICINA.map((i) => link(i, forma))}<div className="mt-2 grid border-t border-borda pt-3">{link(SOBRE, forma)}</div></div>}
+      {mais && <JanelaDialogo titulo="Mais" aoFechar={() => setMais(false)}><div className="grid gap-2">{[...DA_OFICINA, SOBRE].map((i) => link(i, 'janela', () => setMais(false)))}</div></JanelaDialogo>}
     </nav>
   );
 }

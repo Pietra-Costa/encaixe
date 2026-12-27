@@ -1,6 +1,7 @@
+import { Play } from 'lucide-react';
 import { entrar } from '@/app/acoes/sessao';
 import { Logo } from '@/componentes/marca/Logo';
-import { Botao } from '@/componentes/ui/Botao';
+import { Botao, BotaoLink } from '@/componentes/ui/Botao';
 import { PERFIS } from '@/dominio/perfil';
 
 export function SecaoEntrada() {
@@ -27,6 +28,7 @@ export function SecaoEntrada() {
             ))}
           </div>
         </form>
+        <BotaoLink href="/conheca" variante="escolhido" className="mt-6"><Play aria-hidden className="size-4" />Conheça o Encaixe em 2 minutos</BotaoLink>
       </div>
       <p className="text-sm">Demonstração com dados fictícios. Não precisa de senha.</p>
     </section>
