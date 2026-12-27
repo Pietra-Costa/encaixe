@@ -45,7 +45,7 @@ export function SecaoAbertura() {
       <div data-parte="palco" className="relative overflow-hidden motion-safe:sticky motion-safe:top-16 motion-safe:h-[calc(100dvh-4rem)]">
         <div className="grid h-full grid-rows-[auto_minmax(16rem,1fr)] gap-6 px-5 pt-8 pb-12 sm:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-center lg:gap-12 lg:py-10 xl:px-16">
           <div data-parte="texto">
-            <h1 className="text-[clamp(2.2rem,10.6vw,2.9rem)] lg:text-[clamp(2.9rem,5.4vw,6.25rem)] leading-[0.98] font-extrabold tracking-[-0.045em]">
+            <h1 className="text-[clamp(2.1rem,10.5vw,3.5rem)] lg:text-[clamp(3rem,5.4vw,6.25rem)] leading-[0.98] font-extrabold tracking-[-0.045em]">
               {['Nenhum pedido', 'se perde', 'na conversa.'].map((l) => <span key={l} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]"><span data-parte="linha" className="block">{l}</span></span>)}
             </h1>
             <div data-parte="apoio">
