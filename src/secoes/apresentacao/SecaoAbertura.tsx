@@ -58,7 +58,7 @@ export function SecaoAbertura() {
           </div>
           <div data-parte="moldura" className="relative min-h-0 lg:h-[78%]">
             <div data-parte="peca" className="peca-logo absolute inset-y-0 left-0 right-(--dente-peca) z-10 overflow-hidden">
-              <Image data-parte="foto" src="/cozinha-ana.webp" alt="Cozinha verde em 3D com ilha, montada no Encaixe a partir da conversa da Ana" fill priority sizes="100vw" className="object-cover object-[52%_40%]" />
+              <Image data-parte="foto" src="/cozinha-ana.webp" alt="Cozinha verde em 3D com ilha, montada no Encaixe a partir da conversa do cliente" fill priority sizes="100vw" className="object-cover object-[52%_40%]" />
             </div>
             <div aria-hidden className="peca-logo-par absolute inset-y-0 right-0 bg-inverso" />
             <ul className="relative z-20 h-full max-lg:hidden">

@@ -8,7 +8,7 @@ import { COM_MOVIMENTO, gsap, useGSAP } from '@/componentes/apresentacao/gsap';
 
 const ALTURA = 5498;
 
-/** A proposta da Ana corre dentro do aparelho junto com a rolagem. */
+/** A proposta corre dentro do aparelho junto com a rolagem. */
 export function SecaoNoCelular() {
   const alvo = useRef<HTMLElement>(null);
   useGSAP(() => {
@@ -29,9 +29,9 @@ export function SecaoNoCelular() {
         </Aparecer>
         <div className="relative mx-auto h-full min-h-0 max-w-full motion-reduce:h-[40rem]">
           <div data-parte="visor" className="relative mx-auto aspect-[9/18.5] h-full max-h-[46rem] overflow-hidden rounded-[2.4rem] border-[10px] border-inverso bg-superficie">
-            <Image data-parte="proposta" src="/apresentacao/proposta.webp" alt="Proposta da Ana com duas opções, a cozinha em 3D, a lista de materiais e o botão de aprovar" width={780} height={ALTURA} sizes="22rem" className="h-auto w-full max-w-none" />
+            <Image data-parte="proposta" src="/apresentacao/proposta.webp" alt="Proposta de exemplo com duas opções, a cozinha em 3D, a lista de materiais e o botão de aprovar" width={780} height={ALTURA} sizes="22rem" className="h-auto w-full max-w-none" />
           </div>
-          <p data-parte="aviso" className="absolute right-0 bottom-10 flex items-center gap-2 rounded-cartao bg-marca px-4 py-3 font-semibold whitespace-nowrap text-texto lg:-right-16"><CircleCheck aria-hidden className="size-5" />Ana aprovou a proposta</p>
+          <p data-parte="aviso" className="absolute right-0 bottom-10 flex items-center gap-2 rounded-cartao bg-marca px-4 py-3 font-semibold whitespace-nowrap text-texto lg:-right-16"><CircleCheck aria-hidden className="size-5" />Proposta aprovada</p>
         </div>
       </div>
     </section>

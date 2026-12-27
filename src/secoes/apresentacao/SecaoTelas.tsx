@@ -9,8 +9,8 @@ const estiloFicha = cva('grid overflow-hidden rounded-cartao border lg:grid-cols
   variants: { tom: { claro: 'border-borda bg-superficie', amarelo: 'border-marca bg-marca', verde: 'border-completo bg-completo text-sobre-estado [&_h3]:text-sobre-estado', escuro: 'border-inverso bg-inverso text-sobre-inverso [&_h3]:text-sobre-inverso' } },
 });
 const TELAS = [
-  { id: 'atendimento', tom: 'claro', titulo: 'Quem está esperando', texto: 'A Ana falou por três canais e continua sendo uma pessoa só. O tempo de espera fica ao lado do nome.', alt: 'Tela de atendimento com a fila de espera e a conversa da Ana' },
-  { id: 'painel', tom: 'amarelo', titulo: 'O que fazer agora', texto: 'Ações de hoje, atrasos, valor em aberto e conversão. A Rute abre o CRM e já sabe por onde começar.', alt: 'Painel com as ações do dia, os números da loja e os projetos em andamento' },
+  { id: 'atendimento', tom: 'claro', titulo: 'Quem está esperando', texto: 'O cliente fala por três canais e continua sendo uma pessoa só. O tempo de espera fica ao lado do nome.', alt: 'Tela de atendimento com a fila de espera e a conversa de um cliente' },
+  { id: 'painel', tom: 'amarelo', titulo: 'O que fazer agora', texto: 'Ações de hoje, atrasos, valor em aberto e conversão. A equipe abre o CRM e já sabe por onde começar.', alt: 'Painel com as ações do dia, os números da loja e os projetos em andamento' },
   { id: 'funil', tom: 'verde', titulo: 'Em que pé está cada venda', texto: 'Seis etapas, do primeiro oi ao fechado. Se falta uma medida para avançar, o cartão diz qual é.', alt: 'Funil com seis colunas e os pedidos em cada etapa' },
   { id: 'materiais', tom: 'escuro', titulo: 'O que precisa ser comprado', texto: 'O projeto aprovado reserva chapas e ferragens. Quando falta, o pedido de compra já sai pronto.', alt: 'Tela de materiais com o estoque e o que falta comprar' },
 ] as const;

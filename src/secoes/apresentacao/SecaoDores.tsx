@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { COM_MOVIMENTO, gsap, useGSAP } from '@/componentes/apresentacao/gsap';
 
 const DORES = [
-  { antes: 'Cadê aquela mensagem da Ana?', depois: 'Uma conversa por cliente', como: 'WhatsApp, Instagram, Facebook, e-mail e ligação na mesma fila. Quem espera há mais tempo aparece primeiro.' },
+  { antes: 'Cadê a mensagem daquele cliente?', depois: 'Uma conversa por cliente', como: 'WhatsApp, Instagram, Facebook, e-mail e ligação na mesma fila. Quem espera há mais tempo aparece primeiro.' },
   { antes: 'Esqueci de ligar de volta.', depois: 'O dia já começa em ordem', como: 'Cada pedido tem uma próxima ação com data. O painel mostra o que é para hoje e o que atrasou.' },
   { antes: 'Achei caro, vou pensar.', depois: 'O projeto cabe no bolso', como: 'A loja puxa a trena até o valor do cliente. O móvel se ajusta e a margem mínima fica protegida.' },
   { antes: 'Acabou a chapa. E agora?', depois: 'A compra sai do projeto', como: 'O que foi vendido vira lista de material. O CRM avisa o que falta antes da montagem.' },
