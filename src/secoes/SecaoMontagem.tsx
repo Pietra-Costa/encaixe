@@ -20,6 +20,7 @@ import { formatarMes } from '@/dominio/datas';
 import { formatarMedida, formatarMoeda, lerMedida, lerMoeda } from '@/dominio/formato';
 import { pegar, pegarItens, pegarMateriais, perguntaPara, ROTULO_ITEM, type CampoLido, type Leitura, type Sugestao } from '@/dominio/leitura';
 import { desenharMontagem, PROVISORIA } from '@/dominio/montagem';
+import { emLista } from '@/dominio/naoDesenho';
 import { temTampo } from '@/dominio/lista';
 import { origemDe } from '@/dominio/origem';
 import { situacaoDosItens, type ItemPedido } from '@/dominio/projeto';
@@ -29,7 +30,6 @@ import type { Ambiente, Canal, Mensagem, TipoAmbiente } from '@/esquemas/espaco'
 type Props = { pedidoId: string; cliente: { id: string; nome: string; canal: Canal; naoContatar: boolean }; mensagens: Mensagem[]; leitura: Leitura; ambiente?: Pick<Ambiente, 'id' | 'tipo' | 'largura' | 'altura'>; valorAtual?: number };
 const ITENS: Record<TipoAmbiente, ItemPedido[]> = { cozinha: ['ilha', 'gavetas', 'torre'], quarto: ['espelho', 'comoda', 'mesa', 'cama'], sala: ['painel', 'nicho'], banheiro: ['gavetas', 'espelho'], lavanderia: [], escritorio: ['gavetas'] };
 
-const lista = (l: string[]) => new Intl.ListFormat('pt-BR').format(l);
 const nomes = (l: ItemPedido[]) => l.map((i) => ROTULO_ITEM[i].toLowerCase()).join(', ');
 
 /** RN-37 a RN-40: sugere a partir da conversa, mostra de onde tirou e só salva quando a loja confirma. */
@@ -92,7 +92,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
         <p className="mb-4 text-texto-suave">{achou ? 'Confira cada item. O que não mostra a frase da pessoa é sugestão minha. Nada é salvo antes de você confirmar.' : 'Não achei detalhes nas mensagens. Preencha o que souber.'}</p>
         <div className="grid gap-4">
           {!escolheu && (
-            <Aviso titulo={`Li ${lista(duvida.map((t) => ROTULO_AMBIENTE[t].toLowerCase()))}. Qual vamos montar primeiro?`}>
+            <Aviso titulo={`Li ${emLista(duvida.map((t) => ROTULO_AMBIENTE[t].toLowerCase()))}. Qual vamos montar primeiro?`}>
               <span className="mt-2 flex flex-wrap gap-2">{duvida.map((t) => <Botao key={t} variante="secundario" tamanho="compacto" onClick={() => escolher(t)}>{ROTULO_AMBIENTE[t]}</Botao>)}</span>
             </Aviso>
           )}
