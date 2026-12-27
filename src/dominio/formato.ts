@@ -19,7 +19,8 @@ function numero(texto: string): number {
 export function lerMedida(texto: string): number | null {
   const m = /^(\d+(?:[.,]\d+)?)\s*(mm|cm|m|metros?)?$/i.exec(texto.trim());
   if (!m?.[1]) return null;
-  const n = Number(m[1].replace(',', '.'));
+  // "3.200 mm" usa ponto de milhar.
+  const n = Number(m[2]?.toLowerCase() === 'mm' && /^\d{1,2}\.\d{3}$/.test(m[1]) ? m[1].replace('.', '') : m[1].replace(',', '.'));
   const unidade = m[2]?.toLowerCase() ?? (n < 20 ? 'm' : n < 1000 ? 'cm' : 'mm');
   const mm = Math.round(n * (unidade === 'mm' ? 1 : unidade === 'cm' ? 10 : 1000));
   return mm >= 100 && mm <= 20_000 ? mm : null;

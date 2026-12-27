@@ -17,7 +17,7 @@ describe('funil', () => {
     for (const p of e.pedidos) expect(Boolean(p.proximaAcao), p.id).toBe(p.etapa !== 'fechado');
   });
   it('RN-11: diz o que falta e não move', () => {
-    expect(falta('p-paulo', 'entendendo')).toEqual(['Falta dizer qual ambiente o cliente quer']);
+    expect(falta('p-paulo', 'entendendo')).toEqual(['Falta confirmar o ambiente']);
     expect(falta('p-vitor', 'projetando')).toEqual(['Falta a altura: escritório']);
     const e = novoEspaco();
     expect(() => moverPedido(e, contexto(), { pedidoId: 'p-helena', destino: 'proposta_enviada' })).toThrow(ErroDeRegra);

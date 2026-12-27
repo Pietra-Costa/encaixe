@@ -1,12 +1,12 @@
 import type { Acabamento, Cor, Estilo, Madeira, Mensagem, Tampo, TipoAmbiente } from '@/esquemas/espaco';
-import { lerMedida, lerMoeda } from './formato';
+import { lerNumeros } from './leituraNumeros';
 import type { ItemPedido } from './projeto';
 
 type Valores = { ambiente: TipoAmbiente; largura: number; altura: number; item: ItemPedido; cor: Cor; acabamento: Acabamento; madeira: Madeira; tampo: Tampo; estilo: Estilo; valor: number; prazo: string };
 export type CampoLido = keyof Valores;
 /** inicio e fim marcam o trecho na mensagem original (RN-37). */
 export type Sugestao = { [C in CampoLido]: { campo: C; valor: Valores[C]; mensagemId: string; inicio: number; fim: number } }[CampoLido];
-export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[] };
+export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[]; /** Mais de um ambiente possível: a loja escolhe, o sistema não chuta. */ duvida: TipoAmbiente[] };
 
 /** Tira acentos sem mudar a posição das letras. */
 export const simples = (t: string) => Array.from({ length: t.length }, (_, i) => t.charAt(i).normalize('NFD').charAt(0).toLowerCase() || ' ').join('');
@@ -16,7 +16,7 @@ const AMBIENTES: [TipoAmbiente, RegExp][] = [
   ['lavanderia', /\b(?:lavanderia|area de servico)\b/g],
   ['banheiro', /\b(?:banheiro|lavabo|gabinete da pia do banho)\b/g],
   ['escritorio', /\b(?:escritorio|home ?office|trabalho de casa)\b/g],
-  ['quarto', /\b(?:quarto|dormitorio|suite|closet|guarda[- ]?roupas?)\b/g],
+  ['quarto', /\b(?:quarto(?! (?:andar|piso|pavimento|bloco|dia|mes|lugar))|dormitorio|suite|closet|guarda[- ]?roupas?)\b/g],
   ['sala', /\b(?:sala|home theater|painel (?:de|da|pra|para) ?(?:a )?(?:tv|televisao))\b/g],
 ];
 const ITENS: [ItemPedido, RegExp][] = [
@@ -41,13 +41,26 @@ const TONS_DE_MADEIRA: [Madeira, RegExp][] = [['carvalho', /\bcarvalho(?: claro)
 const PEDRAS: [Tampo, RegExp][] = [['granito', /\bgranito\b/g], ['quartzo', /\bquartzo\b/g], ['marmore', /\bmarmore\b/g], ['madeira', /\b(?:tampo|bancada) de madeira\b/g]];
 const JEITOS: [Estilo, RegExp][] = [['moderno', /\bmodern[oa]s?\b/g], ['classico', /\b(?:classic[oa]s?|provencal|moldura)\b/g], ['industrial', /\bindustrial\b/g], ['minimalista', /\b(?:minimalista|clean|sem puxador)\b/g], ['rustico', /\b(?:rustic[oa]s?|fazenda|ripad[oa]s?)\b/g]];
 const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const LARGURA = 'largura|comprimento|comprida?|parede|ponta a ponta', ALTURA = 'altura|alto|pe direito', OUTRA = 'profundidade|fundo|televisao|tv|polegadas';
 
 /** "não quero ilha" nega; "não pode faltar ilha" e "não abro mão da ilha" pedem. */
 function negado(t: string, inicio: number): boolean {
   const antes = t.slice(Math.max(0, inicio - 32), inicio).split(/[.!?;,\n]|\bmas\b|\bso\b/).at(-1) ?? '';
   if (/nao (?:pode|podem|deve) faltar|nao abro mao|nao vivo sem|nao (?:esquec|abr)/.test(antes)) return false;
   return /\b(?:nao|sem|nem|tira|tirar|dispenso|nada de)\b/.test(antes);
+}
+
+const DE_APARENCIA: CampoLido[] = ['cor', 'acabamento'];
+/** "puxador preto" e "a geladeira é preta" não dão cor ao móvel. */
+const DE_OUTRA_COISA = /\b(?:puxador(?:es)?|geladeira|fogao|cooktop|forno|coifa|torneira|cuba|pia|parede|piso|chao|teto|azulejos?|sofa|bancada|tampo|granito|marmore|quartzo|pedra|eletrodomesticos?|metais)(?: (?:e|eh|sao|de|em|cor|na|bem|toda?|tem))*\s*$/;
+/** "março" sem cedilha se confunde com o nome Marco. */
+const ehMes = (original: string, t: string, i: number) => !/\b(?:rua|avenida|av)\b[^.!?\n]{0,16}$/.test(t.slice(0, i)) && (original.charAt(i + 3) === 'ç' || original.charAt(i + 3) === 'Ç' || /\b(?:em|ate|para|pra|de|desde|inicio|meados|fim|final)\s+$/.test(t.slice(0, i)));
+
+/** O quanto a pessoa quer este ambiente: 2 pediu, 1 citou, 0 é só a casa em volta. */
+function forca(t: string, inicio: number): 0 | 1 | 2 {
+  const antes = t.slice(Math.max(0, inicio - 48), inicio).split(/[.!?;\n]|, |\bmas\b/).at(-1)!;
+  if (/\b(?:integrad[ao]|conjugad[ao]|abert[ao]|junto|ao lado|perto|colad[ao]|divide|encostad[ao]|passagem)\b[^,]*$/.test(antes)) return 0;
+  if (/\b(?:quer(?:o|ia|emos|iamos)|precis(?:o|a|amos|ava)|gostaria|planejar|orcamento|orcar|fazer|fazem|montar|reformar|cotar|cotacao|quanto (?:fica|custa|sai))\b/.test(antes)) return 2;
+  return /\b(?:moro|(?:apartamento|ape|apto|casa|kitnet|imovel) (?:com|tem|de))\b/.test(antes) ? 0 : 1;
 }
 
 /** RN-55 e RN-57: só regras próprias, e o que não está escrito não aparece. */
@@ -58,40 +71,21 @@ export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
     const t = simples(m.texto);
     const guardar = <C extends CampoLido>(campo: C, valor: Valores[C], inicio: number, fim: number) => achados.push({ campo, valor, mensagemId: m.id, inicio, fim } as Sugestao);
     const procurar = <C extends CampoLido>(campo: C, lista: [Valores[C], RegExp][]) => {
-      for (const [valor, regra] of lista) for (const a of t.matchAll(regra)) if (!negado(t, a.index)) guardar(campo, valor, a.index, a.index + a[0].length);
+      for (const [valor, regra] of lista) for (const a of t.matchAll(regra)) if (!negado(t, a.index) && !(DE_APARENCIA.includes(campo) && DE_OUTRA_COISA.test(t.slice(0, a.index)))) guardar(campo, valor, a.index, a.index + a[0].length);
     };
     procurar('ambiente', AMBIENTES); procurar('item', ITENS); procurar('cor', TONS); procurar('acabamento', MATERIAIS); procurar('madeira', TONS_DE_MADEIRA); procurar('tampo', PEDRAS); procurar('estilo', JEITOS);
 
-    // Dinheiro primeiro: "15 mil" não pode virar medida.
-    const usados: [number, number][] = [];
-    for (const a of t.matchAll(/r\$\s*\d[\d.]*(?:,\d{1,2})?(?:\s*(?:mil|k)\b)?|\b\d[\d.]*(?:,\d+)?\s*(?:mil|k)\b|\b\d[\d.]*(?:,\d{2})?(?=\s*reais\b)/g)) {
-      const centavos = lerMoeda(a[0]);
-      if (centavos && centavos >= 50_000) { guardar('valor', centavos, a.index, a.index + a[0].length); usados.push([a.index, a.index + a[0].length]); }
-    }
-    const medidas = [...t.matchAll(/\b\d{1,4}(?:[.,]\d{1,3})?\s*(?:mm|cm|metros?|mts?|m)?(?![\d\p{L}])/gu)].filter((a) => !usados.some(([i, f]) => a.index < f && a.index + a[0].length > i));
-    medidas.forEach((a, i) => {
-      const texto = a[0].trim().replace(/mts?$/, 'm'), fim = a.index + a[0].trimEnd().length;
-      const temUnidade = /[a-z]$/.test(texto), decimal = /^\d[.,]\d{2}$/.test(texto);
-      const antes = t.slice(medidas[i - 1] ? medidas[i - 1]!.index + medidas[i - 1]![0].length : 0, a.index).split(/[.!?;\n]/).at(-1)!.slice(-34);
-      const depois = t.slice(fim, medidas[i + 1]?.index).split(/[.!?;,\n]| e /)[0]!.slice(0, 26);
-      const rotulo = (r: string, onde: string) => new RegExp(`\\b(?:${r})\\b`).test(onde);
-      if (!temUnidade && !decimal && !rotulo(`${LARGURA}|${ALTURA}`, antes + ' ' + depois)) return;
-      const mm = lerMedida(texto);
-      if (!mm || mm < 400) return;
-      // O que vem logo depois manda: "2,60 de altura". Só então vale o que veio antes: "altura 2,60".
-      const nome = rotulo(OUTRA, depois) ? 'outra' : rotulo(ALTURA, depois) ? 'altura' : /\b(?:de|na) (?:largura|comprimento)\b/.test(depois) ? 'largura'
-        : rotulo(OUTRA, antes) ? 'outra' : rotulo(ALTURA, antes) ? 'altura' : null;
-      if (nome === 'outra') return;
-      const porPar = /^\s*(?:x|por)\s*$/.test(t.slice(medidas[i - 1] ? medidas[i - 1]!.index + medidas[i - 1]![0].trimEnd().length : 0, a.index)) && i > 0;
-      const campo = nome ?? (porPar ? 'altura' : 'largura');
-      if (campo === 'altura' ? mm >= 1800 && mm <= 4500 : mm <= 12_000) guardar(campo, mm, a.index, fim);
-    });
+    for (const { campo, valor, inicio, fim } of lerNumeros(t)) guardar(campo, valor, inicio, fim);
     for (const a of t.matchAll(new RegExp(`\\b(?:${MESES.join('|')})\\b`, 'g'))) {
       const hoje = new Date(agora.getTime() - 3 * 3_600_000), mes = MESES.indexOf(a[0]);
+      if (a[0] === 'marco' && !ehMes(m.texto, t, a.index)) continue;
       guardar('prazo', `${hoje.getUTCFullYear() + (mes < hoje.getUTCMonth() ? 1 : 0)}-${String(mes + 1).padStart(2, '0')}-01`, a.index, a.index + a[0].length);
     }
   }
-  return resolver(achados, mensagens);
+  // Entre os ambientes citados, ficam só os que a pessoa mais quis. Se sobrar mais de um, é dúvida.
+  const texto = new Map(mensagens.map((m) => [m.id, simples(m.texto)])), quanto = (s: Sugestao) => (s.campo === 'ambiente' ? forca(texto.get(s.mensagemId)!, s.inicio) : 2);
+  const maior = Math.max(...achados.filter((s) => s.campo === 'ambiente').map(quanto)), fortes = achados.filter((s) => s.campo !== 'ambiente' || quanto(s) === maior);
+  return resolver(fortes, mensagens);
 }
 
 /** RN-38: vale o trecho mais recente. O valor anterior aparece como conflito. */
@@ -106,9 +100,11 @@ function resolver(achados: Sugestao[], mensagens: Mensagem[]): Leitura {
     if (!anterior || anterior.valor !== s.valor) porCampo.set(chave, s);
   }
   const lista = [...porCampo.values()], branco = lista.find((s) => s.campo === 'acabamento' && s.valor === 'branco'), cor = lista.find((s) => s.campo === 'cor');
-  // Uma cor pede laca. Branco e cor juntos: vale o mais recente.
-  const semSobra = branco && cor ? lista.filter((s) => s !== (ordem.get(branco.mensagemId)! >= ordem.get(cor.mensagemId)! ? cor : branco)) : lista;
-  return { sugestoes: semSobra.sort((a, b) => ordem.get(a.mensagemId)! - ordem.get(b.mensagemId)! || a.inicio - b.inicio), conflitos };
+  // Uma cor pede laca. Branco e cor: vale a mensagem mais recente ou, na mesma, o que veio primeiro.
+  const vence = (a: Sugestao, b: Sugestao) => (a.mensagemId === b.mensagemId ? a.inicio < b.inicio : ordem.get(a.mensagemId)! > ordem.get(b.mensagemId)!);
+  const semSobra = branco && cor ? lista.filter((s) => s !== (vence(branco, cor) ? cor : branco)) : lista;
+  const ambientes = [...new Set(achados.flatMap((s) => (s.campo === 'ambiente' ? [s.valor] : [])))];
+  return { duvida: ambientes.length > 1 ? ambientes : [], sugestoes: semSobra.sort((a, b) => ordem.get(a.mensagemId)! - ordem.get(b.mensagemId)! || a.inicio - b.inicio), conflitos };
 }
 
 export const pegar = <C extends CampoLido>(l: Leitura, campo: C): Valores[C] | undefined => l.sugestoes.find((s) => s.campo === campo)?.valor as Valores[C] | undefined;

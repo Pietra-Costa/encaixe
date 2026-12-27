@@ -11,7 +11,7 @@ export function faltasDoAmbiente(a: Ambiente): string[] {
 
 const REQUISITOS: Record<Etapa, (e: Espaco, p: Pedido) => string[]> = {
   chegou: () => [],
-  entendendo: (_, p) => (p.ambientes.length ? [] : ['Falta dizer qual ambiente o cliente quer']),
+  entendendo: (_, p) => (p.ambientes.length ? [] : ['Falta confirmar o ambiente']),
   projetando: (_, p) => (p.ambientes.some((a) => !faltasDoAmbiente(a).length) ? [] : p.ambientes.flatMap(faltasDoAmbiente)),
   proposta_enviada: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && x.situacao !== 'rascunho') ? [] : ['Falta enviar uma proposta']),
   em_conversa: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && clienteRespondeu(e, p, x)) ? [] : ['Falta o cliente responder à proposta']),
