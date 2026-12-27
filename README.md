@@ -2,6 +2,10 @@
 
 **Da mensagem solta à proposta aprovada, tudo se encaixa.**
 
+### [Abrir o CRM](https://encaixe-three.vercel.app)
+
+Funciona no computador e no celular, sem senha.
+
 Um CRM para lojas familiares de móveis planejados. Ele lê a conversa com o cliente e a transforma em um móvel em 3D, com preço e proposta.
 
 ![As mensagens da Ana viram uma cozinha em 3D](docs/conversa-vira-cozinha.gif)
