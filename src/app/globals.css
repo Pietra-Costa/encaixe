@@ -2,6 +2,7 @@
 @import '../estilos/tokens.css';
 
 @layer base {
+  :root { --dente-peca: 1.75rem; @variant lg { --dente-peca: 3.5rem; } }
   html { -webkit-text-size-adjust: 100%; }
   * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--texto) 25%, transparent) transparent; }
   body { background: var(--fundo); color: var(--texto); font-family: var(--font-sans); }
@@ -50,4 +51,21 @@
   @page { margin: 12mm; }
   body { background: var(--branco); }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* A peça esquerda do logo: o dente de --dente sai pela direita. Com 0, vira um retângulo. */
+@utility peca-logo {
+  --dente: var(--dente-peca);
+  clip-path: polygon(0 0, calc(100% - var(--dente)) 0, calc(100% - var(--dente)) 34%, 100% 24%, 100% 76%, calc(100% - var(--dente)) 66%, calc(100% - var(--dente)) 100%, 0 100%);
+}
+
+/* A peça direita, com o vão onde o dente entra e uma folga de 0,5rem. */
+@utility peca-logo-par {
+  width: calc(var(--dente-peca) * 2 - 0.5rem);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 calc(66% + 0.6rem), var(--dente-peca) calc(76% + 0.6rem), var(--dente-peca) calc(24% - 0.6rem), 0 calc(34% - 0.6rem));
+}
+
+/* O traço do lápis vermelho que corrige a frase. --traco vai de 0 a 1. */
+@utility riscado {
+  background: linear-gradient(var(--alerta), var(--alerta)) no-repeat left 58% / calc(var(--traco, 1) * 100%) 0.09em;
 }
