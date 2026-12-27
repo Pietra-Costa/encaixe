@@ -56,10 +56,10 @@ describe('MenuRecolhivel', () => {
 });
 
 describe('Gaveta', () => {
-  it('começa fechada', () => {
+  it('começa aberta, mas só em tela larga', () => {
     const saida = html(<Gaveta><BotaoGaveta rotulo="Detalhes" /><ConteudoGaveta titulo="Detalhes">Dados</ConteudoGaveta></Gaveta>);
-    expect(saida).toContain('aria-expanded="false"');
-    expect(saida).not.toContain('Dados');
+    expect(saida).toContain('aria-expanded="true"');
+    expect(saida).toMatch(/<aside[^>]*max-xl:hidden[^>]*>.*Dados/);
   });
 });
 
