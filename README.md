@@ -4,7 +4,7 @@
 
 **O CRM que acompanha cada cliente da primeira mensagem à montagem.** Feito para lojas familiares de móveis planejados.
 
-### [Abrir o CRM](https://encaixe-three.vercel.app) · [Manual de uso](manual.md)
+### [Abrir o CRM](https://encaixe-three.vercel.app) · [Manual de uso](manual.md) · [Parte técnica](#parte-técnica)
 
 Funciona no computador e no celular, sem senha e já com dados de exemplo.
 
@@ -108,26 +108,109 @@ Para usar o Supabase, rode o SQL de `supabase/migrations/`, copie `.env.example`
 | `npm run lint` | Confere o código |
 | `npm run build` | Gera a versão de produção |
 
-## Por dentro
+## Parte técnica
 
-Next.js, React, TypeScript, Tailwind, three.js, Zod e Supabase. Construído com o Claude Code, coautor dos commits.
+### Arquitetura
 
-- **Seguro:** preço, custo e permissões são conferidos no servidor. O cliente nunca recebe custo nem margem.
-- **Confiável:** se duas abas salvam ao mesmo tempo, nenhuma mudança se perde.
-- **Previsível:** a conversa é lida por regras próprias, sem custo por mensagem.
-- **Organizado:** páginas, seções, componentes e regras de negócio ficam separados, e testes conferem essa divisão.
+Um único app Next.js cuida das telas e do servidor. O navegador nunca fala com o banco.
+
+```mermaid
+flowchart LR
+  A["Equipe da loja"] --> P["Páginas e seções"]
+  B["Cliente, pelo link"] --> P
+  P --> S["Server Actions"]
+  S --> D["Domínio: regras puras"]
+  S --> G["Depósito: interface de gravação"]
+  G --> SB[("Supabase")]
+  G --> L[("Arquivos locais")]
+  P --> M["Móvel em three.js"]
+```
+
+O código é dividido em camadas, e cada uma só conhece as de baixo:
 
 ```
-dados/             dados fictícios em JSON
+src/app/           rotas e Server Actions
+src/secoes/        partes de página, feitas de componentes
+src/componentes/   peças reutilizáveis: ui, crm e movel
 src/estilos/       tokens: única fonte de cores
-src/componentes/   peças reutilizáveis
-src/secoes/        partes de página feitas de componentes
+src/dominio/       regras de negócio, sem React nem Next
 src/esquemas/      formato dos dados, conferido com Zod
-src/dominio/       regras de negócio, sem React
-src/movel3d/       móveis em three.js, feitos a partir do projeto
+src/movel3d/       gera o móvel em 3D a partir do projeto
 src/servidor/      sessão e gravação
+dados/             dados fictícios de partida
 supabase/          tabelas do banco
 ```
+
+**Por que assim?** Preço, funil e estoque são o coração do CRM. Fora do React, essas regras são testadas em segundos e valem para qualquer tela. Um [teste de arquitetura](testes/arquitetura.test.ts) falha se o domínio importar React, se um componente depender do servidor ou se alguém escrever uma cor fora dos tokens.
+
+### O caminho de uma gravação
+
+Toda mudança, da loja ou do cliente, passa pela [mesma função](src/servidor/espaco.ts):
+
+```mermaid
+sequenceDiagram
+  participant N as Navegador
+  participant A as Server Action
+  participant R as Regra do domínio
+  participant B as Banco
+  N->>A: envia o formulário
+  A->>A: valida os campos com Zod
+  A->>B: lê os dados e a versão
+  A->>R: aplica a regra
+  R-->>A: novo estado ou erro explicado
+  A->>B: grava só se a versão não mudou
+  alt outra aba gravou antes
+    A->>B: lê de novo e reaplica, até 3 vezes
+  end
+  A-->>N: tela atualizada
+```
+
+**Por que assim?** Rute e Nivaldo podem usar o CRM ao mesmo tempo. Sem o controle de versão, quem salvasse por último apagaria o trabalho do outro.
+
+### Decisões e motivos
+
+| Escolha | Por quê |
+|---|---|
+| **Next.js com Server Actions** | Telas e servidor no mesmo projeto e com os mesmos tipos, sem manter uma API separada |
+| **TypeScript estrito e Zod** | O TypeScript protege o código. O Zod confere o que chega de fora: formulários, cookies e banco |
+| **Supabase, só pelo servidor** | Postgres gerenciado. A chave secreta não vai para o navegador |
+| **Um documento JSON por visitante** | Cada avaliador recebe uma loja isolada, e uma mudança que afeta pedido, proposta e estoque é gravada de uma vez |
+| **Interface de depósito** | O mesmo código grava no Supabase ou em arquivos, então o projeto roda sem configurar banco |
+| **three.js direto** | Controle da cena, da memória e de quando desenhar, sem outra camada por cima |
+| **Leitura por regras próprias** | Resultado previsível, testável e sem custo por mensagem. Cada campo aponta para o trecho de origem |
+| **Tailwind, cva e tokens** | Cada variação de um componente é definida em um só lugar, e a proposta usa a cor de cada loja |
+| **Preços em centavos inteiros** | O arredondamento acontece uma vez só, no preço final. A última parcela absorve a diferença |
+
+### Como funcionam as partes mais difíceis
+
+**Da conversa ao projeto.** [`leitura.ts`](src/dominio/leitura.ts) procura ambiente, medidas, itens, cores, materiais, valor e prazo. Cada achado guarda a mensagem e a posição do texto, e por isso a tela consegue destacar a frase de origem. Quando o cliente muda de ideia, o conflito aparece.
+
+**A trena.** [`trena.ts`](src/dominio/trena.ts) testa todas as combinações de acabamento, tampo, ferragem e módulos, sem tocar no que foi protegido. Para cada preço, fica a opção mais parecida com o pedido original. O mesmo pedido sempre gera o mesmo resultado.
+
+**O móvel em 3D.** Não há modelos prontos: [`movel3d`](src/movel3d) constrói cada peça a partir das medidas do projeto. O mesmo desenho gera o 3D, a vista 2D, o preço e a lista de materiais, então os quatro sempre combinam.
+
+### Segurança
+
+- Permissões, custos e preços são conferidos no servidor. Esconder um botão não é a proteção.
+- O cliente nunca recebe custo nem margem, nem no código da página.
+- O link da proposta usa um código aleatório de 192 bits e só alcança o próprio pedido.
+- As tabelas têm RLS ativo, sem acesso para as chaves públicas.
+- A sessão usa cookies `httpOnly` e `secure`, e nenhuma chave está no repositório.
+
+### Desempenho e acessibilidade
+
+- O 3D só é baixado nas telas que o usam. Enquanto carrega, ou se o aparelho não tiver suporte, aparece a vista de frente.
+- A cena desenha apenas quando algo muda, reduz detalhes no celular e libera a memória ao sair.
+- As animações respeitam a preferência por menos movimento.
+- Tudo o que se arrasta também pode ser movido por botões ou teclado.
+
+### Qualidade
+
+São **188 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
+
+### Uso de IA
+
+O projeto foi construído com o Claude Code, coautor de todos os commits. Antes do código vieram o [plano](plano.md), as [regras de negócio](regras-de-negocio.md) numeradas e o [playbook](playbook.md). As regras aparecem no código pelo número, como `RN-34`, o que permite ir da decisão até a linha que a cumpre.
 
 ## Foco desta versão e próximos passos
 
