@@ -69,12 +69,12 @@ A identidade do projeto prevalece sobre as sugestões de fonte, cor e formato de
 |---|---|
 | App | Next.js (App Router) + TypeScript estrito |
 | Visual | Tailwind CSS + class-variance-authority |
-| 3D | Three.js + React Three Fiber + Drei |
+| 3D | Three.js puro, em `src/movel3d` |
 | Kanban | dnd-kit |
 | Validação | Zod |
 | Banco e imagens | Supabase, acessado só pelo servidor |
-| Testes | Vitest nas regras, Playwright no fluxo principal |
-| Leitura da conversa | Regras próprias em TypeScript; Gemini opcional, atrás de uma interface |
+| Testes | Vitest nas regras e na arquitetura; fluxos conferidos no navegador |
+| Leitura da conversa | Regras próprias em TypeScript, sem IA externa |
 | Publicação | Vercel |
 
 ### Variáveis de ambiente
@@ -82,12 +82,9 @@ A identidade do projeto prevalece sobre as sugestões de fonte, cor e formato de
 ```
 SUPABASE_URL=
 SUPABASE_SECRET_KEY=
-AI_PROVIDER=gemini
-AI_API_KEY=
-AI_MODEL=
 ```
 
-Nenhuma usa o prefixo `NEXT_PUBLIC_`. Crie `.env.example` sem valores e mantenha `.env*.local` fora do Git. O app precisa abrir sem as variáveis de IA; nesse caso, a leitura usa só as regras próprias.
+Nenhuma usa o prefixo `NEXT_PUBLIC_`. Crie `.env.example` sem valores e mantenha `.env*.local` fora do Git.
 
 ## 4. Arquitetura
 
