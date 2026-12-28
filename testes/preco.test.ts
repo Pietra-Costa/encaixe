@@ -19,6 +19,7 @@ describe('preço', () => {
       expect(p.entrada + p.parcelas.reduce((a, b) => a + b, 0)).toBe(total);
     }
   });
+  it('RN-29: entrada de 100% é à vista, sem parcelas de R$ 0,00', () => expect(dividirPagamento(500000, 100, 6)).toEqual({ entrada: 500000, parcelas: [] }));
 });
 
 describe('montar projeto', () => {

@@ -32,9 +32,9 @@ export const comAjuste = (calculado: number, ajuste: number) => Math.round(calcu
 export const precoMinimo = (custo: number, loja: Pick<Loja, 'margemMinima'>) => Math.round(custo / (1 - loja.margemMinima / 100));
 export const precoDoDesenho = (d: Desenho, loja: Loja, ajuste = 0) => comAjuste(precoCalculado(custoDoDesenho(d, loja.precos), loja), ajuste);
 
-/** RN-29: a última parcela absorve a diferença de centavos. */
+/** RN-29: a última parcela absorve a diferença de centavos. Entrada de 100% é à vista, sem parcelas. */
 export function dividirPagamento(total: number, entradaPercentual: number, parcelas: number): { entrada: number; parcelas: number[] } {
-  if (parcelas === 0) return { entrada: total, parcelas: [] };
+  if (parcelas === 0 || entradaPercentual === 100) return { entrada: total, parcelas: [] };
   const entrada = Math.round((total * entradaPercentual) / 100), resto = total - entrada, base = Math.floor(resto / parcelas);
   return { entrada, parcelas: Array.from({ length: parcelas }, (_, i) => (i === parcelas - 1 ? resto - base * (parcelas - 1) : base)) };
 }
