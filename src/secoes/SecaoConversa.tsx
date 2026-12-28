@@ -53,7 +53,7 @@ export function SecaoConversa({ espaco, clienteId, agora, className = '' }: { es
                 <li key={m.id} className={`grid ${!mudou && anterior.autor !== m.autor ? 'mt-2.5' : ''}`}>
                   {mudou && <p className={`mb-3 justify-self-center text-sm text-texto-suave ${i ? 'mt-5' : ''}`}>{formatarDia(dia, hoje)}, {ROTULO_CANAL[m.canal]}</p>}
                   <div className={estiloBalao({ lado: m.autor === 'cliente' ? 'cliente' : 'loja' })}>
-                    <p className="break-words whitespace-pre-wrap">{m.texto}</p>
+                    <p className="wrap-anywhere whitespace-pre-wrap">{m.texto}</p>
                     {m.propostaId && pedido && <BotaoLink href={`/pedidos/${m.pedidoId ?? pedido.id}/proposta`} variante="secundario" tamanho="compacto" className="my-1.5">Ver proposta</BotaoLink>}
                     <p className="mt-0.5 text-xs text-texto-suave">{m.autor === 'cliente' ? '' : `${ROTULO_AUTOR[m.autor]}, `}{formatarHora(m.data)}</p>
                   </div>

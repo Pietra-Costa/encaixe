@@ -26,7 +26,7 @@ export function SecaoComprar({ espaco, perfil }: { espaco: Espaco; perfil: Perfi
   return (
     <section aria-labelledby="titulo-comprar">
       <h2 id="titulo-comprar" className="mb-3 text-xl font-bold">Comprar agora</h2>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {sugestoes.map(({ fornecedor, itens }) => (
           <Cartao key={fornecedor?.id ?? 'nenhum'} className="flex flex-col">
             <Cartao.Titulo>{fornecedor?.nome ?? 'Sem fornecedor ainda'}</Cartao.Titulo>
@@ -110,7 +110,7 @@ function Conversa({ f }: { f: Fornecedor }) {
   return (
     <>
       {f.mensagens.length === 0 ? <p className="text-texto-suave">Nenhuma mensagem ainda.</p> : (
-        <ol className="grid max-h-72 gap-2.5 overflow-y-auto">{f.mensagens.map((m) => <li key={m.id} className="grid"><div className={estiloBalao({ autor: m.autor })}><p className="break-words whitespace-pre-wrap">{m.texto}</p><p className="mt-1 text-sm opacity-80">{formatarData(diaDe(new Date(m.data)))}, {formatarHora(m.data)}</p></div></li>)}</ol>
+        <ol className="grid max-h-72 gap-2.5 overflow-y-auto">{f.mensagens.map((m) => <li key={m.id} className="grid"><div className={estiloBalao({ autor: m.autor })}><p className="wrap-anywhere whitespace-pre-wrap">{m.texto}</p><p className="mt-1 text-sm opacity-80">{formatarData(diaDe(new Date(m.data)))}, {formatarHora(m.data)}</p></div></li>)}</ol>
       )}
       <FormularioAcao acao={enviarAoFornecedor} ocultos={{ fornecedorId: f.id }} textoBotao="Enviar" limparAoSalvar className="mt-4 grid gap-3"><AreaTexto rotulo="Mensagem" name="texto" required rows={3} maxLength={4000} placeholder={`Escreva para ${f.nome}`} /></FormularioAcao>
       <details className="mt-5 border-t border-borda pt-4"><summary className="cursor-pointer font-semibold">Simular a resposta do fornecedor</summary><FormularioAcao acao={responderComoFornecedor} ocultos={{ fornecedorId: f.id }} textoBotao="Receber esta mensagem" variante="secundario" limparAoSalvar className="mt-3 grid gap-3"><AreaTexto rotulo="Resposta" name="texto" required rows={2} maxLength={4000} defaultValue="Tenho sim! Entrego no prazo." /></FormularioAcao></details>
@@ -125,7 +125,7 @@ export function SecaoFornecedores({ espaco }: { espaco: Espaco }) {
         <Dialogo titulo="Novo fornecedor" botao="Novo fornecedor" variante="secundario" tamanho="compacto"><FormularioAcao acao={salvarFornecedor} textoBotao="Salvar fornecedor"><CamposFornecedor /></FormularioAcao></Dialogo>
       </div>
       {espaco.fornecedores.length === 0 ? <EstadoVazio titulo="Nenhum fornecedor ainda">Cadastre o primeiro para pedir material com um toque.</EstadoVazio> : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {espaco.fornecedores.map((f) => {
             const ultima = f.mensagens.at(-1), aCaminho = espaco.compras.filter((c) => c.fornecedorId === f.id && c.situacao === 'pedida').length;
             return (
