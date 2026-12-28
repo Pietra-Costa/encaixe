@@ -19,7 +19,7 @@ export default async function PaginaProposta({ params, searchParams }: PageProps
   const ultima = ultimaProposta(espaco, id), cliente = acharCliente(espaco, pedido.clienteId);
   if (!ultima && !ambientesComProjeto(pedido).length) redirect(`/pedidos/${id}/projeto`);
   const rascunho = ultima?.situacao === 'rascunho' ? ultima : undefined;
-  const editar = pedido.etapa !== 'fechado' && ambientesComProjeto(pedido).length > 0 && (!ultima || rascunho || nova);
+  const editar = pedido.etapa !== 'fechado' && !pedido.perda && ambientesComProjeto(pedido).length > 0 && (!ultima || rascunho || nova);
   const inicial: DadosProposta = ultima
     ? { ajuste: ultima.ajuste, motivo: ultima.motivo, mensagem: ultima.mensagem, mostrarPorAmbiente: ultima.mostrarPorAmbiente, mostrarDetalhes: ultima.mostrarDetalhes, duasOpcoes: ultima.duasOpcoes, entrada: ultima.entrada, parcelas: ultima.parcelas }
     : { ajuste: 0, mensagem: espaco.loja.textoProposta, mostrarPorAmbiente: true, entrada: 40, parcelas: 6 };

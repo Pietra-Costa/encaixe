@@ -5,7 +5,8 @@ import { enviarMensagem as enviar, receberDoCliente } from '@/dominio/conversa';
 import { colarConversa as colar } from '@/dominio/colar';
 import { erroDoTelefone } from '@/dominio/contato';
 import { concluirAcao as concluir, moverPedido as mover } from '@/dominio/funil';
-import { CANAIS, ETAPAS } from '@/esquemas/espaco';
+import * as perda from '@/dominio/perda';
+import { CANAIS, ETAPAS, MOTIVOS_PERDA } from '@/esquemas/espaco';
 import { alterar } from '@/servidor/espaco';
 import { campoTexto, lerFormulario, opcional } from '@/servidor/formulario';
 
@@ -35,4 +36,13 @@ export async function moverPedido(f: FormData) {
 const Acao = z.object({ pedidoId: campoTexto('Pedido não informado.'), texto: campoTexto('Escreva a próxima ação.'), data: z.iso.date('Escolha a data da próxima ação.') });
 export async function concluirAcao(f: FormData) {
   return alterar((e, ctx) => concluir(e, ctx, lerFormulario(Acao, f)));
+}
+
+const Alvo = z.object({ pedidoId: campoTexto('Pedido não informado.') });
+const Perda = Alvo.extend({ motivo: z.enum(MOTIVOS_PERDA, { error: 'Escolha o motivo.' }), detalhe: opcional });
+export async function marcarPerda(f: FormData) {
+  return alterar((e, ctx) => perda.marcarPerda(e, ctx, lerFormulario(Perda, f)));
+}
+export async function reabrirPerdido(f: FormData) {
+  return alterar((e, ctx) => perda.reabrirPerdido(e, ctx, lerFormulario(Alvo, f).pedidoId));
 }

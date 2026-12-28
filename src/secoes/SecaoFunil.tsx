@@ -5,7 +5,9 @@ import { cva } from 'class-variance-authority';
 import { ArrowRightLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useOptimistic, useState, useTransition } from 'react';
-import { moverPedido } from '@/app/acoes/atendimento';
+import { marcarPerda, moverPedido } from '@/app/acoes/atendimento';
+import { CamposPerda } from '@/componentes/crm/CamposPerda';
+import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
 import { PainelMover, pedirMudanca, type Recusa } from '@/componentes/crm/PainelMover';
 import { Quadro } from '@/componentes/crm/Quadro';
 import { SeloProposta } from '@/componentes/crm/Selos';
@@ -50,7 +52,7 @@ function Card({ c }: { c: CartaoDoFunil }) {
           <span className="flex shrink-0 -space-x-0.5">{c.equipe.map((p) => <Avatar key={p.id} iniciais={p.iniciais} nome={p.nome} className="size-6 text-[0.625rem]" />)}</span>
           {c.acao && <span className={`truncate text-sm ${c.acao.atrasada ? 'font-semibold text-alerta' : 'text-texto-suave'}`}><span className="sr-only">{c.acao.atrasada ? 'Atrasado, era ' : 'Agir '}</span>{c.acao.quando}</span>}
         </span>
-        <Dialogo titulo={`Mover ${c.nome}`} botao={<ArrowRightLeft aria-hidden className="size-4" />} rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="icone"><PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} /></Dialogo>
+        <Dialogo titulo={`Mover ${c.nome}`} botao={<ArrowRightLeft aria-hidden className="size-4" />} rotuloBotao={`Mover ${c.nome}`} variante="discreto" tamanho="icone"><PainelMover acao={moverPedido} pedidoId={c.id} clienteId={c.clienteId} etapa={c.etapa} />{c.etapa !== 'fechado' && <details className="mt-4 border-t border-borda pt-4"><summary className="cursor-pointer font-semibold">A venda não fechou</summary><div className="mt-3"><FormularioAcao acao={marcarPerda} ocultos={{ pedidoId: c.id }} textoBotao="Salvar motivo"><CamposPerda /></FormularioAcao></div></details>}</Dialogo>
       </div>
     </li>
   );

@@ -57,7 +57,7 @@ export function SecaoHoje({ espaco, agora }: Props) {
 }
 
 export function SecaoProjetos({ espaco, agora }: Props) {
-  const lista = [...espaco.pedidos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((p) => cartaoDoFunil(espaco, p, agora)).filter((c) => c.movel).slice(0, 4);
+  const lista = espaco.pedidos.filter((p) => !p.perda).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((p) => cartaoDoFunil(espaco, p, agora)).filter((c) => c.movel).slice(0, 4);
   return (
     <section aria-labelledby="titulo-projetos" className="min-w-0">
       <h2 id="titulo-projetos" className="mb-3 text-xl font-bold">Projetos na bancada</h2>

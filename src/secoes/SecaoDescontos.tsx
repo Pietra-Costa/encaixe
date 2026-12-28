@@ -7,7 +7,7 @@ import type { Espaco } from '@/esquemas/espaco';
 
 /** RN-22: só o Nivaldo vê e decide. */
 export function SecaoDescontos({ espaco }: { espaco: Espaco }) {
-  const lista = espaco.propostas.filter((x) => x.autorizacao === 'aguardando' && ultimaProposta(espaco, x.pedidoId) === x);
+  const lista = espaco.propostas.filter((x) => x.autorizacao === 'aguardando' && ultimaProposta(espaco, x.pedidoId) === x && !acharPedido(espaco, x.pedidoId).perda);
   if (!lista.length) return null;
   return (
     <section aria-labelledby="titulo-descontos" className="rounded-cartao border-2 border-inverso bg-superficie p-5">

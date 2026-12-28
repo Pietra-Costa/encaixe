@@ -28,7 +28,9 @@ import { passoPrincipal } from '@/dominio/painel';
 import { semOriginal } from '@/dominio/projeto';
 import { ambientesComProjeto, situacaoProposta, ultimaProposta, valorDoPedido } from '@/dominio/proposta';
 import { ROTULO_AMBIENTE, ROTULO_ENTREGA, ROTULO_ETAPA, ROTULO_IMOVEL, ROTULO_PAPEL, ROTULO_SITUACAO_IMOVEL } from '@/dominio/rotulos';
+import { acharCliente } from '@/dominio/base';
 import type { Ambiente, Espaco, Papel, Pedido } from '@/esquemas/espaco';
+import { AvisoNaoFechou, BotaoNaoFechou } from './SecaoPerdas';
 
 const ORIGEM = { loja: 'conferida', cliente: 'a conferir', provisoria: 'provisória' } as const;
 const MEDIDAS = [['largura', 'Largura'], ['altura', 'Altura'], ['profundidade', 'Profundidade']] as const;
@@ -134,19 +136,20 @@ function ProximaAcao({ p, hoje }: { p: Pedido; hoje: string }) {
 
 /** O essencial do pedido: imagem, valor, onde está e o que fazer agora. */
 function Resumo({ espaco, p, agora, className = 'p-5' }: { espaco: Espaco; p: Pedido; agora: Date; className?: string }) {
-  const hoje = diaDe(agora), passo = proximoPasso(espaco, p), valor = valorDoPedido(espaco, p), principal = passoPrincipal(espaco, p), prontos = ambientesComProjeto(p);
+  const hoje = diaDe(agora), passo = proximoPasso(espaco, p), valor = valorDoPedido(espaco, p), principal = passoPrincipal(espaco, p), prontos = ambientesComProjeto(p), nome = acharCliente(espaco, p.clienteId).nome.split(' ')[0]!;
   return (
     <div className={`grid content-start gap-4 ${className}`}>
-      <BarraEtapas etapa={p.etapa} />
+      {p.perda ? <AvisoNaoFechou pedido={p} nome={nome} agora={agora} /> : <BarraEtapas etapa={p.etapa} />}
       <div className="flex flex-wrap items-end justify-between gap-2">
         <p><span className="block text-texto-suave">{ultimaProposta(espaco, p.id) ? 'Proposta' : 'Projeto'}</span><span className="font-titulo text-3xl leading-tight font-bold tabular-nums">{valor === undefined ? 'Sem valor ainda' : formatarMoeda(valor)}</span></p>
-        <SeloProposta situacao={situacaoProposta(espaco, p, agora)} />
+        {!p.perda && <SeloProposta situacao={situacaoProposta(espaco, p, agora)} />}
       </div>
       {p.valorPretendido !== undefined && <p className="-mt-2 text-texto-suave tabular-nums">Quer gastar {formatarMoeda(p.valorPretendido)}</p>}
-      {passo && passo.faltas.length > 0 && p.etapa !== 'fechado' && <p><span className="text-texto-suave">Para ir a {ROTULO_ETAPA[passo.etapa]}:</span> {passo.faltas.join('. ')}</p>}
+      {passo && passo.faltas.length > 0 && p.etapa !== 'fechado' && !p.perda && <p><span className="text-texto-suave">Para ir a {ROTULO_ETAPA[passo.etapa]}:</span> {passo.faltas.join('. ')}</p>}
       <div className="flex flex-wrap gap-2">
-        <BotaoLink href={principal.href}>{principal.texto}</BotaoLink>
+        {!p.perda && <BotaoLink href={principal.href}>{principal.texto}</BotaoLink>}
         {prontos[0] && <BotaoLink href={`/pedidos/${p.id}/projeto?ambiente=${prontos[0].id}`} variante="secundario">Abrir projeto</BotaoLink>}
+        {!p.perda && p.etapa !== 'fechado' && <BotaoNaoFechou pedidoId={p.id} nome={nome} />}
       </div>
       <ProximaAcao p={p} hoje={hoje} />
     </div>
@@ -189,7 +192,7 @@ export function SecaoPedido({ espaco, pedido: p, agora, com3d }: { espaco: Espac
           <h4 className="font-titulo text-lg font-bold">Pedido</h4>
           <dl className="mt-2">{detalhes.filter(([, v]) => v).map(([r, v]) => <div key={r} className="flex justify-between gap-3"><dt className="text-texto-suave">{r}</dt><dd className="text-right">{v}</dd></div>)}</dl>
           <div className="mt-3 flex flex-wrap gap-1">
-            <Dialogo titulo="Mover para qual etapa?" botao="Mover de etapa" variante="secundario" tamanho="compacto"><PainelMover acao={moverPedido} pedidoId={p.id} clienteId={p.clienteId} etapa={p.etapa} /></Dialogo>
+            {!p.perda && <Dialogo titulo="Mover para qual etapa?" botao="Mover de etapa" variante="secundario" tamanho="compacto"><PainelMover acao={moverPedido} pedidoId={p.id} clienteId={p.clienteId} etapa={p.etapa} /></Dialogo>}
             <Dialogo titulo="Editar pedido" botao="Editar pedido" variante="secundario" tamanho="compacto"><FormularioAcao acao={editarPedido} ocultos={{ id: p.id }} textoBotao="Salvar pedido"><CamposPedido pedido={p} parceiros={espaco.parceiros} /></FormularioAcao></Dialogo>
             <Dialogo titulo="Excluir este pedido?" botao="Excluir" rotuloBotao="Excluir pedido" variante="discreto" tamanho="compacto"><FormularioAcao acao={excluirPedido} ocultos={{ id: p.id }} textoBotao="Excluir pedido" variante="perigo"><p>Os ambientes e as propostas dele também serão apagados. As mensagens continuam na conversa.</p></FormularioAcao></Dialogo>
           </div>

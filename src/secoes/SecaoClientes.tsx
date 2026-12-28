@@ -14,7 +14,7 @@ import { buscarClientes, filtrarClientes, FILTROS, type Filtro } from '@/dominio
 import { cartaoDoFunil } from '@/dominio/cartao';
 import { esperandoDesde, pedidoAtual } from '@/dominio/conversa';
 import { formatarEspera } from '@/dominio/datas';
-import { ROTULO_CANAL } from '@/dominio/rotulos';
+import { ROTULO_CANAL, ROTULO_PERDA } from '@/dominio/rotulos';
 import type { Cliente, Espaco } from '@/esquemas/espaco';
 
 function CartaoCliente({ espaco, c, agora }: { espaco: Espaco; c: Cliente; agora: Date }) {
@@ -26,7 +26,7 @@ function CartaoCliente({ espaco, c, agora }: { espaco: Espaco; c: Cliente; agora
         <span className="flex items-baseline justify-between gap-3"><span className="truncate font-titulo text-lg font-bold">{c.nome}</span><span className="shrink-0 font-semibold tabular-nums">{cartao?.valor}</span></span>
         <span className="truncate text-texto-suave">{cartao?.ambientes ?? 'Sem pedido'}, via {ROTULO_CANAL[c.canal]}</span>
         {espera && <span className="mt-1 text-sm font-semibold text-alerta">Espera resposta há {formatarEspera(espera, agora)}</span>}
-        {p && <BarraEtapas etapa={p.etapa} className="mt-auto pt-3" />}
+        {p?.perda ? <span className="mt-auto pt-3 font-semibold">Não fechou <span className="block font-normal text-texto-suave">{ROTULO_PERDA[p.perda.motivo]}</span></span> : p && <BarraEtapas etapa={p.etapa} className="mt-auto pt-3" />}
       </span>
     </Link>
   );
