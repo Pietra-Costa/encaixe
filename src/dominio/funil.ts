@@ -15,7 +15,7 @@ const REQUISITOS: Record<Etapa, (e: Espaco, p: Pedido) => string[]> = {
   projetando: (_, p) => (p.ambientes.some((a) => !faltasDoAmbiente(a).length) ? [] : p.ambientes.flatMap(faltasDoAmbiente)),
   proposta_enviada: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && x.situacao !== 'rascunho') ? [] : ['Falta enviar uma proposta']),
   em_conversa: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && clienteRespondeu(e, p, x)) ? [] : ['Falta o cliente responder à proposta']),
-  fechado: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && x.situacao === 'aprovada') ? [] : ['Falta o cliente aprovar a proposta']),
+  fechado: (e, p) => (e.propostas.some((x) => x.pedidoId === p.id && x.situacao === 'aprovada') ? [] : ['Falta o cliente aprovar a proposta. Se ele já disse sim, registre na proposta']),
 };
 
 /** RN-11: junta o que falta em todas as etapas do caminho. */

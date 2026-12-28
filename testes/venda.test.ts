@@ -180,3 +180,28 @@ describe('depois', () => {
     `);
   });
 });
+
+describe('envio e aprovação fora do caminho comum', () => {
+  const pronta = (texto?: string) => {
+    const e = novoEspaco(), pedidoId = 'p-ana';
+    if (texto) e.mensagens.push({ id: 'm-teste', clienteId: 'ana', canal: 'whatsapp', autor: 'cliente', texto, data: AGORA.toISOString() });
+    confirmarMontagem(e, contexto(), { pedidoId, tipo: 'cozinha', largura: 3200, altura: 2700, itens: [] });
+    salvarProposta(e, contexto(), { pedidoId, dados });
+    return { e, pedidoId };
+  };
+  it('RN-90: pedido fora do preço exige confirmação e fica no histórico', () => {
+    const { e, pedidoId } = pronta('Quero uma cozinha em L');
+    expect(() => enviarProposta(e, contexto(), { pedidoId, ...envio })).toThrow('não inclui cozinha em L');
+    expect(ultimaProposta(e, pedidoId)?.situacao).toBe('rascunho');
+    enviarProposta(e, contexto(), { pedidoId, ...envio, combinado: true });
+    expect(e.eventos.some((x) => x.texto === 'Enviou a proposta. Fora do preço, já combinado: cozinha em L')).toBe(true);
+  });
+  it('RN-91: a loja registra o sim dado por telefone, sem fingir que foi o cliente', () => {
+    const { e, pedidoId } = pronta();
+    enviarProposta(e, contexto(), { pedidoId, ...envio });
+    aprovarProposta(e, contexto('rute'), { pedidoId, propostaId: ultimaProposta(e, pedidoId)!.id, nome: 'Ana Ribeiro', canal: 'ligacao' });
+    expect(acharPedido(e, pedidoId).etapa).toBe('fechado');
+    expect(ultimaProposta(e, pedidoId)?.aprovacao).toMatchObject({ nome: 'Ana Ribeiro', canal: 'ligacao' });
+    expect(e.eventos.find((x) => x.texto.startsWith('Registrou que Ana Ribeiro'))).toMatchObject({ autor: 'rute', canal: 'ligacao' });
+  });
+});

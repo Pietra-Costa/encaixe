@@ -3,7 +3,9 @@ import { acharCliente, acharPedido, ErroDeRegra, exigirAberto, exigirNivaldo, re
 import { ACAO_RETOMAR, receberDoCliente } from './conversa';
 import { diaDe, momentoEm, somarDias } from './datas';
 import { formatarPercentual } from './formato';
+import { emLista, naoDesenhoDoPedido } from './naoDesenho';
 import { somarPrecos, vender } from './oferta';
+import { ROTULO_CANAL } from './rotulos';
 import { basesCompletas, basesDaProposta, pendenciasDoEnvio, precisaDoNivaldo, precosBase, propostaVisivel, ultimaProposta } from './proposta';
 
 export const ACAO_MUDANCA = 'Responder ao pedido de mudança';
@@ -46,7 +48,7 @@ export function tirarRetrato(e: Espaco, p: Pedido, { ajuste, duasOpcoes = false 
 }
 
 /** RN-12, RN-17, RN-30 e RN-32: tudo em uma gravação só. */
-export function enviarProposta(e: Espaco, ctx: Contexto, { pedidoId, canal, token }: { pedidoId: string; canal: Canal; token: string }) {
+export function enviarProposta(e: Espaco, ctx: Contexto, { pedidoId, canal, token, combinado = false }: { pedidoId: string; canal: Canal; token: string; /** RN-90 */ combinado?: boolean }) {
   const p = acharPedido(e, pedidoId), x = ultimaProposta(e, pedidoId), c = acharCliente(e, p.clienteId);
   exigirAberto(p);
   if (x?.situacao !== 'rascunho') throw new ErroDeRegra('Salve a proposta antes de enviar.');
@@ -54,6 +56,8 @@ export function enviarProposta(e: Espaco, ctx: Contexto, { pedidoId, canal, toke
   const faltas = pendenciasDoEnvio(p);
   if (faltas.length) throw new ErroDeRegra('Ainda não dá para enviar.', { faltas });
   if (precisaDoNivaldo(e, p, x.ajuste) && x.autorizacao !== 'autorizada') throw new ErroDeRegra(x.autorizacao === 'recusada' ? 'O Nivaldo recusou este desconto. Mude o ajuste.' : 'Este desconto está esperando o Nivaldo.');
+  const fora = naoDesenhoDoPedido(e, p);
+  if (fora.length && !combinado) throw new ErroDeRegra(`O preço não inclui ${emLista(fora)}. Confirme que o cliente sabe antes de enviar.`);
   for (const y of e.propostas) if (y.pedidoId === pedidoId && y.situacao === 'enviada') y.situacao = 'substituida';
   const agora = ctx.agora.toISOString(), hoje = diaDe(ctx.agora);
   Object.assign(x, { situacao: 'enviada', retrato: tirarRetrato(e, p, x), enviadaEm: agora, venceEm: momentoEm(somarDias(hoje, e.loja.diasValidade), '23:59') });
@@ -61,7 +65,7 @@ export function enviarProposta(e: Espaco, ctx: Contexto, { pedidoId, canal, toke
   p.etapa = 'proposta_enviada';
   p.proximaAcao = { texto: ACAO_RETOMAR, data: somarDias(hoje, e.loja.diasRetorno) };
   e.mensagens.push({ id: ctx.novoId(), clienteId: c.id, pedidoId, canal, autor: ctx.autor, data: agora, propostaId: x.id, texto: x.versao === 1 ? `${c.nome.split(' ')[0]}, sua proposta ficou pronta! Dá para ver o projeto em 3D e responder por lá.` : `${c.nome.split(' ')[0]}, atualizei a sua proposta. O link é o mesmo.` });
-  registrar(e, ctx, { clienteId: c.id, pedidoId, canal }, x.versao === 1 ? 'Enviou a proposta' : `Enviou a versão ${x.versao} da proposta`);
+  registrar(e, ctx, { clienteId: c.id, pedidoId, canal }, `${x.versao === 1 ? 'Enviou a proposta' : `Enviou a versão ${x.versao} da proposta`}${fora.length ? `. Fora do preço, já combinado: ${emLista(fora)}` : ''}`);
 }
 
 const doCliente = (ctx: Contexto): Contexto => ({ ...ctx, autor: 'cliente' });
@@ -72,7 +76,7 @@ export function registrarAbertura(e: Espaco, ctx: Contexto, pedidoId: string) {
   if (++x.aberturas === 1) registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, 'Abriu a proposta');
 }
 /** RN-42, RN-47 e RN-68. Repetir o toque não aprova duas vezes. */
-export function aprovarProposta(e: Espaco, ctx: Contexto, { pedidoId, propostaId, nome, completa = false }: { pedidoId: string; propostaId: string; nome: string; completa?: boolean }) {
+export function aprovarProposta(e: Espaco, ctx: Contexto, { pedidoId, propostaId, nome, completa = false, canal }: { pedidoId: string; propostaId: string; nome: string; completa?: boolean; /** RN-91: por onde o cliente disse sim, quando é a loja que registra. */ canal?: Canal }) {
   const p = acharPedido(e, pedidoId), x = propostaVisivel(e, pedidoId);
   if (x?.situacao === 'aprovada') return;
   if (p.perda) throw new ErroDeRegra('Esta proposta foi encerrada. Peça uma atualização para a loja.');
@@ -90,7 +94,9 @@ export function aprovarProposta(e: Espaco, ctx: Contexto, { pedidoId, propostaId
   delete x.mudanca;
   p.etapa = 'fechado'; p.entrega = { etapa: 'conferencia' };
   delete p.proximaAcao;
-  registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, `Aprovou ${completa ? 'a versão completa' : 'a proposta'} como ${nome}`);
+  const oque = completa ? 'a versão completa' : 'a proposta';
+  if (canal) { x.aprovacao.canal = canal; registrar(e, ctx, { clienteId: p.clienteId, pedidoId, canal }, `Registrou que ${nome} aprovou ${oque}. Canal: ${ROTULO_CANAL[canal]}`); }
+  else registrar(e, doCliente(ctx), { clienteId: p.clienteId, pedidoId, canal: 'link' }, `Aprovou ${oque} como ${nome}`);
 }
 /** RN-18 */
 export function pedirMudanca(e: Espaco, ctx: Contexto, { pedidoId, texto }: { pedidoId: string; texto: string }) {

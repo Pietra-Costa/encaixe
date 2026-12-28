@@ -106,7 +106,7 @@ const Proposta = z.object({
   retrato: Retrato.optional(), enviadaEm: momento.optional(), venceEm: momento.optional(),
   aberturas: z.int().nonnegative().default(0),
   mudanca: z.object({ texto: z.string().max(2000), data: momento }).optional(),
-  aprovacao: z.object({ nome: texto, data: momento, completa: z.boolean().optional() }).optional(),
+  aprovacao: z.object({ nome: texto, data: momento, completa: z.boolean().optional(), canal: z.enum(CANAIS).optional() }).optional(),
 });
 const Mensagem = z.object({
   id, clienteId: id, pedidoId: id.optional(), canal: z.enum(CANAIS), autor: z.enum(AUTORES),
