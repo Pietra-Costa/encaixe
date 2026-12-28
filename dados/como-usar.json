@@ -1,0 +1,75 @@
+{
+  "duracao": 115.2,
+  "passos": [
+    {
+      "inicio": 0,
+      "titulo": "O que você vai ver",
+      "texto": "Este é o Encaixe, o CRM da loja de móveis planejados. Em poucos minutos, você vai da primeira mensagem até a venda fechada."
+    },
+    {
+      "inicio": 8.8,
+      "titulo": "Entrar",
+      "texto": "Entre como Rute, que atende e vende, ou como Nivaldo, o dono da loja. Não precisa de senha."
+    },
+    {
+      "inicio": 16.6,
+      "titulo": "Painel",
+      "texto": "O Painel mostra por onde começar: quem espera resposta, o que está atrasado e quanto dinheiro está em aberto."
+    },
+    {
+      "inicio": 23.3,
+      "titulo": "Atendimento",
+      "texto": "No Atendimento, todas as conversas ficam em uma fila só, e quem espera há mais tempo aparece primeiro. Ao lado da conversa, os detalhes mostram a etapa da venda e a próxima ação."
+    },
+    {
+      "inicio": 34.3,
+      "titulo": "Colar uma conversa",
+      "texto": "Chegou mensagem no WhatsApp? Clique em Colar, cole a conversa e escreva o nome do cliente. Depois, é só trazer e montar o projeto."
+    },
+    {
+      "inicio": 43.3,
+      "titulo": "A conversa vira projeto",
+      "texto": "O Encaixe lê a conversa e monta o móvel em 3D. Embaixo de cada campo aparece a frase de onde saiu a informação. Confira, corrija o que precisar e use o projeto. Se faltar uma medida, ele avisa, e você pergunta ao cliente com um toque."
+    },
+    {
+      "inicio": 58.5,
+      "titulo": "Fazer caber no bolso",
+      "texto": "Ficou caro? Puxe a trena até o valor que o cliente quer gastar. O projeto se ajusta, e a lista mostra o que mudou."
+    },
+    {
+      "inicio": 66.4,
+      "titulo": "Vista 2D",
+      "texto": "Na vista 2D, você confere as medidas e pode arrastar os módulos."
+    },
+    {
+      "inicio": 71.2,
+      "titulo": "Enviar a proposta",
+      "texto": "Agora, faça a proposta. Ela sai com a marca da loja, os materiais e as parcelas. Revise a mensagem e as condições, e envie para o cliente."
+    },
+    {
+      "inicio": 81.1,
+      "titulo": "O cliente aprova",
+      "texto": "O cliente abre o link no celular, sem cadastro. Ele gira o projeto, vê os materiais e aprova escrevendo o nome. A loja fica sabendo na hora."
+    },
+    {
+      "inicio": 90.8,
+      "titulo": "Funil",
+      "texto": "A venda anda sozinha no Funil. E, se falta alguma informação para avançar, o cartão avisa."
+    },
+    {
+      "inicio": 96.7,
+      "titulo": "Quando não fecha",
+      "texto": "Se a venda não fechar, registre o motivo. O Painel mostra por que a loja perde vendas e quanto deixou de entrar."
+    },
+    {
+      "inicio": 105.2,
+      "titulo": "Depois da venda",
+      "texto": "Depois da venda, Materiais mostra o que comprar, e a Agenda organiza medições, entregas e montagens."
+    },
+    {
+      "inicio": 112.3,
+      "titulo": "Agora é com você",
+      "texto": "Pronto! Agora é com você. Entre e atenda."
+    }
+  ]
+}

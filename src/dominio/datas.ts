@@ -38,3 +38,6 @@ export function saudacao(agora: Date): string {
   return h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde';
 }
 export const formatarData = (dia: string) => dia.split('-').reverse().join('/');
+
+/** Segundos de vídeo em "1:05". */
+export const formatarTempo = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
