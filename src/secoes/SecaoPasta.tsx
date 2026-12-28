@@ -12,6 +12,7 @@ import type { Perfil } from '@/dominio/perfil';
 import { ambientesComProjeto } from '@/dominio/proposta';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { Cliente, Espaco } from '@/esquemas/espaco';
+import { SecaoAnotacoes } from './SecaoAnotacoes';
 import { SecaoPedido, SecaoPedidoResumido } from './SecaoPedido';
 
 type Props = { espaco: Espaco; clienteId: string; agora: Date };
@@ -26,6 +27,7 @@ export function SecaoPastaLateral({ espaco, clienteId, agora }: Props) {
   return (
     <div className="grid content-start gap-5">
       {p ? <SecaoPedidoResumido espaco={espaco} pedido={p} agora={agora} /> : <EstadoVazio titulo="Nenhum pedido aberto">Abra a pasta para criar um.</EstadoVazio>}
+      <SecaoAnotacoes espaco={espaco} clienteId={clienteId} agora={agora} />
       <dl className="grid gap-1 border-t border-borda pt-4">{dadosDe(c).filter(([, v]) => v).map(([r, v]) => <div key={r} className="flex justify-between gap-3"><dt className="text-texto-suave">{r}</dt><dd className="min-w-0 text-right break-words">{v}</dd></div>)}</dl>
       <BotaoLink href={`/clientes/${clienteId}`} variante="secundario">Abrir pasta completa</BotaoLink>
     </div>
