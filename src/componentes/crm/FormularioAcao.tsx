@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react';
 import { Aviso } from '@/componentes/ui/Aviso';
 import { Botao, BotaoLink } from '@/componentes/ui/Botao';
 import { useFecharDialogo } from '@/componentes/ui/Dialogo';
@@ -33,6 +33,9 @@ export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}
   const [erro, setErro] = useState<Extract<Resultado, { ok: false }> | null>(null);
   const [concluiu, setConcluiu] = useState(false), [enviando, iniciar] = useTransition();
   const formulario = useRef<HTMLFormElement>(null);
+  const aviso = useRef<HTMLDivElement>(null);
+  // Com Enter, o erro podia nascer fora da tela e parecia que nada aconteceu.
+  useEffect(() => { if (erro) aviso.current?.scrollIntoView({ block: 'center' }); }, [erro]);
   const fechar = useFecharDialogo();
   const router = useRouter();
 
@@ -62,14 +65,14 @@ export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}
       {Object.entries(ocultos).map(([nome, valor]) => <input key={nome} type="hidden" name={nome} value={valor} />)}
       {children}
       {erro && (
-        <Aviso tom="alerta" titulo={erro.erro}>
+        <div ref={aviso}><Aviso tom="alerta" titulo={erro.erro}>
           {erro.duplicadoId && (
             <div className="mt-2 flex flex-wrap gap-2">
               <BotaoLink href={`/clientes/${erro.duplicadoId}`} variante="secundario" tamanho="compacto">Abrir a pasta existente</BotaoLink>
               <Botao type="submit" name="mesmoAssim" value="sim" variante="secundario" tamanho="compacto" disabled={enviando}>É outra pessoa, salvar</Botao>
             </div>
           )}
-        </Aviso>
+        </Aviso></div>
       )}
       {aoConcluir && <p role="status" className="font-semibold text-completo empty:hidden">{concluiu && !erro && aoConcluir}</p>}
       <Botao type="submit" variante={variante} tamanho={icone ? 'icone' : undefined} aria-label={icone ? textoBotao : undefined} title={icone ? textoBotao : undefined} carregando={enviando} className="justify-self-start">{icone ? !enviando && icone : textoBotao}</Botao>
