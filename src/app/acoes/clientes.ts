@@ -18,6 +18,7 @@ const Cliente = z.object({
 const Pedido = z.object({
   imovel: z.enum(IMOVEIS).optional(), situacao: z.enum(SITUACOES_IMOVEL).optional(),
   prazo: z.iso.date('Escolha uma data válida.').optional(), valorPretendido: campoMoeda, quemDecide: opcional, parceiroId: opcional,
+  indicadoPor: z.string().max(120, 'Use até 120 caracteres.').optional(),
 });
 const Ambientes = z.object({ 'ambientes[]': z.array(z.enum(TIPOS_AMBIENTE)).default([]) });
 const Extra = z.object({ mesmoAssim: z.string().optional().transform(Boolean) });
