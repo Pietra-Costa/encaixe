@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { enviarProposta, excluirRascunho, salvarProposta } from '@/app/acoes/proposta';
 import { FolhaProposta } from '@/componentes/crm/FolhaProposta';
 import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
+import { SaidaSemSalvar } from '@/componentes/crm/SaidaSemSalvar';
 import { AreaTexto } from '@/componentes/ui/AreaTexto';
 import { Aviso } from '@/componentes/ui/Aviso';
 import { Campo } from '@/componentes/ui/Campo';
@@ -25,6 +26,7 @@ type Props = {
 const TIPOS = { nenhum: 'Preço de tabela', desconto: 'Desconto', acrescimo: 'Acréscimo' };
 const CANAIS_DE_ENVIO = Object.fromEntries(Object.entries(ROTULO_CANAL).filter(([c]) => c !== 'link'));
 const lerNumero = (t: string) => Number(t.replace(',', '.'));
+const foraDe = (t: string, max: number) => (t !== '' && Number.isInteger(Number(t)) && Number(t) >= 0 && Number(t) <= max ? undefined : `Use de 0 a ${max}`);
 
 /** RN-20 a RN-30: a loja ajusta e vê, ao lado, exatamente o que o cliente vai receber. */
 export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicial, autorizacao, temRascunho, descontoLivre, pendencias, canal, naoContatar, valorPretendido }: Props) {
@@ -53,10 +55,12 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
   }, [vista, mensagem, bases, completas, ajuste, duas, porAmbiente, detalhes, pEntrada, nParcelas]));
   const dados = { pedidoId, ajuste: String(ajuste), motivo, mensagem, mostrarPorAmbiente: porAmbiente ? 'sim' : '', mostrarDetalhes: detalhes ? 'sim' : '', duasOpcoes: duas ? 'sim' : '', entrada, parcelas };
   const pedeNivaldo = -ajuste > descontoLivre + 1e-9, mesmoAjuste = ajuste === inicial.ajuste, liberado = !pedeNivaldo || perfil === 'nivaldo' || (mesmoAjuste && autorizacao === 'autorizada');
+  const mudou = ajuste !== inicial.ajuste || motivo !== (inicial.motivo ?? '') || mensagem !== inicial.mensagem || porAmbiente !== inicial.mostrarPorAmbiente || detalhes !== (inicial.mostrarDetalhes ?? true) || querDuas !== (inicial.duasOpcoes ?? false) || entrada !== String(inicial.entrada) || parcelas !== String(inicial.parcelas);
   const impedimento = pendencias.length ? null : naoContatar ? 'Este cliente pediu para não receber contato.' : null;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <SaidaSemSalvar ativo={mudou} />
       <div className="grid content-start gap-5">
         <section aria-labelledby="titulo-preco" className="grid gap-3">
           <h2 id="titulo-preco" className="text-xl font-bold">Preço</h2>
@@ -73,8 +77,8 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
         <section aria-labelledby="titulo-pagamento" className="grid gap-3 border-t border-borda pt-5">
           <h2 id="titulo-pagamento" className="text-xl font-bold">Pagamento</h2>
           <div className="grid grid-cols-2 gap-3">
-            <Campo rotulo="Entrada (%)" type="number" min={0} max={100} required value={entrada} onChange={(e) => setEntrada(e.target.value)} />
-            <Campo rotulo="Parcelas" type="number" min={0} max={24} required value={parcelas} onChange={(e) => setParcelas(e.target.value)} ajuda="0 é à vista" />
+            <Campo rotulo="Entrada (%)" type="number" min={0} max={100} required erro={foraDe(entrada, 100)} value={entrada} onChange={(e) => setEntrada(e.target.value)} />
+            <Campo rotulo="Parcelas" type="number" min={0} max={24} required erro={foraDe(parcelas, 24)} value={parcelas} onChange={(e) => setParcelas(e.target.value)} ajuda="0 é à vista" />
           </div>
         </section>
         <section aria-labelledby="titulo-mostrar" className="grid gap-1 border-t border-borda pt-5">

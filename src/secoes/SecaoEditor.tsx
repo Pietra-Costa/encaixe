@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { medirTrena, precificar, salvarDesenho, type Precificacao } from '@/app/acoes/projeto';
 import { CamposMaterial, type Materiais } from '@/componentes/crm/CamposMaterial';
+import { SaidaSemSalvar } from '@/componentes/crm/SaidaSemSalvar';
 import { Trena } from '@/componentes/crm/Trena';
 import { VisorProjeto } from '@/componentes/movel/VisorProjeto';
 import { Abas } from '@/componentes/ui/Abas';
@@ -103,7 +104,8 @@ export function SecaoEditor({ pedidoId, ambienteId, titulo, nome, projeto, largu
   );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <SaidaSemSalvar ativo={!salvo} aoSalvar={salvar} />
       <div className="min-w-0 lg:sticky lg:top-5 lg:self-start">
         <VisorProjeto desenho={desenho} largura={largura} altura={altura} titulo={titulo} aoMover={fechado ? undefined : (modulos) => mudar({ modulos })} className="h-[35dvh] min-h-64 rounded-cartao lg:h-[calc(100dvh-11rem)]" />
       </div>
