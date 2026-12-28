@@ -1,4 +1,4 @@
-import type { Autor, Canal, Cliente, Espaco, Pedido } from '@/esquemas/espaco';
+import type { Autor, Canal, Cliente, Espaco, Pedido, TipoAnotacao } from '@/esquemas/espaco';
 
 /** Regra de negócio não atendida. A mensagem é mostrada à pessoa. */
 export class ErroDeRegra extends Error {
@@ -28,6 +28,6 @@ export function exigirNivaldo(ctx: Contexto, acao: string) {
   if (ctx.autor !== 'nivaldo') throw new ErroDeRegra(`${acao} precisa do Nivaldo.`);
 }
 /** RN-09 */
-export function registrar(e: Espaco, ctx: Contexto, alvo: { clienteId: string; pedidoId?: string; canal?: Canal }, texto: string) {
-  e.eventos.push({ id: ctx.novoId(), ...alvo, data: ctx.agora.toISOString(), autor: ctx.autor, texto });
+export function registrar(e: Espaco, ctx: Contexto, alvo: { clienteId: string; pedidoId?: string; canal?: Canal }, texto: string, tipo?: TipoAnotacao) {
+  e.eventos.push({ id: ctx.novoId(), ...alvo, data: ctx.agora.toISOString(), autor: ctx.autor, tipo, texto });
 }

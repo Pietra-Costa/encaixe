@@ -16,6 +16,8 @@ export const FERRAGENS = ['simples', 'amortecida'] as const;
 export const TIPOS_MODULO = ['balcao', 'aereo', 'torre', 'ilha', 'guarda_roupa', 'comoda', 'cama', 'painel_tv', 'rack', 'nicho', 'mesa'] as const;
 export const ETAPAS_ENTREGA = ['conferencia', 'producao', 'entrega', 'montagem', 'concluido'] as const;
 export const MOTIVOS_PERDA = ['outra_loja', 'preco', 'demora', 'adiou', 'sumiu', 'outro'] as const;
+/** O que a loja registra à mão no histórico. */
+export const TIPOS_ANOTACAO = ['ligacao', 'visita', 'balcao', 'anotacao'] as const;
 export const AUTORES = ['rute', 'nivaldo', 'cliente', 'sistema'] as const;
 
 const id = z.string().min(1);
@@ -110,7 +112,7 @@ const Mensagem = z.object({
   id, clienteId: id, pedidoId: id.optional(), canal: z.enum(CANAIS), autor: z.enum(AUTORES),
   texto: z.string().trim().min(1).max(4000), data: momento, propostaId: id.optional(),
 });
-const Evento = z.object({ id, clienteId: id, pedidoId: id.optional(), data: momento, autor: z.enum(AUTORES), canal: z.enum(CANAIS).optional(), texto });
+const Evento = z.object({ id, clienteId: id, pedidoId: id.optional(), data: momento, autor: z.enum(AUTORES), canal: z.enum(CANAIS).optional(), tipo: z.enum(TIPOS_ANOTACAO).optional(), texto });
 
 const quantidade = z.number().min(0).max(100_000);
 const Pessoa = z.object({ id, nome: texto.min(1), funcao: texto.min(1), papeis: z.array(z.enum(PAPEIS)).min(1), whatsapp: texto.optional() });
@@ -143,6 +145,7 @@ export type Ambiente = z.infer<typeof Ambiente>;
 export type Proposta = z.infer<typeof Proposta>;
 export type Mensagem = z.infer<typeof Mensagem>;
 export type MotivoPerda = (typeof MOTIVOS_PERDA)[number];
+export type TipoAnotacao = (typeof TIPOS_ANOTACAO)[number];
 export type Canal = (typeof CANAIS)[number];
 export type Etapa = (typeof ETAPAS)[number];
 export type TipoAmbiente = (typeof TIPOS_AMBIENTE)[number];

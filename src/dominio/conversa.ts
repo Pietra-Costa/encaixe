@@ -34,6 +34,13 @@ export function filaDeAtendimento(e: Espaco): ItemDaFila[] {
     });
 }
 
+/** Quem estava na hora de procurar já foi procurado: marca o retorno seguinte. Em um pedido que não fechou, o lembrete some. */
+export function marcarContatoFeito(e: Espaco, p: Pedido, hoje: string) {
+  if (p.proximaAcao?.texto !== ACAO_RETOMAR || p.proximaAcao.data > hoje) return;
+  if (p.perda) delete p.proximaAcao;
+  else p.proximaAcao.data = somarDias(hoje, e.loja.diasRetorno);
+}
+
 type Envio = { clienteId: string; canal: Canal; texto: string };
 
 export function enviarMensagem(e: Espaco, ctx: Contexto, { clienteId, canal, texto }: Envio) {
@@ -41,9 +48,11 @@ export function enviarMensagem(e: Espaco, ctx: Contexto, { clienteId, canal, tex
   if (c.naoContatar) throw new ErroDeRegra('Este cliente pediu para não receber contato.');
   const p = pedidoAtual(e, clienteId);
   e.mensagens.push({ id: ctx.novoId(), clienteId, pedidoId: p?.id, canal, autor: ctx.autor, texto, data: ctx.agora.toISOString() });
-  const hoje = diaDe(ctx.agora), acao = p?.proximaAcao;
+  if (!p) return;
+  const hoje = diaDe(ctx.agora);
   // Responder ou retomar já conta como o contato de hoje.
-  if (p && acao && (acao.texto === ACAO_RESPONDER || (acao.texto === ACAO_RETOMAR && acao.data <= hoje))) p.proximaAcao = { texto: ACAO_RETOMAR, data: somarDias(hoje, e.loja.diasRetorno) };
+  if (p.proximaAcao?.texto === ACAO_RESPONDER) p.proximaAcao = { texto: ACAO_RETOMAR, data: hoje };
+  marcarContatoFeito(e, p, hoje);
 }
 
 /** RN-63 e RN-65: mesmo caminho para a simulação e para o link público. */

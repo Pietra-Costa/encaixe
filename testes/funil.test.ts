@@ -14,7 +14,7 @@ describe('funil', () => {
   it('os dados de exemplo respeitam as regras das etapas', () => {
     const e = novoEspaco();
     for (const p of e.pedidos) expect(oQueFalta(e, { ...p, etapa: 'chegou' }, p.etapa), p.id).toEqual([]);
-    for (const p of e.pedidos) expect(Boolean(p.proximaAcao), p.id).toBe(p.etapa !== 'fechado' && !p.perda);
+    for (const p of e.pedidos) expect(Boolean(p.proximaAcao), p.id).toBe(p.etapa !== 'fechado' && (!p.perda || p.perda.motivo === 'adiou'));
   });
   it('RN-11: diz o que falta e não move', () => {
     expect(falta('p-paulo', 'entendendo')).toEqual(['Falta confirmar o ambiente']);

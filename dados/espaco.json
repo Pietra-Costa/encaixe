@@ -730,6 +730,12 @@
      ]
     }
    ],
+   "proximaAcao": {
+    "texto": "Retomar contato",
+    "data": {
+     "dias": 134
+    }
+   },
    "perda": {
     "motivo": "adiou",
     "detalhe": "A obra só termina em maio",
@@ -1498,6 +1504,18 @@
    },
    "autor": "rute",
    "texto": "Enviou a proposta"
+  },
+  {
+   "id": "e-nota-lucia",
+   "clienteId": "lucia",
+   "pedidoId": "p-lucia",
+   "data": {
+    "dias": -3,
+    "hora": "17:10"
+   },
+   "autor": "rute",
+   "tipo": "ligacao",
+   "texto": "Gostou do projeto. Vai decidir com o marido no fim de semana"
   },
   {
    "id": "e13",

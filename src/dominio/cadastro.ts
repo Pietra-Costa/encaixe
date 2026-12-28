@@ -8,6 +8,8 @@ import { ROTULO_AMBIENTE } from './rotulos';
 
 export type DadosCliente = Omit<Cliente, 'id'>;
 export type DadosPedido = Pick<Pedido, 'imovel' | 'situacao' | 'prazo' | 'valorPretendido' | 'quemDecide' | 'parceiroId'>;
+/** indicadoPor é um nome novo, que passa a fazer parte da lista. */
+type PedidoNovo = DadosPedido & { indicadoPor?: string };
 type Medidas = Partial<Record<'largura' | 'altura' | 'profundidade', { valor: number; conferida: boolean }>>;
 export type DadosAmbiente = Omit<Ambiente, 'id' | 'projeto' | 'largura' | 'altura' | 'profundidade'> & Medidas;
 
@@ -18,7 +20,7 @@ function validarContato(e: Espaco, dados: DadosCliente, opcoes: { ignorarId?: st
 }
 
 /** RN-02, RN-03, RN-05 e RN-16 */
-export function criarCliente(e: Espaco, ctx: Contexto, entrada: { cliente: DadosCliente; pedido: DadosPedido; ambientes: TipoAmbiente[]; mesmoAssim?: boolean; /** Uma conversa colada pode chegar sem telefone. */ semContato?: boolean }): string {
+export function criarCliente(e: Espaco, ctx: Contexto, entrada: { cliente: DadosCliente; pedido: PedidoNovo; ambientes: TipoAmbiente[]; mesmoAssim?: boolean; /** Uma conversa colada pode chegar sem telefone. */ semContato?: boolean }): string {
   if (!entrada.semContato || entrada.cliente.whatsapp) validarContato(e, entrada.cliente, { mesmoAssim: entrada.mesmoAssim });
   const id = ctx.novoId();
   e.clientes.push({ id, ...entrada.cliente });
@@ -44,21 +46,31 @@ export function excluirCliente(e: Espaco, ctx: Contexto, id: string) {
   e.clientes = e.clientes.filter((c) => c.id !== id);
 }
 
-export function criarPedido(e: Espaco, ctx: Contexto, { clienteId, dados, ambientes }: { clienteId: string; dados: DadosPedido; ambientes: TipoAmbiente[] }): string {
+/** RN-86: o mesmo nome não entra duas vezes. */
+function comIndicacao(e: Espaco, ctx: Contexto, { indicadoPor, ...dados }: PedidoNovo): DadosPedido {
+  const nome = indicadoPor?.trim();
+  if (!nome) return dados;
+  const igual = e.parceiros.find((x) => x.nome.localeCompare(nome, 'pt-BR', { sensitivity: 'base' }) === 0);
+  if (igual) return { ...dados, parceiroId: igual.id };
+  const parceiro = { id: ctx.novoId(), nome, tipo: '' };
+  e.parceiros.push(parceiro);
+  return { ...dados, parceiroId: parceiro.id };
+}
+export function criarPedido(e: Espaco, ctx: Contexto, { clienteId, dados, ambientes }: { clienteId: string; dados: PedidoNovo; ambientes: TipoAmbiente[] }): string {
   const c = acharCliente(e, clienteId), id = ctx.novoId();
   e.pedidos.push({
     id, clienteId, canal: c.canal, responsavel: ctx.autor === 'nivaldo' ? 'nivaldo' : 'rute',
     equipe: { venda: ctx.autor === 'nivaldo' ? 'nivaldo' : 'rute' },
-    etapa: ambientes.length ? 'entendendo' : 'chegou', criadoEm: ctx.agora.toISOString(), ...dados,
+    etapa: ambientes.length ? 'entendendo' : 'chegou', criadoEm: ctx.agora.toISOString(), ...comIndicacao(e, ctx, dados),
     ambientes: ambientes.map((tipo) => ({ id: ctx.novoId(), tipo, naoPodeFaltar: [] })),
     proximaAcao: { texto: ACAO_RESPONDER, data: diaDe(ctx.agora) },
   });
   registrar(e, ctx, { clienteId, pedidoId: id }, 'Abriu um pedido');
   return id;
 }
-export function editarPedido(e: Espaco, ctx: Contexto, { id, dados }: { id: string; dados: DadosPedido }) {
+export function editarPedido(e: Espaco, ctx: Contexto, { id, dados }: { id: string; dados: PedidoNovo }) {
   const p = acharPedido(e, id);
-  Object.assign(p, dados);
+  Object.assign(p, comIndicacao(e, ctx, dados));
   registrar(e, ctx, { clienteId: p.clienteId, pedidoId: id }, 'Atualizou o pedido');
 }
 /** RN-66 */
