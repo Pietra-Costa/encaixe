@@ -24,7 +24,7 @@ type Props = {
   autorizacao?: Proposta['autorizacao']; temRascunho: boolean; descontoLivre: number; pendencias: string[]; canal: Canal; naoContatar: boolean; valorPretendido?: number;
 };
 const TIPOS = { nenhum: 'Preço de tabela', desconto: 'Desconto', acrescimo: 'Acréscimo' };
-const CANAIS_DE_ENVIO = Object.fromEntries(Object.entries(ROTULO_CANAL).filter(([c]) => c !== 'link'));
+const CANAIS_DE_ENVIO = Object.fromEntries(Object.entries(ROTULO_CANAL).filter(([c]) => !['link', 'ligacao', 'balcao'].includes(c)));
 const lerNumero = (t: string) => Number(t.replace(',', '.'));
 const foraDe = (t: string, max: number) => (t !== '' && Number.isInteger(Number(t)) && Number(t) >= 0 && Number(t) <= max ? undefined : `Use de 0 a ${max}`);
 
@@ -99,7 +99,8 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
             <Dialogo titulo="Enviar a proposta" botao={`Enviar proposta de ${formatarMoeda(total)}`} tamanho="grande" larguraTotal>
               <FormularioAcao acao={enviarProposta} ocultos={dados} textoBotao="Enviar agora" irPara={`/pedidos/${pedidoId}/proposta`}>
                 <p>O cliente recebe um link com o projeto em 3D e pode aprovar ou pedir mudança por lá.</p>
-                <Selecao rotulo="Enviar por" name="canal" required opcoes={CANAIS_DE_ENVIO} defaultValue={canal === 'link' ? 'whatsapp' : canal} />
+                <Selecao rotulo="Enviar por" name="canal" required opcoes={CANAIS_DE_ENVIO} defaultValue={canal in CANAIS_DE_ENVIO ? canal : 'whatsapp'} />
+                <p className="text-sm text-texto-suave">Envio simulado: a mensagem fica na conversa e o link funciona de verdade.</p>
               </FormularioAcao>
             </Dialogo>
           )}

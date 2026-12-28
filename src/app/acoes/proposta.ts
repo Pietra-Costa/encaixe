@@ -48,7 +48,7 @@ export async function abrirProposta(token: string) {
 }
 export async function aprovarProposta(f: FormData) {
   return alterarPorLink(String(f.get('token')), (e, ctx, pedidoId) => {
-    const { nome, propostaId, completa } = lerFormulario(DoLink.extend({ completa: marcado, propostaId: campoTexto('Proposta não informada.'), nome: campoTexto('Escreva seu nome para aprovar.', 120) }), f);
+    const { nome, propostaId, completa } = lerFormulario(DoLink.extend({ completa: marcado, propostaId: campoTexto('Proposta não informada.'), nome: campoTexto('Escreva seu nome para aprovar.', 120).regex(/\p{L}{2}/u, 'Escreva seu nome para aprovar.') }), f);
     venda.aprovarProposta(e, ctx, { pedidoId, propostaId, nome, completa });
   });
 }
