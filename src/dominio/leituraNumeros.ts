@@ -1,7 +1,7 @@
 import { lerMedida, lerMoeda } from './formato';
 
 /** Um número entendido e o trecho de onde saiu. O texto já chega sem acento e em minúsculas. */
-export type NumeroLido = { campo: 'valor' | 'largura' | 'altura'; valor: number; inicio: number; fim: number };
+export type NumeroLido = { campo: 'valor' | 'largura' | 'altura' | 'outraParede'; valor: number; inicio: number; fim: number };
 
 const PALAVRAS: Record<string, number> = {
   um: 1, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
@@ -19,9 +19,10 @@ const VALOR_MINIMO = 50_000;
 
 const tem = (rotulos: string, onde: string) => new RegExp(`\\b(?:${rotulos})\\b`).test(onde);
 /** Entre dois rótulos antes do número, vale o mais perto dele. */
-function rotuloMaisPerto(antes: string): 'largura' | 'altura' | 'outra' {
+function rotuloMaisPerto(antes: string): 'largura' | 'altura' | 'outra' | 'outraParede' {
   const posicao = (r: string) => [...antes.matchAll(new RegExp(`\\b(?:${r})\\b`, 'g'))].at(-1)?.index ?? -1, l = posicao(LARGURA), a = posicao(ALTURA), o = posicao(OUTRA);
-  if (OBJETO.test(antes) || /\boutr[ao](?: (?:parede|lado))?(?: (?:tem|com|de|e|mede))*\s*$/.test(antes) || (o > l && o > a)) return 'outra';
+  if (OBJETO.test(antes) || (o > l && o > a)) return 'outra';
+  if (/\boutr[ao](?: (?:parede|lado))?(?: (?:tem|com|de|e|mede))*\s*$/.test(antes)) return 'outraParede';
   return a > l ? 'altura' : 'largura';
 }
 const larguraPossivel = (mm: number) => mm >= 400 && mm <= 12_000, alturaPossivel = (mm: number) => mm >= 1800 && mm <= 4500;
@@ -40,10 +41,14 @@ type Caderno = ReturnType<typeof caderno>;
 
 function lerDinheiro(t: string, c: Caderno) {
   const guardar = (centavos: number | null, i: number, f: number) => { if (centavos && centavos >= VALOR_MINIMO && c.livre(i, f)) c.guardar('valor', centavos, i, f); };
+  // "5 mil de entrada" sozinha não é o orçamento. Com as parcelas, as duas somam.
+  const entrada = /(r\$\s*)?(\d[\d.]*(?:,\d{1,2})?(?:\s*(?:mil|k)\b)?)(?:\s*reais)?\s*(?:de|na|como)\s+entrada\b|\bentrada\s*(?:de|:)?\s*(?:r\$\s*)?(\d[\d.]*(?:,\d{1,2})?(?:\s*(?:mil|k)\b)?)(?:\s*reais\b)?/.exec(t);
+  const sinal = entrada && lerMoeda((entrada[2] ?? entrada[3])!.replace(/\.$/, ''));
+  if (sinal) c.usar(entrada.index, entrada.index + entrada[0].length);
   // "10x de 800 reais", "12 vezes de R$ 1.250": o total é o que importa. Sem "de", "R$" ou "reais", não é parcela.
   for (const a of t.matchAll(/\b(\d{1,2})\s*(?:x|vezes|parcelas)\s*(?:(?:de|por)\s*)?(r\$\s*)?(\d[\d.]*(?:,\d{1,2})?)(\s*reais\b)?/g)) {
     const parcela = lerMoeda(a[3]!.replace(/\.$/, ''));
-    if (parcela && (a[2] || a[4] || (/(?:x|vezes|parcelas)\s*de/.test(a[0]) && !OUTRO_NUMERO.test(t.slice(a.index + a[0].length))))) guardar(parcela * Number(a[1]), a.index, a.index + a[0].length);
+    if (parcela && (a[2] || a[4] || (/(?:x|vezes|parcelas)\s*de/.test(a[0]) && !OUTRO_NUMERO.test(t.slice(a.index + a[0].length))))) guardar(parcela * Number(a[1]) + (sinal || 0), a.index, a.index + a[0].length);
   }
   for (const a of t.matchAll(new RegExp(`\\b(${EXTENSO}) mil\\b`, 'g'))) guardar(porExtenso(a[1]!) * 100_000, a.index, a.index + a[0].length);
   // "R$ 15.000", "15 mil", "12k" e "9500 reais".
@@ -58,8 +63,16 @@ function lerDinheiro(t: string, c: Caderno) {
   }
 }
 
+const DITO = '(\\d{1,2})(?: ?(?:metros?|mts?|m)(?: e)? ?| e )(\\d{2})';
 /** "3,20 x 2,60" e "320x260". Só vira altura se couber em uma: "3x4" costuma ser a planta do cômodo. */
 function lerPares(t: string, c: Caderno) {
+  // "3m20 por 2m60" e "3 metros e 20 por 2 e 60".
+  for (const a of t.matchAll(new RegExp(`(?<![\\d.,])${DITO}\\s*(?:x|por)\\s*${DITO}(?![\\d\\p{L}])`, 'gu'))) {
+    const l = juntar(a[1]!, a[2]!), x = juntar(a[3]!, a[4]!), meio = a.index + a[0].search(/\s*(?:x|por)\s/);
+    if (!l || !x || !larguraPossivel(l) || !c.livre(a.index, a.index + a[0].length)) continue;
+    c.guardar('largura', l, a.index, meio);
+    if (alturaPossivel(x)) c.guardar('altura', x, a.index + a[0].search(/(?<=(?:x|por)\s*)\d/), a.index + a[0].length); else c.usar(meio, a.index + a[0].length);
+  }
   for (const a of t.matchAll(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,3})?)\s*(mm|cm|metros?|mts?|m)?\s*(?:x|por)\s*(\d{1,4}(?:[.,]\d{1,3})?)\s*(mm|cm|metros?|mts?|m)?(?![\d\p{L}])/gu)) {
     const inicio = a.index, fim = inicio + a[0].trimEnd().length;
     if (!c.livre(inicio, fim)) continue;
@@ -108,9 +121,9 @@ function lerMedidas(t: string, c: Caderno) {
     if (exige && !tem(`${LARGURA}|${ALTURA}`, `${antes} ${depois}`)) return;
     // O que vem logo depois manda: "2,60 de altura". Só então vale o que veio antes: "altura 2,60".
     const deLargura = /^\s*(?:de|na|no) (?:largura|comprimento|parede)\b/.test(depois);
-    const nome = tem(OUTRA, depois) ? 'outra' : tem(ALTURA, depois) ? 'altura' : deLargura ? 'largura' : rotuloMaisPerto(antes);
+    const nome = tem(OUTRA, depois) ? 'outra' : tem(ALTURA, depois) ? 'altura' : deLargura ? 'largura' : /^\s*(?:de|do|no|em) outr[ao]\b/.test(depois) ? 'outraParede' : rotuloMaisPerto(antes);
     if (nome === 'altura' && alturaPossivel(mm)) c.guardar('altura', mm, inicio, fim);
-    if (nome === 'largura' && larguraPossivel(mm)) c.guardar('largura', mm, inicio, fim);
+    if ((nome === 'largura' || nome === 'outraParede') && larguraPossivel(mm)) c.guardar(nome, mm, inicio, fim);
   });
 }
 

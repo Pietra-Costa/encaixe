@@ -6,7 +6,7 @@ type Valores = { ambiente: TipoAmbiente; largura: number; altura: number; item: 
 export type CampoLido = keyof Valores;
 /** inicio e fim marcam o trecho na mensagem original (RN-37). */
 export type Sugestao = { [C in CampoLido]: { campo: C; valor: Valores[C]; mensagemId: string; inicio: number; fim: number } }[CampoLido];
-export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[]; /** Mais de um ambiente possível: a loja escolhe, o sistema não chuta. */ duvida: TipoAmbiente[] };
+export type Leitura = { sugestoes: Sugestao[]; conflitos: { campo: CampoLido; descartado: Sugestao }[]; /** Mais de um ambiente possível: a loja escolhe, o sistema não chuta. */ duvida: TipoAmbiente[]; /** As duas larguras de um móvel em L: a loja diz qual desenhar. */ paredes: number[] };
 
 /** Tira acentos sem mudar a posição das letras. */
 export const simples = (t: string) => Array.from({ length: t.length }, (_, i) => t.charAt(i).normalize('NFD').charAt(0).toLowerCase() || ' ').join('');
@@ -65,6 +65,7 @@ export function forca(t: string, inicio: number): 0 | 1 | 2 {
 
 /** RN-55 e RN-57: só regras próprias, e o que não está escrito não aparece. */
 export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
+  const outras = new Map<string, number>();
   const achados: Sugestao[] = [];
   for (const m of mensagens) {
     if (m.autor !== 'cliente') continue;
@@ -75,7 +76,9 @@ export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
     };
     procurar('ambiente', AMBIENTES); procurar('item', ITENS); procurar('cor', TONS); procurar('acabamento', MATERIAIS); procurar('madeira', TONS_DE_MADEIRA); procurar('tampo', PEDRAS); procurar('estilo', JEITOS);
 
-    for (const { campo, valor, inicio, fim } of lerNumeros(t)) guardar(campo, valor, inicio, fim);
+    for (const { campo, valor, inicio, fim } of lerNumeros(t)) {
+      if (campo === 'outraParede') outras.set(m.id, valor); else guardar(campo, valor, inicio, fim);
+    }
     for (const a of t.matchAll(new RegExp(`\\b(?:${MESES.join('|')})\\b`, 'g'))) {
       const hoje = new Date(agora.getTime() - 3 * 3_600_000), mes = MESES.indexOf(a[0]);
       if (a[0] === 'marco' && !ehMes(m.texto, t, a.index)) continue;
@@ -85,11 +88,12 @@ export function lerConversa(mensagens: Mensagem[], agora: Date): Leitura {
   // Entre os ambientes citados, ficam só os que a pessoa mais quis. Se sobrar mais de um, é dúvida.
   const texto = new Map(mensagens.map((m) => [m.id, simples(m.texto)])), quanto = (s: Sugestao) => (s.campo === 'ambiente' ? forca(texto.get(s.mensagemId)!, s.inicio) : 2);
   const maior = Math.max(...achados.filter((s) => s.campo === 'ambiente').map(quanto)), fortes = achados.filter((s) => s.campo !== 'ambiente' || quanto(s) === maior);
-  return resolver(fortes, mensagens);
+  const leitura = resolver(fortes, mensagens), largura = leitura.sugestoes.find((s) => s.campo === 'largura'), outra = largura && outras.get(largura.mensagemId);
+  return { ...leitura, paredes: outra && outra !== largura.valor ? [Number(largura.valor), outra] : [] };
 }
 
 /** RN-38: vale o trecho mais recente. O valor anterior aparece como conflito. */
-function resolver(achados: Sugestao[], mensagens: Mensagem[]): Leitura {
+function resolver(achados: Sugestao[], mensagens: Mensagem[]): Omit<Leitura, 'paredes'> {
   const ordem = new Map(mensagens.map((m, i) => [m.id, i])), porCampo = new Map<string, Sugestao>(), conflitos: Leitura['conflitos'] = [];
   achados.sort((a, b) => ordem.get(a.mensagemId)! - ordem.get(b.mensagemId)! || a.inicio - b.inicio);
   for (const s of achados) {

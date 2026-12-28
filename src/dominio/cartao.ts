@@ -29,7 +29,7 @@ export function lidoNaConversa(e: Espaco, p: Pedido, agora: Date): { ambientes: 
   if (!tipo) return undefined;
   if (leitura.duvida.length) return { ambientes: leitura.duvida.map((t) => ROTULO_AMBIENTE[t]).join(' ou '), falta: 'Falta escolher o ambiente' };
   const uns = origemDe(leitura, mensagens, 'valor')?.incerta ? 'uns ' : '';
-  return { ambientes: [ROTULO_AMBIENTE[tipo], largura && formatarMedida(largura)].filter(Boolean).join(', '), falta: valor ? `Quer gastar ${uns}${formatarMoeda(valor)}, a confirmar` : 'Lido na conversa, a confirmar' };
+  return { ambientes: [ROTULO_AMBIENTE[tipo], largura && (leitura.paredes.length ? leitura.paredes.map((l) => formatarMedida(l)).join(' ou ') : formatarMedida(largura))].filter(Boolean).join(', '), falta: valor ? `Quer gastar ${uns}${formatarMoeda(valor)}, a confirmar` : 'Lido na conversa, a confirmar' };
 }
 
 /** Só o que o card mostra, já em texto. */

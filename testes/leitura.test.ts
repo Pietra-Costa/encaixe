@@ -70,6 +70,16 @@ describe('frases de cliente', () => {
     ['a geladeira é preta', { cor: undefined }],
     ['falei com o Marco ontem', { prazo: undefined }],
     ['mudo em marco', { prazo: '2027-03-01' }],
+    ['3m20 por 2m60', { largura: 3200, altura: 2600 }],
+    ['a parede é 3m20 x 2m60', { largura: 3200, altura: 2600 }],
+    ['3 metros e 20 por 2 metros e 60', { largura: 3200, altura: 2600 }],
+    ['3 e 20 por 2 e 60', { largura: 3200, altura: 2600 }],
+    ['dou 5 mil de entrada e 10x de 800', { valor: 1300000 }],
+    ['entrada de R$ 5.000 mais 10 parcelas de R$ 800', { valor: 1300000 }],
+    ['10x de 800 com entrada de 5 mil', { valor: 1300000 }],
+    ['consigo dar 5 mil de entrada', { valor: undefined }],
+    ['tenho 20 mil, 5 mil de entrada', { valor: 2000000 }],
+    ['cozinha em L com 3,20 de um lado e 2,40 do outro', { ambiente: 'cozinha', largura: 3200 }],
     ['a tv é de 65 polegadas, parede de 3 metros e 10', { largura: 3100 }],
     ['cozinha em L, uma parede 3,20 e a outra 1,80', { largura: 3200 }],
     ['quero azul marinho nos armários de baixo e branco em cima', { cor: 'azul' }],
@@ -124,6 +134,18 @@ describe('origem de cada campo', () => {
   it.each(['tenho 15 mil', 'no máximo 15 mil', 'acho lindo, tenho 15 mil'])('"%s" não é', (t) => expect(origem('valor', t)!.incerta).toBe(false));
   it('RN-38: diz o que a pessoa tinha dito antes', () => expect(origem('largura', 'a parede tem 3,20 m', 'medi de novo: são 3,05 m')!.antes).toEqual(['3,20 m']));
   it('sem mensagem, não inventa origem', () => expect(origem('altura', 'quero uma cozinha')).toBeUndefined());
+});
+
+describe('duas paredes: a loja escolhe', () => {
+  const paredes = (...t: string[]) => lerConversa(t.map((x, i) => msg(x, i)), AGORA).paredes;
+  it.each<[string, number[]]>([
+    ['cozinha em L com 3,20 de um lado e 2,40 do outro', [3200, 2400]],
+    ['cozinha em L, uma parede 3,20 e a outra 1,80', [3200, 1800]],
+    ['uma parede tem 3 metros e a outra parede tem 2m40', [3000, 2400]],
+    ['parede de 3,20 e altura 2,60', []],
+    ['3m20 por 2m60', []],
+  ])('%s', (texto, esperado) => expect(paredes(texto)).toEqual(esperado));
+  it('uma medida nova encerra a dúvida', () => expect(paredes('uma parede 3,20 e a outra 1,80', 'melhor, a parede tem 4 metros')).toEqual([]));
 });
 
 describe('o funil usa o que foi lido', () => {
