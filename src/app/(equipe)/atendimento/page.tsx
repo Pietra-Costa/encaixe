@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FixarConversa } from '@/componentes/crm/FixarConversa';
 import { EstadoVazio } from '@/componentes/ui/EstadoVazio';
 import { ConteudoGaveta, Gaveta } from '@/componentes/ui/Gaveta';
 import { filaDeAtendimento } from '@/dominio/conversa';
@@ -17,6 +18,7 @@ export default async function PaginaAtendimento({ searchParams }: PageProps<'/at
   const abertoId = escolhido ?? filaDeAtendimento(espaco)[0]?.clienteId;
   return (
     <Gaveta>
+      {!escolhido && abertoId && <FixarConversa clienteId={abertoId} />}
       <main className="grid h-[calc(100dvh-7.5rem)] grid-rows-[minmax(0,1fr)] lg:h-dvh lg:grid-cols-[20rem_minmax(0,1fr)_auto]">
         <SecaoFila espaco={espaco} agora={agora} abertoId={abertoId} className={`border-r border-borda lg:flex ${escolhido ? 'hidden' : 'flex'}`} />
         {abertoId ? (
