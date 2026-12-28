@@ -7,6 +7,7 @@ const texto = Archivo({ subsets: ['latin'], variable: '--fonte-texto' });
 const titulo = Bricolage_Grotesque({ subsets: ['latin'], variable: '--fonte-titulo' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://encaixe-three.vercel.app'),
   title: { default: 'Encaixe', template: '%s | Encaixe' },
   description: 'O CRM da loja de planejados: a conversa do cliente vira projeto 3D e proposta.',
 };

@@ -13,7 +13,7 @@ import { SecaoTelas } from '@/secoes/apresentacao/SecaoTelas';
 import { SecaoTopo } from '@/secoes/apresentacao/SecaoTopo';
 import { lerSessao } from '@/servidor/sessao';
 
-export const metadata: Metadata = { title: 'Conheça o CRM', description: 'Junte as conversas, saiba o que fazer hoje e transforme mensagens em projeto e proposta.' };
+export const metadata: Metadata = { title: 'Conheça o CRM', description: 'Junte as conversas, saiba o que fazer hoje e transforme mensagens em projeto e proposta.', openGraph: { title: 'Conheça o Encaixe', description: 'O CRM da loja de planejados.', images: ['/previa.jpg'], locale: 'pt_BR', type: 'website' } };
 
 export default async function PaginaConheca() {
   const { perfil } = await lerSessao();
