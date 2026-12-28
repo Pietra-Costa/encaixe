@@ -161,6 +161,21 @@ describe('depois', () => {
           11524.52,
           "aprovada",
         ],
+        [
+          "p-simone",
+          11137.8,
+          "vencida",
+        ],
+        [
+          "p-fabio",
+          7461.98,
+          "vencida",
+        ],
+        [
+          "p-claudia",
+          8603.08,
+          "vencida",
+        ],
       ]
     `);
   });

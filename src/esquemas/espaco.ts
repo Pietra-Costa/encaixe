@@ -15,6 +15,7 @@ export const CORES = ['verde', 'azul', 'grafite', 'terracota', 'areia', 'rosa', 
 export const FERRAGENS = ['simples', 'amortecida'] as const;
 export const TIPOS_MODULO = ['balcao', 'aereo', 'torre', 'ilha', 'guarda_roupa', 'comoda', 'cama', 'painel_tv', 'rack', 'nicho', 'mesa'] as const;
 export const ETAPAS_ENTREGA = ['conferencia', 'producao', 'entrega', 'montagem', 'concluido'] as const;
+export const MOTIVOS_PERDA = ['outra_loja', 'preco', 'demora', 'adiou', 'sumiu', 'outro'] as const;
 export const AUTORES = ['rute', 'nivaldo', 'cliente', 'sistema'] as const;
 
 const id = z.string().min(1);
@@ -73,6 +74,8 @@ const Pedido = z.object({
   ambientes: z.array(Ambiente).max(10),
   proximaAcao: z.object({ texto: texto.min(1), data: dia }).optional(),
   token: z.string().optional(),
+  /** Venda que não aconteceu. A etapa continua a mesma, para poder reabrir. */
+  perda: z.object({ motivo: z.enum(MOTIVOS_PERDA), detalhe: texto.optional(), valor: centavos.optional(), data: dia }).optional(),
   /** Quem cuida de cada parte. */
   equipe: z.partialRecord(z.enum(PAPEIS), id).default({}),
   /** Dia da visita para conferir as medidas. */
@@ -139,6 +142,7 @@ export type Pedido = z.infer<typeof Pedido>;
 export type Ambiente = z.infer<typeof Ambiente>;
 export type Proposta = z.infer<typeof Proposta>;
 export type Mensagem = z.infer<typeof Mensagem>;
+export type MotivoPerda = (typeof MOTIVOS_PERDA)[number];
 export type Canal = (typeof CANAIS)[number];
 export type Etapa = (typeof ETAPAS)[number];
 export type TipoAmbiente = (typeof TIPOS_AMBIENTE)[number];

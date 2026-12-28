@@ -15,7 +15,7 @@ export function vendas(e: Espaco): Venda[] {
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export type Barra = { rotulo: string; valor: number; quantas: number };
 
-const ultimosMeses = (agora: Date, n: number) => {
+export const ultimosMeses = (agora: Date, n: number) => {
   const [ano, mes] = diaDe(agora).split('-').map(Number) as [number, number];
   return Array.from({ length: n }, (_, i) => { const m = ano * 12 + mes - 1 - (n - 1 - i); return { chave: `${Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}`, rotulo: MESES[m % 12]! }; });
 };

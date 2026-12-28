@@ -111,6 +111,30 @@
    "email": "otavio.reis@example.com",
    "cidade": "São Paulo",
    "bairro": "Mooca"
+  },
+  {
+   "id": "simone",
+   "nome": "Simone Dias",
+   "canal": "facebook",
+   "whatsapp": "(11) 90000-0014",
+   "cidade": "São Paulo",
+   "bairro": "Penha"
+  },
+  {
+   "id": "fabio",
+   "nome": "Fábio Lins",
+   "canal": "whatsapp",
+   "whatsapp": "(11) 90000-0015",
+   "cidade": "São Paulo",
+   "bairro": "Ipiranga"
+  },
+  {
+   "id": "claudia",
+   "nome": "Cláudia Reis",
+   "canal": "instagram",
+   "whatsapp": "(11) 90000-0016",
+   "cidade": "São Paulo",
+   "bairro": "Santana"
   }
  ],
  "pedidos": [
@@ -599,6 +623,123 @@
    "entrega": {
     "etapa": "conferencia"
    }
+  },
+  {
+   "id": "p-simone",
+   "clienteId": "simone",
+   "responsavel": "rute",
+   "canal": "facebook",
+   "etapa": "proposta_enviada",
+   "criadoEm": {
+    "dias": -43,
+    "hora": "10:15"
+   },
+   "ambientes": [
+    {
+     "id": "a-simone-1",
+     "tipo": "cozinha",
+     "largura": {
+      "valor": 3000,
+      "origem": "cliente"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "cliente"
+     },
+     "estilo": "MDF branco",
+     "naoPodeFaltar": [
+      "Gavetas"
+     ]
+    }
+   ],
+   "perda": {
+    "motivo": "outra_loja",
+    "detalhe": "Esperou seis dias pelo orçamento",
+    "data": {
+     "dias": -34
+    }
+   },
+   "equipe": {
+    "venda": "rute"
+   }
+  },
+  {
+   "id": "p-fabio",
+   "clienteId": "fabio",
+   "responsavel": "rute",
+   "canal": "whatsapp",
+   "etapa": "proposta_enviada",
+   "criadoEm": {
+    "dias": -28,
+    "hora": "10:15"
+   },
+   "ambientes": [
+    {
+     "id": "a-fabio-1",
+     "tipo": "sala",
+     "largura": {
+      "valor": 3400,
+      "origem": "cliente"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "cliente"
+     },
+     "estilo": "Madeirado",
+     "naoPodeFaltar": [
+      "Painel da TV"
+     ]
+    }
+   ],
+   "perda": {
+    "motivo": "preco",
+    "detalhe": "Queria gastar até 6 mil",
+    "data": {
+     "dias": -19
+    }
+   },
+   "equipe": {
+    "venda": "rute"
+   }
+  },
+  {
+   "id": "p-claudia",
+   "clienteId": "claudia",
+   "responsavel": "rute",
+   "canal": "instagram",
+   "etapa": "proposta_enviada",
+   "criadoEm": {
+    "dias": -61,
+    "hora": "10:15"
+   },
+   "ambientes": [
+    {
+     "id": "a-claudia-1",
+     "tipo": "quarto",
+     "largura": {
+      "valor": 2800,
+      "origem": "cliente"
+     },
+     "altura": {
+      "valor": 2600,
+      "origem": "cliente"
+     },
+     "estilo": "MDF branco",
+     "naoPodeFaltar": [
+      "Espelho"
+     ]
+    }
+   ],
+   "perda": {
+    "motivo": "adiou",
+    "detalhe": "A obra só termina em maio",
+    "data": {
+     "dias": -52
+    }
+   },
+   "equipe": {
+    "venda": "rute"
+   }
   }
  ],
  "propostas": [
@@ -724,6 +865,54 @@
      "dias": -2,
      "hora": "20:05"
     }
+   },
+   "mensagem": ""
+  },
+  {
+   "id": "o-simone-1",
+   "pedidoId": "p-simone",
+   "versao": 1,
+   "situacao": "enviada",
+   "aberturas": 1,
+   "enviadaEm": {
+    "dias": -37,
+    "hora": "16:00"
+   },
+   "venceEm": {
+    "dias": -22,
+    "hora": "23:59"
+   },
+   "mensagem": ""
+  },
+  {
+   "id": "o-fabio-1",
+   "pedidoId": "p-fabio",
+   "versao": 1,
+   "situacao": "enviada",
+   "aberturas": 1,
+   "enviadaEm": {
+    "dias": -22,
+    "hora": "16:00"
+   },
+   "venceEm": {
+    "dias": -7,
+    "hora": "23:59"
+   },
+   "mensagem": ""
+  },
+  {
+   "id": "o-claudia-1",
+   "pedidoId": "p-claudia",
+   "versao": 1,
+   "situacao": "enviada",
+   "aberturas": 1,
+   "enviadaEm": {
+    "dias": -55,
+    "hora": "16:00"
+   },
+   "venceEm": {
+    "dias": -40,
+    "hora": "23:59"
    },
    "mensagem": ""
   }
@@ -1114,6 +1303,153 @@
     "dias": -1,
     "hora": "08:30"
    }
+  },
+  {
+   "id": "m-simone-1",
+   "clienteId": "simone",
+   "pedidoId": "p-simone",
+   "canal": "facebook",
+   "autor": "cliente",
+   "texto": "Oi, quero orçamento de uma cozinha branca de 3 metros",
+   "data": {
+    "dias": -43,
+    "hora": "10:15"
+   }
+  },
+  {
+   "id": "m-simone-2",
+   "clienteId": "simone",
+   "pedidoId": "p-simone",
+   "canal": "facebook",
+   "autor": "rute",
+   "texto": "Sua proposta ficou pronta! Dá para ver o projeto em 3D.",
+   "data": {
+    "dias": -37,
+    "hora": "16:00"
+   },
+   "propostaId": "o-simone-1"
+  },
+  {
+   "id": "m-simone-3",
+   "clienteId": "simone",
+   "pedidoId": "p-simone",
+   "canal": "facebook",
+   "autor": "cliente",
+   "texto": "Oi, Rute. Acabei fechando com outra loja, eles responderam antes.",
+   "data": {
+    "dias": -34,
+    "hora": "09:30"
+   }
+  },
+  {
+   "id": "m-simone-4",
+   "clienteId": "simone",
+   "pedidoId": "p-simone",
+   "canal": "facebook",
+   "autor": "rute",
+   "texto": "Entendi, Simone. Obrigada por avisar!",
+   "data": {
+    "dias": -34,
+    "hora": "09:50"
+   }
+  },
+  {
+   "id": "m-fabio-1",
+   "clienteId": "fabio",
+   "pedidoId": "p-fabio",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Bom dia! Vocês fazem painel de TV madeirado? A parede tem 3,40 m",
+   "data": {
+    "dias": -28,
+    "hora": "10:15"
+   }
+  },
+  {
+   "id": "m-fabio-2",
+   "clienteId": "fabio",
+   "pedidoId": "p-fabio",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Sua proposta ficou pronta! Dá para ver o projeto em 3D.",
+   "data": {
+    "dias": -22,
+    "hora": "16:00"
+   },
+   "propostaId": "o-fabio-1"
+  },
+  {
+   "id": "m-fabio-3",
+   "clienteId": "fabio",
+   "pedidoId": "p-fabio",
+   "canal": "whatsapp",
+   "autor": "cliente",
+   "texto": "Gostei muito, mas passou do que eu tinha para gastar.",
+   "data": {
+    "dias": -19,
+    "hora": "09:30"
+   }
+  },
+  {
+   "id": "m-fabio-4",
+   "clienteId": "fabio",
+   "pedidoId": "p-fabio",
+   "canal": "whatsapp",
+   "autor": "rute",
+   "texto": "Entendo, Fábio. Se quiser, refaço em outro valor.",
+   "data": {
+    "dias": -19,
+    "hora": "09:50"
+   }
+  },
+  {
+   "id": "m-claudia-1",
+   "clienteId": "claudia",
+   "pedidoId": "p-claudia",
+   "canal": "instagram",
+   "autor": "cliente",
+   "texto": "Oi! Quero um guarda-roupa com espelho, a parede tem 2,80 m",
+   "data": {
+    "dias": -61,
+    "hora": "10:15"
+   }
+  },
+  {
+   "id": "m-claudia-2",
+   "clienteId": "claudia",
+   "pedidoId": "p-claudia",
+   "canal": "instagram",
+   "autor": "rute",
+   "texto": "Sua proposta ficou pronta! Dá para ver o projeto em 3D.",
+   "data": {
+    "dias": -55,
+    "hora": "16:00"
+   },
+   "propostaId": "o-claudia-1"
+  },
+  {
+   "id": "m-claudia-3",
+   "clienteId": "claudia",
+   "pedidoId": "p-claudia",
+   "canal": "instagram",
+   "autor": "cliente",
+   "texto": "A obra atrasou, vou deixar para o ano que vem.",
+   "data": {
+    "dias": -52,
+    "hora": "09:30"
+   }
+  },
+  {
+   "id": "m-claudia-4",
+   "clienteId": "claudia",
+   "pedidoId": "p-claudia",
+   "canal": "instagram",
+   "autor": "rute",
+   "texto": "Combinado, Cláudia. Fico à disposição!",
+   "data": {
+    "dias": -52,
+    "hora": "09:50"
+   }
   }
  ],
  "eventos": [
@@ -1371,6 +1707,39 @@
    "autor": "cliente",
    "texto": "Aprovou a proposta como Otávio Reis",
    "canal": "link"
+  },
+  {
+   "id": "e-simone",
+   "clienteId": "simone",
+   "pedidoId": "p-simone",
+   "data": {
+    "dias": -34,
+    "hora": "09:52"
+   },
+   "autor": "rute",
+   "texto": "Não fechou: Fechou com outra loja. Esperou seis dias pelo orçamento"
+  },
+  {
+   "id": "e-fabio",
+   "clienteId": "fabio",
+   "pedidoId": "p-fabio",
+   "data": {
+    "dias": -19,
+    "hora": "09:52"
+   },
+   "autor": "rute",
+   "texto": "Não fechou: Ficou acima do valor. Queria gastar até 6 mil"
+  },
+  {
+   "id": "e-claudia",
+   "clienteId": "claudia",
+   "pedidoId": "p-claudia",
+   "data": {
+    "dias": -52,
+    "hora": "09:52"
+   },
+   "autor": "rute",
+   "texto": "Não fechou: Adiou ou desistiu. A obra só termina em maio"
   }
  ],
  "equipe": [

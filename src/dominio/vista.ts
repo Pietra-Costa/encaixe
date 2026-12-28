@@ -19,7 +19,7 @@ export function vistaDaProposta(e: Espaco, p: Pedido, x: Proposta, agora: Date):
   return {
     id: x.id, versao: x.versao, loja: { nome: loja.nome, corPrincipal: loja.corPrincipal, corApoio: loja.corApoio, contato: loja.contato }, cliente, mensagem: x.mensagem, venceEm: x.venceEm,
     ...mostrarOpcao(ambientes, como), completa: completa && mostrarOpcao(completa.ambientes, como), diferencas: completa && compararOpcoes(completa.ambientes, ambientes),
-    situacao: x.situacao === 'aprovada' ? 'aprovada' : x.situacao === 'rascunho' ? 'previa' : x.venceEm && Date.parse(x.venceEm) < agora.getTime() ? 'vencida' : 'aberta',
+    situacao: x.situacao === 'aprovada' ? 'aprovada' : x.situacao === 'rascunho' ? 'previa' : p.perda || (x.venceEm && Date.parse(x.venceEm) < agora.getTime()) ? 'vencida' : 'aberta',
     mudanca: x.mudanca?.texto, aprovacao: x.aprovacao, entrega: p.entrega,
   };
 }

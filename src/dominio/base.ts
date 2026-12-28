@@ -20,6 +20,10 @@ export function acharPedido(e: Espaco, id: string): Pedido {
   if (!p) throw new ErroDeRegra('Este pedido não existe mais.');
   return p;
 }
+/** RN-81: antes de mexer em um pedido que não fechou, a loja reabre. */
+export function exigirAberto(p: Pedido) {
+  if (p.perda) throw new ErroDeRegra('Este pedido não fechou. Reabra antes de continuar.');
+}
 export function exigirNivaldo(ctx: Contexto, acao: string) {
   if (ctx.autor !== 'nivaldo') throw new ErroDeRegra(`${acao} precisa do Nivaldo.`);
 }

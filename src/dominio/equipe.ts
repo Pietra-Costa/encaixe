@@ -8,7 +8,7 @@ export const PESSOAS_FIXAS = ['rute', 'nivaldo'];
 export const iniciais = (nome: string) => nome.split(/\s+/).filter(Boolean).map((p) => p[0]!.toUpperCase()).filter((_, i, l) => i === 0 || i === l.length - 1).join('');
 export type NaEquipe = { papel: Papel; pessoa: Pessoa };
 export const equipeDoPedido = (e: Espaco, p: Pedido): NaEquipe[] => PAPEIS.flatMap((papel) => { const pessoa = e.equipe.find((x) => x.id === p.equipe[papel]); return pessoa ? [{ papel, pessoa }] : []; });
-export const pedidosDaPessoa = (e: Espaco, id: string) => e.pedidos.filter((p) => p.entrega?.etapa !== 'concluido' && Object.values(p.equipe).includes(id));
+export const pedidosDaPessoa = (e: Espaco, id: string) => e.pedidos.filter((p) => p.entrega?.etapa !== 'concluido' && !p.perda && Object.values(p.equipe).includes(id));
 
 export function salvarPessoa(e: Espaco, ctx: Contexto, { id, dados }: { id?: string; dados: Omit<Pessoa, 'id'> }) {
   if (!id) { e.equipe.push({ id: ctx.novoId(), ...dados }); return; }
@@ -44,7 +44,7 @@ export const ROTULO_COMPROMISSO = { medicao: 'Medição', entrega: 'Entrega', mo
 /** RN-75: visitas, entregas, montagens e chegada de material, dia a dia. */
 export function agenda(e: Espaco, inicio: string, dias = 7): { dia: string; itens: Compromisso[] }[] {
   const itens: Compromisso[] = [];
-  for (const p of e.pedidos) {
+  for (const p of e.pedidos.filter((x) => !x.perda)) {
     const c = acharCliente(e, p.clienteId), quem = (papel: Papel) => e.equipe.find((x) => x.id === p.equipe[papel]);
     const por = (dia: string | undefined, tipo: Compromisso['tipo'], papel: Papel) => { if (dia) itens.push({ dia, tipo, titulo: `${c.nome}, ${p.ambientes.map((a) => ROTULO_AMBIENTE[a.tipo].toLowerCase()).join(', ') || 'ambiente a definir'}`, onde: [c.bairro, c.cidade].filter(Boolean).join(', ') || undefined, pessoa: quem(papel), clienteId: c.id, conflito: false }); };
     por(p.medicao, 'medicao', 'projeto'); por(p.entrega?.dataEntrega, 'entrega', 'montagem'); por(p.entrega?.dataMontagem, 'montagem', 'montagem');

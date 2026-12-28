@@ -17,9 +17,9 @@ describe('criar cliente', () => {
       try { criarCliente(e, contexto(), novo(extra)); expect.unreachable(); }
       catch (erro) { expect((erro as ErroDeRegra).detalhe.duplicadoId).toBe('ana'); }
     }
-    expect(e.clientes).toHaveLength(13);
+    expect(e.clientes).toHaveLength(16);
     criarCliente(e, contexto(), { ...novo({ whatsapp: '11900000001' }), mesmoAssim: true });
-    expect(e.clientes).toHaveLength(14);
+    expect(e.clientes).toHaveLength(17);
   });
   it('RN-05 e RN-16: abre pedido com responsável e ação para hoje', () => {
     const e = novoEspaco(), id = criarCliente(e, contexto('nivaldo'), novo());

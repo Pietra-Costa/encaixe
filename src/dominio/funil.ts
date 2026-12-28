@@ -1,5 +1,5 @@
 import { ETAPAS, type Ambiente, type Espaco, type Etapa, type Pedido } from '@/esquemas/espaco';
-import { acharPedido, ErroDeRegra, registrar, type Contexto } from './base';
+import { acharPedido, ErroDeRegra, exigirAberto, registrar, type Contexto } from './base';
 import { diaDe } from './datas';
 import { clienteRespondeu } from './proposta';
 import { ROTULO_AMBIENTE, ROTULO_ETAPA } from './rotulos';
@@ -34,6 +34,7 @@ export function proximoPasso(e: Espaco, p: Pedido): { etapa: Etapa; faltas: stri
 export function moverPedido(e: Espaco, ctx: Contexto, { pedidoId, destino, motivo }: { pedidoId: string; destino: Etapa; motivo?: string }) {
   const p = acharPedido(e, pedidoId);
   if (p.etapa === destino) return;
+  exigirAberto(p);
   // RN-14
   if (p.etapa === 'fechado') {
     if (ctx.autor !== 'nivaldo') throw new ErroDeRegra('Reabrir um pedido fechado precisa do Nivaldo.');
@@ -61,6 +62,7 @@ export function avancarSePuder(e: Espaco, p: Pedido) {
 /** RN-15: concluir uma ação sempre pede a seguinte. */
 export function concluirAcao(e: Espaco, ctx: Contexto, { pedidoId, texto, data }: { pedidoId: string; texto: string; data: string }) {
   const p = acharPedido(e, pedidoId);
+  exigirAberto(p);
   if (data < diaDe(ctx.agora)) throw new ErroDeRegra('A próxima ação não pode ficar no passado.');
   const feita = p.proximaAcao?.texto;
   p.proximaAcao = { texto, data };

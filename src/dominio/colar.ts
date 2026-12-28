@@ -50,7 +50,7 @@ export function colarConversa(e: Espaco, ctx: Contexto, c: Colagem): string {
   const whatsapp = c.whatsapp ?? (c.autorCliente && pareceTelefone(c.autorCliente) ? c.autorCliente : undefined);
   const clienteId = c.clienteId ? acharCliente(e, c.clienteId).id : criarCliente(e, ctx, { cliente: { nome: nome!, canal: c.canal, whatsapp, naoContatar: false }, pedido: {}, ambientes: [], semContato: true });
   let p = pedidoAtual(e, clienteId);
-  if (!p || p.etapa === 'fechado') { const id = criarPedido(e, ctx, { clienteId, dados: {}, ambientes: [] }); p = e.pedidos.find((x) => x.id === id)!; }
+  if (!p || p.etapa === 'fechado' || p.perda) { const id = criarPedido(e, ctx, { clienteId, dados: {}, ambientes: [] }); p = e.pedidos.find((x) => x.id === id)!; }
   const agora = ctx.agora.getTime();
   falas.forEach((f, i) => {
     const data = f.data && Date.parse(f.data) <= agora ? f.data : new Date(agora - (falas.length - i) * 1000).toISOString();

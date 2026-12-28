@@ -14,7 +14,7 @@ describe('funil', () => {
   it('os dados de exemplo respeitam as regras das etapas', () => {
     const e = novoEspaco();
     for (const p of e.pedidos) expect(oQueFalta(e, { ...p, etapa: 'chegou' }, p.etapa), p.id).toEqual([]);
-    for (const p of e.pedidos) expect(Boolean(p.proximaAcao), p.id).toBe(p.etapa !== 'fechado');
+    for (const p of e.pedidos) expect(Boolean(p.proximaAcao), p.id).toBe(p.etapa !== 'fechado' && !p.perda);
   });
   it('RN-11: diz o que falta e não move', () => {
     expect(falta('p-paulo', 'entendendo')).toEqual(['Falta confirmar o ambiente']);
@@ -48,7 +48,7 @@ describe('funil', () => {
   });
   it('RN-52 a RN-54: três números', () => {
     const e = novoEspaco();
-    expect(numerosDoFunil(e, AGORA)).toEqual({ atrasadas: 2, valorEmAberto: e.propostas.filter((x) => ['p-lucia', 'p-beatriz', 'p-renata'].includes(x.pedidoId)).reduce((s, x) => s + x.retrato!.total, 0), conversao: 50 });
+    expect(numerosDoFunil(e, AGORA)).toEqual({ atrasadas: 2, valorEmAberto: e.propostas.filter((x) => ['p-lucia', 'p-beatriz', 'p-renata'].includes(x.pedidoId)).reduce((s, x) => s + x.retrato!.total, 0), conversao: 33 });
     e.propostas = [];
     expect(numerosDoFunil(e, AGORA).conversao).toBeNull();
   });

@@ -16,7 +16,7 @@ export function passoPrincipal(e: Espaco, p: Pedido): Passo {
 export function sugestaoDeMontagem(e: Espaco, agora: Date) {
   for (const { clienteId, esperaDesde } of filaDeAtendimento(e)) {
     const pedido = esperaDesde ? pedidoAtual(e, clienteId) : undefined;
-    if (!pedido || pedido.etapa === 'fechado' || ambientesComProjeto(pedido).length) continue;
+    if (!pedido || pedido.etapa === 'fechado' || pedido.perda || ambientesComProjeto(pedido).length) continue;
     const mensagens = conversaDe(e, clienteId), leitura = lerConversa(mensagens, agora), tipo = pegar(leitura, 'ambiente') ?? pedido.ambientes[0]?.tipo;
     if (!tipo) continue;
     return { cliente: acharCliente(e, clienteId), pedido, tipo, mensagens: mensagens.filter((m) => m.autor === 'cliente'), leitura };

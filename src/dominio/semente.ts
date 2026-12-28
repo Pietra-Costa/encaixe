@@ -2,6 +2,7 @@ import type { Espaco } from '@/esquemas/espaco';
 import { diaDe, momentoEm, somarDias } from './datas';
 import { lerConversa, pegarItens, pegarMateriais } from './leitura';
 import { montarProjeto } from './projeto';
+import { valorDoPedido } from './proposta';
 import { tirarRetrato } from './venda';
 
 type Relativa = { dias?: number; hora?: string; minutos?: number };
@@ -39,5 +40,6 @@ export function completarSemente(e: Espaco, agora: Date, novoToken: () => string
     x.retrato = tirarRetrato(e, p, x);
     p.token ??= novoToken();
   }
+  for (const p of e.pedidos) if (p.perda) p.perda.valor ??= valorDoPedido(e, p);
   return e;
 }

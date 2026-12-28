@@ -1,4 +1,4 @@
-import type { Autor, Canal, Etapa, TipoAmbiente } from '@/esquemas/espaco';
+import type { Autor, Canal, Etapa, MotivoPerda, TipoAmbiente } from '@/esquemas/espaco';
 
 export const ROTULO_CANAL: Record<Canal, string> = {
   instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', email: 'E-mail',
@@ -7,6 +7,10 @@ export const ROTULO_CANAL: Record<Canal, string> = {
 export const ROTULO_ETAPA: Record<Etapa, string> = {
   chegou: 'Chegou', entendendo: 'Entendendo', projetando: 'Projetando',
   proposta_enviada: 'Proposta enviada', em_conversa: 'Em conversa', fechado: 'Fechado',
+};
+export const ROTULO_PERDA: Record<MotivoPerda, string> = {
+  outra_loja: 'Fechou com outra loja', preco: 'Ficou acima do valor', demora: 'Demoramos a responder',
+  adiou: 'Adiou ou desistiu', sumiu: 'Parou de responder', outro: 'Outro motivo',
 };
 export const ROTULO_AMBIENTE: Record<TipoAmbiente, string> = {
   cozinha: 'Cozinha', quarto: 'Quarto', sala: 'Sala', banheiro: 'Banheiro', lavanderia: 'Lavanderia', escritorio: 'Escritório',

@@ -19,7 +19,7 @@ export function esperandoDesde(e: Espaco, clienteId: string): string | undefined
 /** O pedido em aberto mais recente; se não houver, o último. */
 export function pedidoAtual(e: Espaco, clienteId: string): Pedido | undefined {
   const dele = e.pedidos.filter((p) => p.clienteId === clienteId).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
-  return dele.find((p) => p.etapa !== 'fechado') ?? dele[0];
+  return dele.find((p) => p.etapa !== 'fechado' && !p.perda) ?? dele[0];
 }
 
 export type ItemDaFila = { clienteId: string; ultima?: Mensagem; esperaDesde?: string };
@@ -51,7 +51,7 @@ export function receberDoCliente(e: Espaco, ctx: Contexto, { clienteId, canal, t
   acharCliente(e, clienteId);
   const p = pedidoAtual(e, clienteId);
   e.mensagens.push({ id: ctx.novoId(), clienteId, pedidoId: p?.id, canal, autor: 'cliente', texto, data: ctx.agora.toISOString() });
-  if (!p || p.etapa === 'fechado') return;
+  if (!p || p.etapa === 'fechado' || p.perda) return;
   p.proximaAcao = { texto: ACAO_RESPONDER, data: diaDe(ctx.agora) };
   const proposta = propostaVisivel(e, p.id);
   if (p.etapa === 'proposta_enviada' && proposta?.enviadaEm) {

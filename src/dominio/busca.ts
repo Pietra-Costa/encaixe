@@ -13,7 +13,7 @@ export function buscarClientes(clientes: Cliente[], termo: string): Cliente[] {
   return lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-export const FILTROS = { todos: 'Todos', esperando: 'Esperando resposta', projeto: 'Com projeto', proposta: 'Com proposta', fechados: 'Fechados' } as const;
+export const FILTROS = { todos: 'Todos', esperando: 'Esperando resposta', projeto: 'Com projeto', proposta: 'Com proposta', fechados: 'Fechados', perdidos: 'Não fecharam' } as const;
 export type Filtro = keyof typeof FILTROS;
 export const ehFiltro = (v: unknown): v is Filtro => typeof v === 'string' && Object.hasOwn(FILTROS, v);
 
@@ -26,6 +26,7 @@ export function filtrarClientes(e: Espaco, clientes: Cliente[], filtro: Filtro):
       case 'projeto': return Boolean(p?.ambientes.some((a) => a.projeto));
       case 'proposta': return Boolean(p && ultimaProposta(e, p.id));
       case 'fechados': return p?.etapa === 'fechado';
+      case 'perdidos': return Boolean(p?.perda);
     }
   });
 }
