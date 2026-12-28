@@ -25,7 +25,9 @@ const quando = (iso: string) => `${formatarData(diaDe(new Date(iso)))} às ${for
 export function SecaoAcompanhamento({ espaco, pedido: p, proposta: x, agora }: { espaco: Espaco; pedido: Pedido; proposta: Proposta; agora: Date }) {
   const caminho = `/p/${p.token}`, versoes = espaco.propostas.filter((y) => y.pedidoId === p.id && y.id !== x.id && y.enviadaEm).sort((a, b) => b.versao - a.versao);
   const vista = vistaDaProposta(espaco, p, x, agora);
-  const acabouDeEnviar = x.situacao === 'enviada' && x.enviadaEm !== undefined && agora.getTime() - Date.parse(x.enviadaEm) < 60_000;
+  // Vale para o que a própria loja acabou de fazer: enviar ou registrar a aprovação.
+  const feitoEm = x.aprovacao ? x.aprovacao.canal && x.aprovacao.data : x.situacao === 'enviada' ? x.enviadaEm : undefined;
+  const acabouDeFazer = feitoEm !== undefined && agora.getTime() - Date.parse(feitoEm) < 60_000;
   const fatos: [string, string][] = [
     ['Versão', String(x.versao)], ...(x.enviadaEm ? [['Enviada em', quando(x.enviadaEm)] as [string, string]] : []),
     ['Aberta pelo cliente', x.aberturas === 0 ? 'Ainda não' : x.aberturas === 1 ? '1 vez' : `${x.aberturas} vezes`],
@@ -33,7 +35,7 @@ export function SecaoAcompanhamento({ espaco, pedido: p, proposta: x, agora }: {
   ];
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
-      {acabouDeEnviar && <MostrarDoInicio key={x.id} />}
+      {acabouDeFazer && <MostrarDoInicio key={feitoEm} />}
       <div className="grid content-start gap-5">
         <div><SeloProposta situacao={situacaoProposta(espaco, p, agora)} /><p className="mt-2 font-titulo text-4xl font-bold tabular-nums">{formatarMoeda(totalDaProposta(espaco, x))}</p></div>
         {x.aprovacao && <Aviso tom="sucesso" titulo={`Aprovada por ${x.aprovacao.nome}`}>{quando(x.aprovacao.data)}{x.aprovacao.canal && `, por ${ROTULO_CANAL[x.aprovacao.canal]}. Registrado pela loja.`}</Aviso>}
@@ -52,7 +54,7 @@ export function SecaoAcompanhamento({ espaco, pedido: p, proposta: x, agora }: {
             <Dialogo titulo="Registrar aprovação" botao="Registrar aprovação" variante="secundario">
               <FormularioAcao acao={registrarAprovacao} ocultos={{ pedidoId: p.id, propostaId: x.id }} textoBotao="Fechar a venda">
                 <Campo rotulo="Quem aprovou" name="nome" required maxLength={120} defaultValue={acharCliente(espaco, p.clienteId).nome} />
-                <Selecao rotulo="Como aprovou" name="canal" required opcoes={COMO_APROVOU} />
+                <Selecao rotulo="Como aprovou" name="canal" required vazio="Escolha" opcoes={COMO_APROVOU} />
                 {vista.completa && <Selecao rotulo="Qual opção" name="opcao" required vazio="Escolha" opcoes={{ essencial: `Essencial, ${formatarMoeda(vista.total)}`, completa: `Completa, ${formatarMoeda(vista.completa.total)}` }} />}
               </FormularioAcao>
             </Dialogo>
