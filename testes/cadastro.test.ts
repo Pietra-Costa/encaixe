@@ -63,4 +63,16 @@ describe('RN-07: conferência de medida', () => {
     salvarAmbiente(e, contexto(), { ...alvo, dados: largura(3500) });
     expect(atual()?.origem).toBe('loja');
   });
+  it('RN-88: a pasta recusa parede impossível', () => {
+    const e = novoEspaco(), salvar = (dados: object) => () => salvarAmbiente(e, contexto(), { pedidoId: 'p-lucia', id: 'a-lucia-1', dados: { ...largura(3600), ...dados } });
+    for (const valor of [200, 1799, 4501]) expect(salvar({ altura: { valor, conferida: false } })).toThrow('entre 1,80 e 4,50 m');
+    for (const valor of [300, 12001]) expect(salvar({ largura: { valor, conferida: false } })).toThrow('entre 0,50 e 12 m');
+    expect(salvar({ altura: { valor: 1800, conferida: false } })).not.toThrow();
+  });
+  it('RN-89: salvar a medida provisória confirma e libera a proposta', () => {
+    const e = novoEspaco(), a = acharPedido(e, 'p-lucia').ambientes[0]!;
+    a.altura = { valor: 2600, origem: 'provisoria' };
+    salvarAmbiente(e, contexto(), { pedidoId: 'p-lucia', id: a.id, dados: { ...largura(3600), altura: { valor: 2600, conferida: false } } });
+    expect(acharPedido(e, 'p-lucia').ambientes[0]?.altura).toEqual({ valor: 2600, origem: 'cliente' });
+  });
 });

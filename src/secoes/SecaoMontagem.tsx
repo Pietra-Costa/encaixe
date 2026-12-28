@@ -19,6 +19,7 @@ import { Selecao } from '@/componentes/ui/Selecao';
 import { formatarMes } from '@/dominio/datas';
 import { formatarMedida, formatarMoeda, lerMedida, lerMoeda } from '@/dominio/formato';
 import { pegar, pegarItens, pegarMateriais, perguntaPara, ROTULO_ITEM, type CampoLido, type Leitura, type Sugestao } from '@/dominio/leitura';
+import { FAIXA, foraDaFaixa } from '@/dominio/medidas';
 import { desenharMontagem, PROVISORIA } from '@/dominio/montagem';
 import { emLista } from '@/dominio/naoDesenho';
 import { temTampo } from '@/dominio/lista';
@@ -51,8 +52,8 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
   const [rodada, setRodada] = useState(0), [erro, setErro] = useState(''), [salvando, iniciar] = useTransition();
 
   const mmLargura = lerMedida(largura) ?? undefined, mmAltura = lerMedida(altura) ?? undefined;
-  const erroLargura = largura && !mmLargura ? 'Tente 3,20 m ou 320 cm' : mmLargura && (mmLargura < 500 || mmLargura > 12_000) ? 'Use entre 0,50 e 12 m' : undefined;
-  const erroAltura = altura && !mmAltura ? 'Tente 2,60 m ou 260 cm' : mmAltura && (mmAltura < 1800 || mmAltura > 4500) ? 'Use entre 1,80 e 4,50 m' : undefined;
+  const erroLargura = largura && !mmLargura ? 'Tente 3,20 m ou 320 cm' : mmLargura && foraDaFaixa('largura', mmLargura) ? `Use ${FAIXA.largura.texto}` : undefined;
+  const erroAltura = altura && !mmAltura ? 'Tente 2,60 m ou 260 cm' : mmAltura && foraDaFaixa('altura', mmAltura) ? `Use ${FAIXA.altura.texto}` : undefined;
   const erroValor = valor && lerMoeda(valor) === null ? 'Tente 15.000 ou 15 mil' : undefined;
   const L = erroLargura ? undefined : mmLargura, A = erroAltura ? undefined : mmAltura, itensUsados = useMemo(() => itens.filter((i) => ITENS[tipo].includes(i)), [itens, tipo]);
   const desenho = useMemo(() => desenharMontagem({ tipo, largura: L, altura: A, itens: itensUsados, ...materiais }), [tipo, L, A, itensUsados, materiais]);

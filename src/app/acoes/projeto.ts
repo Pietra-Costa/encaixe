@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { ErroDeRegra } from '@/dominio/base';
+import { FAIXA } from '@/dominio/medidas';
 import { degrausDaTrena, type Degrau } from '@/dominio/trena';
 import { confirmarMontagem as confirmar, salvarDesenho as salvar } from '@/dominio/montagem';
 import { custoDoDesenho, precoDoDesenho } from '@/dominio/preco';
@@ -12,7 +13,7 @@ import { alterar, carregar } from '@/servidor/espaco';
 const Id = z.string().min(1).max(80);
 const Montagem = z.object({
   pedidoId: Id, ambienteId: Id.optional(), tipo: z.enum(TIPOS_AMBIENTE),
-  largura: z.int().min(500).max(12_000).optional(), altura: z.int().min(1800).max(4500).optional(),
+  largura: z.int().min(FAIXA.largura.min).max(FAIXA.largura.max).optional(), altura: z.int().min(FAIXA.altura.min).max(FAIXA.altura.max).optional(),
   itens: z.array(z.enum(['ilha', 'gavetas', 'torre', 'espelho', 'nicho', 'mesa', 'comoda', 'cama', 'painel'])).max(9),
   acabamento: z.enum(ACABAMENTOS).optional(), cor: z.enum(CORES).optional(), madeira: z.enum(MADEIRAS).optional(), tampo: z.enum(TAMPOS).optional(), estilo: z.enum(ESTILOS).optional(), valor: z.int().nonnegative().optional(), prazo: z.iso.date().optional(),
 });
@@ -20,7 +21,7 @@ const Desenho = z.object({ pedidoId: Id, ambienteId: Id, desenho: EsquemaDesenho
 
 function ler<T extends z.ZodType>(esquema: T, dados: unknown): z.output<T> {
   const lido = esquema.safeParse(dados);
-  if (!lido.success) throw new ErroDeRegra('Confira as medidas: largura entre 0,50 e 12 m, altura entre 1,80 e 4,50 m.');
+  if (!lido.success) throw new ErroDeRegra(`Confira as medidas: largura ${FAIXA.largura.texto}, altura ${FAIXA.altura.texto}.`);
   return lido.data;
 }
 export async function confirmarMontagem(dados: z.input<typeof Montagem>): Promise<Resultado> {

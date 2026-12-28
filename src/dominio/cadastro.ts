@@ -1,3 +1,4 @@
+import { conferirFaixa } from './medidas';
 import type { Ambiente, Cliente, Espaco, Pedido, TipoAmbiente } from '@/esquemas/espaco';
 import { acharCliente, acharPedido, ErroDeRegra, exigirNivaldo, registrar, type Contexto } from './base';
 import { acharDuplicado } from './contato';
@@ -83,17 +84,18 @@ export function excluirPedido(e: Espaco, ctx: Contexto, id: string) {
   registrar(e, ctx, { clienteId: p.clienteId }, 'Excluiu um pedido');
 }
 
-/** RN-07: mudar uma medida já conferida derruba a conferência. */
+/** RN-07: mudar uma medida já conferida derruba a conferência. RN-89: salvar uma provisória confirma a medida. */
 export function salvarAmbiente(e: Espaco, ctx: Contexto, { pedidoId, id, dados }: { pedidoId: string; id?: string; dados: DadosAmbiente }): string {
   const p = acharPedido(e, pedidoId), atual = p.ambientes.find((a) => a.id === id);
   if (id && !atual) throw new ErroDeRegra('Este ambiente não existe mais.');
   const { largura, altura, profundidade, ...resto } = dados;
+  conferirFaixa('largura', largura?.valor);
+  conferirFaixa('altura', altura?.valor);
   const medida = (nome: keyof Medidas, nova: Medidas[keyof Medidas]) => {
     if (!nova) return undefined;
     const antes = atual?.[nome], mudou = antes?.origem === 'loja' && antes.valor !== nova.valor;
     if (nova.conferida && !mudou) return { valor: nova.valor, origem: 'loja' as const };
-    const provisoria = antes?.origem === 'provisoria' && antes.valor === nova.valor;
-    return { valor: nova.valor, origem: provisoria ? ('provisoria' as const) : ('cliente' as const) };
+    return { valor: nova.valor, origem: 'cliente' as const };
   };
   const refeitas = { largura: medida('largura', largura), altura: medida('altura', altura) };
   const ambiente: Ambiente = { id: atual?.id ?? ctx.novoId(), ...resto, ...refeitas, profundidade: medida('profundidade', profundidade) };
