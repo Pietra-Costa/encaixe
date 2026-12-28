@@ -28,7 +28,7 @@ export function SecaoEntrada() {
             ))}
           </div>
         </form>
-        <BotaoLink href="/conheca" variante="escolhido" className="mt-6"><Play aria-hidden className="size-4" />Conheça o Encaixe em 2 minutos</BotaoLink>
+        <BotaoLink href="/conheca" variante="escolhido" className="mt-6"><Play aria-hidden className="size-4" />Conheça o Encaixe</BotaoLink>
       </div>
       <p className="text-sm">Demonstração com dados fictícios. Não precisa de senha.</p>
     </section>

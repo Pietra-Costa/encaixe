@@ -5,7 +5,7 @@ Abra [encaixe-three.vercel.app](https://encaixe-three.vercel.app) e escolha um p
 - **Rute** atende e vende.
 - **Nivaldo** é o dono: define preços e autoriza descontos.
 
-Quer entender a ideia antes? Toque em **Conheça o Encaixe em 2 minutos** na entrada, ou em **Conheça o Encaixe** no menu. Logo abaixo, **Como usar** traz um vídeo narrado com o passo a passo.
+Quer entender a ideia antes? Toque em **Conheça o Encaixe** na entrada ou no menu. Logo abaixo, **Como usar** traz um vídeo narrado com o passo a passo.
 
 ## Roteiro de 2 minutos
 

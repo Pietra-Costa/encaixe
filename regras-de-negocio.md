@@ -175,7 +175,9 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-84** A loja anota ligação, visita, conversa no balcão ou um simples lembrete, e pode marcar a próxima ação junto. Só a loja vê. Um contato anotado cumpre o "Retomar contato" que estava para o dia.
 - **RN-85** Ao marcar que o cliente adiou, a loja pode escolher quando voltar a falar. Nesse dia, ele aparece em "Para fazer hoje" com a mensagem pronta. A data pode ser mudada ou retirada em qualquer venda que não fechou.
 - **RN-86** Quem indicou pode ser alguém novo. O nome entra na lista uma vez só.
-- **RN-87** Projeto e proposta com mudança sem salvar perguntam antes de sair por um link. Recarregar ou fechar a aba usa o aviso do navegador.
+- **RN-87** Projeto e proposta com mudança sem salvar perguntam antes de sair por um link ou pelo Voltar. Recarregar ou fechar a aba usa o aviso do navegador.
+- **RN-88** A parede vai de 0,50 a 12 m de largura e de 1,80 a 4,50 m de altura, em qualquer tela.
+- **RN-89** Salvar na pasta uma medida provisória confirma o valor. Ela continua "a conferir" até a loja medir.
 
 ## 18. Previsto, fora desta versão
 
