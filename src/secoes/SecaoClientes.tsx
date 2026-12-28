@@ -61,7 +61,7 @@ export function SecaoClientes({ espaco, busca, filtro, agora }: { espaco: Espaco
       <div className="mt-6">
         {clientes.length === 0
           ? <EstadoVazio titulo={busca ? `Ninguém encontrado para "${busca}"` : 'Nenhum cliente neste filtro'}>{busca ? 'Tente só o primeiro nome.' : 'Escolha outro filtro ou cadastre alguém.'}</EstadoVazio>
-          : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{clientes.map((c) => <li key={c.id}><CartaoCliente espaco={espaco} c={c} agora={agora} /></li>)}</ul>}
+          : <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{clientes.map((c) => <li key={c.id}><CartaoCliente espaco={espaco} c={c} agora={agora} /></li>)}</ul>}
       </div>
     </section>
   );

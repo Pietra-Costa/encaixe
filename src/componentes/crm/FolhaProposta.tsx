@@ -22,7 +22,7 @@ function EscolhaOpcao({ menor, completa, diferencas, valor, aoMudar }: { menor: 
   return (
     <fieldset className="px-5 pb-6 sm:px-8">
       <legend className="mb-2 font-titulo text-xl font-bold text-titulo">Você tem duas opções</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {itens.map((i) => (
           <label key={i.nome} className="flex cursor-pointer gap-3 rounded-cartao border-2 border-borda p-4 has-checked:border-acao has-checked:bg-superficie-suave has-focus-visible:outline-3 has-focus-visible:outline-foco">
             <input type="radio" name="opcao" checked={valor === i.completa} onChange={() => aoMudar(i.completa)} className="mt-1.5 size-5 shrink-0 accent-completo" />

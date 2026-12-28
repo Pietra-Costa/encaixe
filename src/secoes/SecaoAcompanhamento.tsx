@@ -22,7 +22,7 @@ export function SecaoAcompanhamento({ espaco, pedido: p, proposta: x, agora }: {
     ...(x.venceEm && x.situacao !== 'aprovada' ? [['Vale até', formatarData(diaDe(new Date(x.venceEm)))] as [string, string]] : []), ...(x.motivo ? [['Motivo do ajuste', x.motivo] as [string, string]] : []),
   ];
   return (
-    <div className="grid gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="grid content-start gap-5">
         <div><SeloProposta situacao={situacaoProposta(espaco, p, agora)} /><p className="mt-2 font-titulo text-4xl font-bold tabular-nums">{formatarMoeda(totalDaProposta(espaco, x))}</p></div>
         {x.aprovacao && <Aviso tom="sucesso" titulo={`Aprovada por ${x.aprovacao.nome}`}>{quando(x.aprovacao.data)}</Aviso>}

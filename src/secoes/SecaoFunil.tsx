@@ -62,7 +62,7 @@ function Coluna({ etapa, cartoes, ativa }: { etapa: Etapa; cartoes: CartaoDoFuni
   const { setNodeRef, isOver } = useDroppable({ id: etapa });
   return (
     <section ref={setNodeRef} aria-label={ROTULO_ETAPA[etapa]} className={estiloColuna({ alvo: isOver, ativa })}>
-      {cartoes.length === 0 ? <p className="px-1 py-3 text-center text-texto-suave">Nenhum pedido aqui</p> : <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">{cartoes.map((c) => <Card key={c.id} c={c} />)}</ul>}
+      {cartoes.length === 0 ? <p className="px-1 py-3 text-center text-texto-suave">Nenhum pedido aqui</p> : <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">{cartoes.map((c) => <Card key={c.id} c={c} />)}</ul>}
     </section>
   );
 }

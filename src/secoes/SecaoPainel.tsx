@@ -62,7 +62,7 @@ export function SecaoProjetos({ espaco, agora }: Props) {
     <section aria-labelledby="titulo-projetos" className="min-w-0">
       <h2 id="titulo-projetos" className="mb-3 text-xl font-bold">Projetos na bancada</h2>
       {lista.length === 0 ? <EstadoVazio titulo="Nenhum projeto montado">Monte o primeiro a partir de uma conversa.</EstadoVazio> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {lista.map((c) => (
             <li key={c.id}>
               <Link href={`/clientes/${c.clienteId}`} className="block overflow-hidden rounded-cartao border border-borda bg-superficie transition-colors hover:border-borda-campo">
