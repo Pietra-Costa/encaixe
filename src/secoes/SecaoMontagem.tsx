@@ -43,6 +43,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
   const duvida = ambiente ? [] : leitura.duvida, [escolheu, setEscolheu] = useState(duvida.length === 0);
   const escolher = (t: TipoAmbiente) => { setTipo(t); setEscolheu(true); };
   const [largura, setLargura] = useState(texto(conhecida('largura'))), [altura, setAltura] = useState(texto(conhecida('altura')));
+  const paredes = ambiente ? [] : leitura.paredes, [mediu, setMediu] = useState(paredes.length === 0), medir = (t: string) => { setLargura(t); setMediu(true); };
   const [itens, setItens] = useState<ItemPedido[]>(pegarItens(leitura));
   const [materiais, setMateriais] = useState<Materiais>(() => { const { acabamento, cor, madeira, tampo, estilo } = desenharMontagem({ tipo: 'cozinha', itens: [], ...pegarMateriais(leitura) }); return { acabamento, cor, madeira, tampo, estilo }; });
   const valorLido = pegar(leitura, 'valor') ?? valorAtual, [valor, setValor] = useState(valorLido ? formatarMoeda(valorLido) : '');
@@ -97,8 +98,13 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
             </Aviso>
           )}
           <Selecao rotulo="Ambiente" required ajuda={origem('ambiente', tipo)} opcoes={ROTULO_AMBIENTE} value={tipo} onChange={(e) => escolher(e.target.value as TipoAmbiente)} />
+          {!mediu && (
+            <Aviso titulo={`Li duas paredes: ${emLista(paredes.map((l) => formatarMedida(l)))}. Qual vamos desenhar?`}>
+              <span className="mt-2 flex flex-wrap gap-2">{paredes.map((l) => <Botao key={l} variante="secundario" tamanho="compacto" onClick={() => medir(formatarMedida(l))}>{formatarMedida(l)}</Botao>)}</span>
+            </Aviso>
+          )}
           <div className="grid grid-cols-2 items-start gap-3">
-            <div><Campo rotulo="Largura" required ajuda={daMedida('largura', L)} placeholder="3,20 m" value={largura} onChange={(e) => setLargura(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
+            <div><Campo rotulo="Largura" required ajuda={daMedida('largura', L)} placeholder="3,20 m" value={largura} onChange={(e) => medir(e.target.value)} erro={erroLargura ?? (largura ? undefined : 'Falta a largura')} />{!largura && perguntar('largura')}</div>
             <div><Campo rotulo="Altura" required ajuda={daMedida('altura', A)} placeholder="2,60 m" value={altura} onChange={(e) => setAltura(e.target.value)} erro={erroAltura ?? (altura ? undefined : 'Falta a altura')} />{!altura && perguntar('altura')}</div>
           </div>
           {mudam.length > 0 && (
@@ -111,7 +117,7 @@ export function SecaoMontagem({ pedidoId, cliente, mensagens, leitura, ambiente,
           {prazo && <Marcador rotulo={`Prazo: ${formatarMes(prazo)}`} ajuda={origem('prazo', prazo)} checked={comPrazo} onChange={(e) => setComPrazo(e.target.checked)} />}
           {(!L || !A) && <p className="text-texto-suave">Vou desenhar com {!L && `${formatarMedida(PROVISORIA.largura[tipo])} de largura`}{!L && !A && ' e '}{!A && `${formatarMedida(PROVISORIA.altura)} de altura`} até a medida certa chegar. A proposta só sai com as duas.</p>}
           {erro && <Aviso tom="alerta" titulo={erro} />}
-          <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={!escolheu || Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>{escolheu ? 'Usar este projeto' : 'Escolha o ambiente acima'}</Botao></div>
+          <div className="sticky bottom-16 z-10 -mx-4 border-t border-borda bg-fundo px-4 py-3 lg:bottom-0 lg:mx-0 lg:px-0"><Botao tamanho="grande" larguraTotal carregando={salvando} disabled={!escolheu || !mediu || Boolean(erroLargura || erroAltura || erroValor)} onClick={confirmar}>{escolheu && !mediu ? 'Escolha a parede acima' : escolheu ? 'Usar este projeto' : 'Escolha o ambiente acima'}</Botao></div>
         </div>
       </section>
     </div>

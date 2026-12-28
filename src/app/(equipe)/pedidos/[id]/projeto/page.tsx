@@ -44,7 +44,7 @@ export default async function PaginaProjeto({ params, searchParams }: PageProps<
       )}
       {ambiente && projeto && preco && ambiente.largura && ambiente.altura
         ? <SecaoEditor key={ambiente.id} pedidoId={id} ambienteId={ambiente.id} titulo={titulo} nome={cliente.nome.split(' ')[0]!} projeto={projeto} largura={ambiente.largura.valor} altura={ambiente.altura.valor} valorPretendido={pedido.valorPretendido} precoInicial={preco} protegidosIniciais={protegidos} degrausIniciais={degrausDaTrena(desenhoCompleto(projeto), espaco.loja, protegidos)} fechado={pedido.etapa === 'fechado'} />
-        : <SecaoMontagem key={ambiente?.id ?? 'novo'} pedidoId={id} cliente={{ id: cliente.id, nome: cliente.nome, naoContatar: cliente.naoContatar, canal: mensagens.at(-1)?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email') }} mensagens={mensagens} leitura={novo ? { sugestoes: [], conflitos: [], duvida: [] } : lerConversa(mensagens, agora)} ambiente={ambiente} valorAtual={pedido.valorPretendido} />}
+        : <SecaoMontagem key={ambiente?.id ?? 'novo'} pedidoId={id} cliente={{ id: cliente.id, nome: cliente.nome, naoContatar: cliente.naoContatar, canal: mensagens.at(-1)?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email') }} mensagens={mensagens} leitura={novo ? { sugestoes: [], conflitos: [], duvida: [], paredes: [] } : lerConversa(mensagens, agora)} ambiente={ambiente} valorAtual={pedido.valorPretendido} />}
     </main>
   );
 }
