@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { BotaoLink } from '@/componentes/ui/Botao';
 import { acharCliente } from '@/dominio/base';
 import { conversaDe } from '@/dominio/conversa';
+import { naoDesenhoDoPedido } from '@/dominio/naoDesenho';
 import { ambientesComProjeto, basesCompletas, basesDaProposta, descontoLivre, pendenciasDoEnvio, ultimaProposta } from '@/dominio/proposta';
 import { vistaDaProposta } from '@/dominio/vista';
 import type { DadosProposta } from '@/dominio/venda';
@@ -36,7 +37,7 @@ export default async function PaginaProposta({ params, searchParams }: PageProps
             key={rascunho?.id ?? 'nova'} pedidoId={id} perfil={perfil} inicial={inicial} autorizacao={rascunho?.autorizacao} temRascunho={Boolean(rascunho)}
             vista={vistaDaProposta(espaco, pedido, { id: 'previa', pedidoId: id, versao: 1, situacao: 'rascunho', autorizacao: 'dispensada', aberturas: 0, mostrarDetalhes: true, duasOpcoes: false, ...inicial, motivo: undefined }, agora)}
             bases={basesDaProposta(espaco, pedido)} completas={basesCompletas(espaco, pedido)} descontoLivre={descontoLivre(espaco, pedido)} pendencias={pendenciasDoEnvio(pedido)}
-            canal={doCliente?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email')} naoContatar={cliente.naoContatar} valorPretendido={pedido.valorPretendido}
+            canal={doCliente?.canal ?? (cliente.whatsapp ? 'whatsapp' : 'email')} naoContatar={cliente.naoContatar} fora={naoDesenhoDoPedido(espaco, pedido)} nome={cliente.nome.split(' ')[0]!} valorPretendido={pedido.valorPretendido}
           />
         : <SecaoAcompanhamento espaco={espaco} pedido={pedido} proposta={ultima} agora={agora} />}
     </main>

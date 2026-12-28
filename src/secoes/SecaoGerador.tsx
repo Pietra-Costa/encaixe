@@ -7,6 +7,7 @@ import { FormularioAcao } from '@/componentes/crm/FormularioAcao';
 import { SaidaSemSalvar } from '@/componentes/crm/SaidaSemSalvar';
 import { AreaTexto } from '@/componentes/ui/AreaTexto';
 import { Aviso } from '@/componentes/ui/Aviso';
+import { Botao } from '@/componentes/ui/Botao';
 import { Campo } from '@/componentes/ui/Campo';
 import { Dialogo } from '@/componentes/ui/Dialogo';
 import { Marcador } from '@/componentes/ui/Marcador';
@@ -14,6 +15,7 @@ import { Selecao } from '@/componentes/ui/Selecao';
 import { formatarMoeda, formatarPercentual, formatarValorExato, lerMoeda } from '@/dominio/formato';
 import type { Perfil } from '@/dominio/perfil';
 import { compararOpcoes, mostrarOpcao, somarPrecos, vender, type AmbienteBase } from '@/dominio/oferta';
+import { emLista } from '@/dominio/naoDesenho';
 import { ROTULO_CANAL } from '@/dominio/rotulos';
 import type { DadosProposta } from '@/dominio/venda';
 import type { VistaProposta } from '@/dominio/vista';
@@ -22,6 +24,7 @@ import type { Canal, Proposta } from '@/esquemas/espaco';
 type Props = {
   pedidoId: string; perfil: Perfil; vista: VistaProposta; bases: AmbienteBase[]; completas?: AmbienteBase[]; inicial: DadosProposta;
   autorizacao?: Proposta['autorizacao']; temRascunho: boolean; descontoLivre: number; pendencias: string[]; canal: Canal; naoContatar: boolean; valorPretendido?: number;
+  /** RN-90: o que o cliente pediu e o preço não inclui. */ fora: string[]; nome: string;
 };
 const TIPOS = { nenhum: 'Preço de tabela', desconto: 'Desconto', acrescimo: 'Acréscimo' };
 const CANAIS_DE_ENVIO = Object.fromEntries(Object.entries(ROTULO_CANAL).filter(([c]) => !['link', 'ligacao', 'balcao'].includes(c)));
@@ -29,7 +32,7 @@ const lerNumero = (t: string) => Number(t.replace(',', '.'));
 const foraDe = (t: string, max: number) => (t !== '' && Number.isInteger(Number(t)) && Number(t) >= 0 && Number(t) <= max ? undefined : `Use de 0 a ${max}`);
 
 /** RN-20 a RN-30: a loja ajusta e vê, ao lado, exatamente o que o cliente vai receber. */
-export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicial, autorizacao, temRascunho, descontoLivre, pendencias, canal, naoContatar, valorPretendido }: Props) {
+export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicial, autorizacao, temRascunho, descontoLivre, pendencias, canal, naoContatar, fora, nome, valorPretendido }: Props) {
   const [ajuste, setAjuste] = useState(inicial.ajuste), [tipo, setTipo] = useState<keyof typeof TIPOS>(inicial.ajuste < 0 ? 'desconto' : inicial.ajuste > 0 ? 'acrescimo' : 'nenhum');
   const totalCom = (a: number) => somarPrecos(vender(bases, a)), tabela = totalCom(0);
   const [percentual, setPercentual] = useState(inicial.ajuste ? formatarPercentual(Math.abs(inicial.ajuste)).replace('%', '') : ''), [final, setFinal] = useState(formatarMoeda(totalCom(inicial.ajuste)));
@@ -56,6 +59,7 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
   const dados = { pedidoId, ajuste: String(ajuste), motivo, mensagem, mostrarPorAmbiente: porAmbiente ? 'sim' : '', mostrarDetalhes: detalhes ? 'sim' : '', duasOpcoes: duas ? 'sim' : '', entrada, parcelas };
   const pedeNivaldo = -ajuste > descontoLivre + 1e-9, mesmoAjuste = ajuste === inicial.ajuste, liberado = !pedeNivaldo || perfil === 'nivaldo' || (mesmoAjuste && autorizacao === 'autorizada');
   const mudou = ajuste !== inicial.ajuste || motivo !== (inicial.motivo ?? '') || mensagem !== inicial.mensagem || porAmbiente !== inicial.mostrarPorAmbiente || detalhes !== (inicial.mostrarDetalhes ?? true) || querDuas !== (inicial.duasOpcoes ?? false) || entrada !== String(inicial.entrada) || parcelas !== String(inicial.parcelas);
+  const avisoFora = `Este valor ainda não inclui: ${emLista(fora)}.`, avisou = mensagem.includes(avisoFora);
   const impedimento = pendencias.length ? null : naoContatar ? 'Este cliente pediu para não receber contato.' : null;
 
   return (
@@ -93,6 +97,11 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
         <AreaTexto rotulo="Mensagem para o cliente" required rows={4} maxLength={1500} value={mensagem} onChange={(e) => setMensagem(e.target.value)} className="border-t border-borda pt-5" />
 
         <div className="grid gap-3 border-t border-borda pt-5">
+          {fora.length > 0 && (
+            <Aviso tom="alerta" titulo={`O preço não inclui: ${emLista(fora)}`}>
+              {nome} pediu na conversa, mas o 3D ainda não desenha.{avisou ? ' O aviso já está na mensagem.' : <Botao variante="secundario" tamanho="compacto" className="mt-2 flex" onClick={() => setMensagem(`${mensagem.trim()}\n\n${avisoFora}`.trim())}>Avisar na mensagem</Botao>}
+            </Aviso>
+          )}
           {pendencias.length > 0 && <Aviso tom="alerta" titulo="Antes de enviar">{pendencias.join('. ')}. Preencha na pasta do cliente.</Aviso>}
           {impedimento && <Aviso tom="alerta" titulo={impedimento} />}
           {!pendencias.length && !impedimento && liberado && (
@@ -100,6 +109,7 @@ export function SecaoGerador({ pedidoId, perfil, vista, bases, completas, inicia
               <FormularioAcao acao={enviarProposta} ocultos={dados} textoBotao="Enviar agora" irPara={`/pedidos/${pedidoId}/proposta`}>
                 <p>O cliente recebe um link com o projeto em 3D e pode aprovar ou pedir mudança por lá.</p>
                 <Selecao rotulo="Enviar por" name="canal" required opcoes={CANAIS_DE_ENVIO} defaultValue={canal in CANAIS_DE_ENVIO ? canal : 'whatsapp'} />
+                {fora.length > 0 && <Marcador rotulo={`${nome} sabe que o preço não inclui ${emLista(fora)}`} name="combinado" value="sim" required />}
                 <p className="text-sm text-texto-suave">Envio simulado: a mensagem fica na conversa e o link funciona de verdade.</p>
               </FormularioAcao>
             </Dialogo>
