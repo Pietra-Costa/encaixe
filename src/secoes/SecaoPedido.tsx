@@ -151,7 +151,7 @@ function Resumo({ espaco, p, agora, className = 'p-5' }: { espaco: Espaco; p: Pe
         {prontos[0] && <BotaoLink href={`/pedidos/${p.id}/projeto?ambiente=${prontos[0].id}`} variante="secundario">Abrir projeto</BotaoLink>}
         {!p.perda && p.etapa !== 'fechado' && <BotaoNaoFechou pedidoId={p.id} nome={nome} />}
       </div>
-      <ProximaAcao p={p} hoje={hoje} />
+      {!p.perda && <ProximaAcao p={p} hoje={hoje} />}
     </div>
   );
 }
