@@ -34,7 +34,7 @@ export function SecaoLoja({ loja }: { loja: Loja }) {
   const preco = (rotulo: string, name: string, valor: number) => <Campo key={name} rotulo={rotulo} name={name} required inputMode="decimal" defaultValue={formatarValorExato(valor)} />;
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <FormularioAcao acao={salvarLoja} textoBotao="Salvar a loja" className="grid gap-6">
+      <FormularioAcao acao={salvarLoja} textoBotao="Salvar a loja" aoConcluir="Loja salva. As próximas propostas já saem assim." className="grid gap-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <Campo rotulo="Nome da loja" name="nome" required maxLength={60} value={nome} onChange={(e) => setNome(e.target.value)} />
           <Campo rotulo="Contato" name="contato" required maxLength={60} value={contato} onChange={(e) => setContato(e.target.value)} />

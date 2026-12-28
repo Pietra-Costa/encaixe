@@ -11,9 +11,13 @@ export function JanelaDialogo({ titulo, aoFechar, children }: { titulo: string; 
   const janela = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
   useEffect(() => {
-    const d = janela.current;
+    const d = janela.current, antes = document.activeElement;
     d?.showModal();
-    return () => d?.close();
+    return () => {
+      d?.close();
+      // Ao sair da tela, o navegador perde quem abriu a janela. O foco volta para lá.
+      if (antes instanceof HTMLElement && antes.isConnected) antes.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog

@@ -20,6 +20,8 @@ type Props = {
   /** Para onde ir depois de salvar. ":id" vira o id criado. */
   irPara?: string;
   limparAoSalvar?: boolean;
+  /** Mostrada depois de salvar, quando a tela continua a mesma. */
+  aoConcluir?: string;
   /** Enter envia e Shift+Enter quebra a linha. */
   enviarComEnter?: boolean;
   className?: string;
@@ -27,9 +29,9 @@ type Props = {
 };
 
 /** Envia para o servidor, mostra o erro ao lado do botão e nunca apaga o que foi digitado. */
-export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}, irPara, limparAoSalvar, enviarComEnter, className = 'grid gap-4', children }: Props) {
+export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}, irPara, limparAoSalvar, aoConcluir, enviarComEnter, className = 'grid gap-4', children }: Props) {
   const [erro, setErro] = useState<Extract<Resultado, { ok: false }> | null>(null);
-  const [enviando, iniciar] = useTransition();
+  const [concluiu, setConcluiu] = useState(false), [enviando, iniciar] = useTransition();
   const formulario = useRef<HTMLFormElement>(null);
   const fechar = useFecharDialogo();
   const router = useRouter();
@@ -43,6 +45,7 @@ export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}
       try { r = await acao(dados); } catch { r = { ok: false, erro: 'Não foi possível salvar. Confira a internet e tente de novo.' }; }
       if (!r.ok) return setErro(r);
       setErro(null);
+      setConcluiu(true);
       if (limparAoSalvar) formulario.current?.reset();
       if (irPara) router.push(irPara.replace(':id', r.id ?? ''));
       fechar();
@@ -55,7 +58,7 @@ export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}
   }
 
   return (
-    <form ref={formulario} onSubmit={enviar} onKeyDown={teclar} className={className}>
+    <form ref={formulario} onSubmit={enviar} onKeyDown={teclar} onChange={() => { setErro(null); setConcluiu(false); }} className={className}>
       {Object.entries(ocultos).map(([nome, valor]) => <input key={nome} type="hidden" name={nome} value={valor} />)}
       {children}
       {erro && (
@@ -68,6 +71,7 @@ export function FormularioAcao({ acao, textoBotao, icone, variante, ocultos = {}
           )}
         </Aviso>
       )}
+      {aoConcluir && <p role="status" className="font-semibold text-completo empty:hidden">{concluiu && !erro && aoConcluir}</p>}
       <Botao type="submit" variante={variante} tamanho={icone ? 'icone' : undefined} aria-label={icone ? textoBotao : undefined} title={icone ? textoBotao : undefined} carregando={enviando} className="justify-self-start">{icone ? !enviando && icone : textoBotao}</Botao>
     </form>
   );
