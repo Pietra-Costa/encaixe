@@ -96,7 +96,7 @@ preço mínimo    = custo ÷ (1 − margem mínima)
 
 - **RN-27** A proposta mostra marca da loja, mensagem, ambientes em 3D, itens incluídos, valor, pagamento e validade.
 - **RN-28** A loja escolhe se mostra o valor por ambiente ou só o total.
-- **RN-29** O pagamento é entrada mais parcelas iguais. A última absorve a diferença de centavos, e a soma sempre bate com o total.
+- **RN-29** O pagamento é entrada mais parcelas iguais. A última absorve a diferença de centavos, e a soma sempre bate com o total. Entrada de 100% é à vista, sem parcelas.
 - **RN-30** Validade padrão de 15 dias corridos ⚙, até 23h59 de Brasília.
 - **RN-31** Proposta vencida pode ser vista, mas não aprovada. O cliente pode pedir atualização.
 - **RN-32** Proposta enviada não é editada. Qualquer mudança gera uma nova versão, que substitui a anterior quando enviada.
@@ -175,6 +175,7 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-84** A loja anota ligação, visita, conversa no balcão ou um simples lembrete, e pode marcar a próxima ação junto. Só a loja vê. Um contato anotado cumpre o "Retomar contato" que estava para o dia.
 - **RN-85** Ao marcar que o cliente adiou, a loja pode escolher quando voltar a falar. Nesse dia, ele aparece em "Para fazer hoje" com a mensagem pronta. A data pode ser mudada ou retirada em qualquer venda que não fechou.
 - **RN-86** Quem indicou pode ser alguém novo. O nome entra na lista uma vez só.
+- **RN-87** Projeto e proposta com mudança sem salvar perguntam antes de sair por um link. Recarregar ou fechar a aba usa o aviso do navegador.
 
 ## 18. Previsto, fora desta versão
 
