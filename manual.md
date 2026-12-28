@@ -57,6 +57,8 @@ Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprova
 
 ## Teste também
 
+- **Pedido fora do preço:** antes de enviar a proposta da Ana, abra a conversa dela no **Atendimento**, toque em **Responder como cliente** e peça uma "cozinha em L". A proposta avisa que o preço não inclui isso, leva o aviso para a mensagem e só é enviada depois que você confirma que a Ana sabe.
+- **Cliente que aprova por telefone:** depois de enviar a proposta, toque em **Registrar aprovação**, diga quem aprovou e por onde. A venda fecha, e o histórico mostra que foi a loja que registrou.
 - **Desconto acima de 5%:** faça como Rute, troque para o Nivaldo e autorize no Painel.
 - **Mudança pedida pelo cliente:** no link da proposta, toque em **Pedir mudança**. O pedido chega no Atendimento.
 - **Venda que não fechou:** abra um cliente no Atendimento, toque em **Não fechou** e diga o motivo. O Painel soma quanto deixou de entrar, e dá para reabrir. Se o cliente só adiou, escolha em **Lembrar em** o dia de voltar a falar.
