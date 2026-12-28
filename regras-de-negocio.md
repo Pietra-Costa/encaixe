@@ -178,6 +178,8 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-87** Projeto e proposta com mudança sem salvar perguntam antes de sair por um link ou pelo Voltar. Recarregar ou fechar a aba usa o aviso do navegador.
 - **RN-88** A parede vai de 0,50 a 12 m de largura e de 1,80 a 4,50 m de altura, em qualquer tela.
 - **RN-89** Salvar na pasta uma medida provisória confirma o valor. Ela continua "a conferir" até a loja medir.
+- **RN-90** Se o cliente pediu algo que o preço não inclui, a proposta mostra o aviso e só sai depois que a loja confirma que ele sabe. O histórico guarda.
+- **RN-91** Quando o cliente aprova por telefone, mensagem ou balcão, a loja registra quem aprovou e por onde. O histórico mostra que foi a loja.
 
 ## 18. Previsto, fora desta versão
 

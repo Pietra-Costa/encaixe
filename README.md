@@ -89,7 +89,7 @@ Cada visitante recebe uma cópia própria dos dados fictícios, então pode mexe
 
 ## Como rodar
 
-Precisa do Node.js 22.12 ou mais recente.
+Precisa do Node.js 22.13 ou mais recente.
 
 ```bash
 npm install
@@ -103,7 +103,7 @@ Para usar o Supabase, rode o SQL de `supabase/migrations/`, copie `.env.example`
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Abre o app para desenvolvimento |
-| `npm test` | Roda os 299 testes |
+| `npm test` | Roda os 301 testes |
 | `npm run tipos` | Confere os tipos |
 | `npm run lint` | Confere o código |
 | `npm run build` | Gera a versão de produção |
@@ -207,7 +207,7 @@ sequenceDiagram
 
 ### Qualidade
 
-São **299 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
+São **301 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Os fluxos também foram percorridos no site publicado, em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
 
 ### Uso de IA
 
