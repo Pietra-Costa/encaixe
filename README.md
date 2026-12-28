@@ -27,9 +27,9 @@ Contato, pedidos, medidas, propostas, equipe e histórico ficam em **uma só pas
 
 ### Em que pé está cada conversa
 
-O **Atendimento** junta os canais em uma única conversa e mostra primeiro quem está esperando, e há quanto tempo.
+O **Atendimento** junta os canais em uma única conversa e mostra primeiro quem está esperando, e há quanto tempo. O que acontece fora dele, como uma ligação ou uma visita, entra em **Anotar**, já com a próxima ação.
 
-![Atendimento com a fila de espera e a conversa de todos os canais](docs/atendimento.jpg)
+![Atendimento com a conversa, a próxima ação e a anotação de uma ligação](docs/anotar.jpg)
 
 O **Funil** mostra a etapa, o valor e quem cuida de cada pedido. Se faltar alguma informação para avançar, ele diz qual é.
 
@@ -37,7 +37,7 @@ O **Funil** mostra a etapa, o valor e quem cuida de cada pedido. Se faltar algum
 
 ### O que fazer depois
 
-O **Painel** abre o dia com as ações de hoje, as atrasadas, o valor em aberto e a conversão. Todo pedido em andamento tem uma próxima ação. Quando a venda não fecha, a loja registra o motivo, e o Painel mostra quanto deixou de entrar por preço, demora ou concorrência.
+O **Painel** abre o dia com as ações de hoje, as atrasadas, o valor em aberto e a conversão. Todo pedido em andamento tem uma próxima ação. Quando a venda não fecha, a loja registra o motivo, e o Painel mostra quanto deixou de entrar por preço, demora ou concorrência. Quem só adiou volta para a lista no dia combinado.
 
 ![Painel com as ações do dia e os números da loja](docs/painel.jpg)
 
@@ -103,7 +103,7 @@ Para usar o Supabase, rode o SQL de `supabase/migrations/`, copie `.env.example`
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Abre o app para desenvolvimento |
-| `npm test` | Roda os 284 testes |
+| `npm test` | Roda os 296 testes |
 | `npm run tipos` | Confere os tipos |
 | `npm run lint` | Confere o código |
 | `npm run build` | Gera a versão de produção |
@@ -207,7 +207,7 @@ sequenceDiagram
 
 ### Qualidade
 
-São **284 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
+São **296 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
 
 ### Uso de IA
 

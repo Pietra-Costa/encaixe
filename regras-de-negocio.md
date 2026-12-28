@@ -172,6 +172,9 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-81** Uma venda que não fechou sai do funil com motivo, valor e data. "Outro motivo" pede uma explicação. Venda fechada não pode ser marcada como perdida.
 - **RN-82** Um pedido que não fechou pode ser reaberto. Ele volta para a etapa em que estava, com a ação "Retomar contato" para o mesmo dia.
 - **RN-83** O Painel mostra quanto deixou de entrar em 6 meses, por motivo. O que mais custou vem primeiro, e a conversão conta essas vendas.
+- **RN-84** A loja anota ligação, visita, conversa no balcão ou um simples lembrete, e pode marcar a próxima ação junto. Só a loja vê. Um contato anotado cumpre o "Retomar contato" que estava para o dia.
+- **RN-85** Ao marcar que o cliente adiou, a loja pode escolher quando voltar a falar. Nesse dia, ele aparece em "Para fazer hoje" com a mensagem pronta. A data pode ser mudada ou retirada em qualquer venda que não fechou.
+- **RN-86** Quem indicou pode ser alguém novo. O nome entra na lista uma vez só.
 
 ## 18. Previsto, fora desta versão
 

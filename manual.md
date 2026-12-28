@@ -46,7 +46,7 @@ Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprova
 | Tela | Para que serve |
 |---|---|
 | **Painel** | Ver as ações do dia, os projetos e as vendas |
-| **Atendimento** | Responder os clientes. **Colar** traz uma conversa de fora |
+| **Atendimento** | Responder os clientes. **Colar** traz uma conversa de fora, e **Anotar** registra ligações e visitas |
 | **Funil** | Acompanhar e mover os pedidos. Arraste ou use o botão de setas. Abaixo ficam as vendas que não fecharam |
 | **Clientes** | Cadastrar e abrir a pasta de cada um |
 | **Materiais** | Ver o estoque, comprar o que falta e falar com fornecedores |
@@ -59,7 +59,8 @@ Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprova
 
 - **Desconto acima de 5%:** faça como Rute, troque para o Nivaldo e autorize no Painel.
 - **Mudança pedida pelo cliente:** no link da proposta, toque em **Pedir mudança**. O pedido chega no Atendimento.
-- **Venda que não fechou:** abra um cliente no Atendimento, toque em **Não fechou** e diga o motivo. O Painel soma quanto deixou de entrar, e dá para reabrir.
+- **Venda que não fechou:** abra um cliente no Atendimento, toque em **Não fechou** e diga o motivo. O Painel soma quanto deixou de entrar, e dá para reabrir. Se o cliente só adiou, escolha em **Lembrar em** o dia de voltar a falar.
+- **Ligação ou visita:** no Atendimento, abra a **Lúcia** e toque em **Anotar**, nos detalhes. Conte o que aconteceu e marque a próxima ação.
 - **Depois da venda:** abra a pasta do **Otávio**, compre o material que falta em **Materiais** e siga até a montagem.
 
 ![Materiais](docs/materiais.jpg)
