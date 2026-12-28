@@ -205,7 +205,7 @@ O caso do Paulo mostra o atendimento no balcão, começando do zero.
 
 ## 12. Dados de exemplo
 
-- 13 clientes fictícios, com todos os canais e o balcão representados.
+- 16 clientes fictícios, com todos os canais e o balcão representados. Três não fecharam, cada um por um motivo.
 - Pedidos em todas as etapas, alguns incompletos de propósito.
 - 3 pedidos depois da venda: um esperando material, um em produção e um em montagem.
 - 5 pessoas na equipe, 3 fornecedores, estoque com faltas e 6 meses de vendas.

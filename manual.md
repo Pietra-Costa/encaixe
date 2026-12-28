@@ -5,7 +5,7 @@ Abra [encaixe-three.vercel.app](https://encaixe-three.vercel.app) e escolha um p
 - **Rute** atende e vende.
 - **Nivaldo** é o dono: define preços e autoriza descontos.
 
-Quer entender a ideia antes? Toque em **Conheça o Encaixe em 2 minutos** na entrada, ou em **Landing page** no menu.
+Quer entender a ideia antes? Toque em **Conheça o Encaixe em 2 minutos** na entrada, ou em **Conheça o Encaixe** no menu. Logo abaixo, **Como usar** traz um vídeo narrado com o passo a passo.
 
 ## Roteiro de 2 minutos
 
@@ -47,7 +47,7 @@ Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprova
 |---|---|
 | **Painel** | Ver as ações do dia, os projetos e as vendas |
 | **Atendimento** | Responder os clientes. **Colar** traz uma conversa de fora |
-| **Funil** | Acompanhar e mover os pedidos. Arraste ou use o botão de setas |
+| **Funil** | Acompanhar e mover os pedidos. Arraste ou use o botão de setas. Abaixo ficam as vendas que não fecharam |
 | **Clientes** | Cadastrar e abrir a pasta de cada um |
 | **Materiais** | Ver o estoque, comprar o que falta e falar com fornecedores |
 | **Agenda e equipe** | Organizar visitas, montagens e pessoas |
@@ -59,6 +59,7 @@ Abra o **link do cliente** no celular ou em uma aba anônima e toque em **Aprova
 
 - **Desconto acima de 5%:** faça como Rute, troque para o Nivaldo e autorize no Painel.
 - **Mudança pedida pelo cliente:** no link da proposta, toque em **Pedir mudança**. O pedido chega no Atendimento.
+- **Venda que não fechou:** abra um cliente no Atendimento, toque em **Não fechou** e diga o motivo. O Painel soma quanto deixou de entrar, e dá para reabrir.
 - **Depois da venda:** abra a pasta do **Otávio**, compre o material que falta em **Materiais** e siga até a montagem.
 
 ![Materiais](docs/materiais.jpg)

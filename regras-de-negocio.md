@@ -107,8 +107,8 @@ preço mínimo    = custo ÷ (1 − margem mínima)
 ## 8. Da conversa ao projeto
 
 - **RN-36** Todas as mensagens do cliente formam uma conversa única, em ordem, com o canal de cada uma.
-- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada campo mostra o trecho e o canal de onde saiu. "Uns 15 mil" aparece como estimativa. Antes disso, o funil e a lista de clientes já mostram o que foi lido, com "a confirmar".
-- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o anterior aparece no próprio campo. Medida conferida pela loja vale mais do que a conversa. Se a pessoa pede dois ambientes, o sistema pergunta qual vem primeiro e só segue depois da escolha.
+- **RN-37** "Montar projeto" lê as mensagens do cliente e sugere ambiente, medidas, itens, cores e valor. Cada campo mostra o trecho e o canal de onde saiu. "Uns 15 mil" aparece como estimativa. "5 mil de entrada e 10x de 800" soma R$ 13.000. Antes disso, o funil e a lista de clientes já mostram o que foi lido, com "a confirmar".
+- **RN-38** Nada é salvo antes da confirmação da loja. Se dois trechos se contradizem, vale a sugestão do mais recente, e o anterior aparece no próprio campo. Medida conferida pela loja vale mais do que a conversa. Se ela dá duas paredes, como em um L, a loja escolhe qual desenhar. Se a pessoa pede dois ambientes, o sistema pergunta qual vem primeiro e só segue depois da escolha.
 - **RN-39** O que não foi encontrado aparece como "Falta". O 3D pode usar uma medida provisória, identificada na tela, mas a proposta não é enviada enquanto ela existir. O que o cliente pediu e o 3D ainda não desenha aparece em um aviso, com as palavras dele, e fica anotado no histórico.
 - **RN-40** Para cada falta, o sistema prepara uma pergunta. A vendedora revisa e envia.
 - **RN-41** A trena é ferramenta da loja. Ela protege até 2 itens e busca a versão mais parecida que caiba no valor. Se nada couber, mostra o menor valor possível. O mesmo pedido sempre gera o mesmo resultado.
@@ -169,6 +169,9 @@ Etapas: **Conferência → Produção → Entrega → Montagem → Concluído**
 - **RN-78** Quando chega o dia de retomar o contato, a mensagem já vem escrita conforme a situação da proposta. Enviar marca o próximo retorno.
 - **RN-79** O estilo sugere acabamento, tampo e puxador, e cada um pode ser trocado: moderno, clássico, industrial, minimalista ou rústico.
 - **RN-80** No 2D, os módulos podem ser arrastados com o dedo, o mouse ou as setas. Os vizinhos abrem espaço, e nenhum módulo se sobrepõe nem sai da parede.
+- **RN-81** Uma venda que não fechou sai do funil com motivo, valor e data. "Outro motivo" pede uma explicação. Venda fechada não pode ser marcada como perdida.
+- **RN-82** Um pedido que não fechou pode ser reaberto. Ele volta para a etapa em que estava, com a ação "Retomar contato" para o mesmo dia.
+- **RN-83** O Painel mostra quanto deixou de entrar em 6 meses, por motivo. O que mais custou vem primeiro, e a conversão conta essas vendas.
 
 ## 18. Previsto, fora desta versão
 
@@ -192,7 +195,6 @@ Os códigos ficam reservados. Nada disto aparece na tela.
 | Agora não | Chega a data combinada |
 | Obra atrasada | Chega a nova data |
 | Acima do valor | Uma versão passa a caber no valor informado |
-| Fechou com outro | Não volta sozinho |
 | Não quer contato | Não volta sozinho, e a mensagem fica bloqueada |
 
 - **RN-44** O pedido volta para a etapa em que estava, com a ação "Retomar contato" para o mesmo dia.

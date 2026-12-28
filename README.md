@@ -4,7 +4,7 @@
 
 **O CRM que acompanha cada cliente da primeira mensagem à montagem.** Feito para lojas familiares de móveis planejados.
 
-### [Abrir o CRM](https://encaixe-three.vercel.app) · [Conhecer o produto](https://encaixe-three.vercel.app/conheca) · [Manual de uso](manual.md) · [Parte técnica](#parte-técnica)
+### [Abrir o CRM](https://encaixe-three.vercel.app) · [Conhecer o produto](https://encaixe-three.vercel.app/conheca) · [Vídeo: como usar](https://encaixe-three.vercel.app/como-usar/video.mp4) · [Manual de uso](manual.md) · [Parte técnica](#parte-técnica)
 
 Funciona no computador e no celular, sem senha e já com dados de exemplo.
 
@@ -37,7 +37,7 @@ O **Funil** mostra a etapa, o valor e quem cuida de cada pedido. Se faltar algum
 
 ### O que fazer depois
 
-O **Painel** abre o dia com as ações de hoje, as atrasadas, o valor em aberto e a conversão. Todo pedido em andamento tem uma próxima ação.
+O **Painel** abre o dia com as ações de hoje, as atrasadas, o valor em aberto e a conversão. Todo pedido em andamento tem uma próxima ação. Quando a venda não fecha, a loja registra o motivo, e o Painel mostra quanto deixou de entrar por preço, demora ou concorrência.
 
 ![Painel com as ações do dia e os números da loja](docs/painel.jpg)
 
@@ -103,7 +103,7 @@ Para usar o Supabase, rode o SQL de `supabase/migrations/`, copie `.env.example`
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Abre o app para desenvolvimento |
-| `npm test` | Roda os 256 testes |
+| `npm test` | Roda os 284 testes |
 | `npm run tipos` | Confere os tipos |
 | `npm run lint` | Confere o código |
 | `npm run build` | Gera a versão de produção |
@@ -207,7 +207,7 @@ sequenceDiagram
 
 ### Qualidade
 
-São **256 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
+São **284 testes automáticos** sobre preço, funil, venda, estoque, leitura, gravação, componentes e arquitetura. Além deles, 104 verificações percorreram o site publicado em um navegador real: cadastro, venda, aprovação pelo cliente, duas abas ao mesmo tempo e entrega.
 
 ### Uso de IA
 
