@@ -36,7 +36,7 @@ export function PainelMover({ acao, pedidoId, clienteId, etapa, recusaInicial }:
           {recusa.resultado.faltas && (
             <>
               <ul className="list-disc pl-5">{recusa.resultado.faltas.map((f) => <li key={f}>{f}</li>)}</ul>
-              <BotaoLink href={`/clientes/${clienteId}`} onClick={fechar} variante="secundario" tamanho="compacto" className="mt-3">Abrir a pasta para completar</BotaoLink>
+              <BotaoLink href={recusa.resultado.naProposta ? `/pedidos/${pedidoId}/proposta` : `/clientes/${clienteId}`} onClick={fechar} variante="secundario" tamanho="compacto" className="mt-3">{recusa.resultado.naProposta ? 'Abrir a proposta' : 'Abrir a pasta para completar'}</BotaoLink>
             </>
           )}
         </Aviso>

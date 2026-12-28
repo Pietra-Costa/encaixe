@@ -1,9 +1,10 @@
 import { vistaDaProposta } from '@/dominio/vista';
 import { describe, expect, it } from 'vitest';
-import { acharPedido } from '@/dominio/base';
+import { acharPedido, type ErroDeRegra } from '@/dominio/base';
 import { salvarAmbiente } from '@/dominio/cadastro';
 import { avancarEntrega } from '@/dominio/entrega';
 import { confirmarMontagem } from '@/dominio/montagem';
+import { moverPedido } from '@/dominio/funil';
 import { moverModulo } from '@/dominio/arrumar';
 import { basesCompletas, propostaVisivel, situacaoProposta, totalDaProposta, ultimaProposta } from '@/dominio/proposta';
 import { aprovarProposta, decidirDesconto, enviarProposta, pedirMudanca, salvarProposta } from '@/dominio/venda';
@@ -203,5 +204,12 @@ describe('envio e aprovação fora do caminho comum', () => {
     expect(acharPedido(e, pedidoId).etapa).toBe('fechado');
     expect(ultimaProposta(e, pedidoId)?.aprovacao).toMatchObject({ nome: 'Ana Ribeiro', canal: 'ligacao' });
     expect(e.eventos.find((x) => x.texto.startsWith('Registrou que Ana Ribeiro'))).toMatchObject({ autor: 'rute', canal: 'ligacao' });
+  });
+  it('ao recusar Fechado, aponta para a proposta só quando é lá que se resolve', () => {
+    const recusa = (e: ReturnType<typeof novoEspaco>) => { try { moverPedido(e, contexto(), { pedidoId: 'p-ana', destino: 'fechado' }); } catch (erro) { return (erro as ErroDeRegra).detalhe; } };
+    expect(recusa(novoEspaco())).toMatchObject({ naProposta: false });
+    const { e, pedidoId } = pronta();
+    enviarProposta(e, contexto(), { pedidoId, ...envio });
+    expect(recusa(e)).toMatchObject({ naProposta: true, faltas: [expect.stringContaining('registre na proposta')] });
   });
 });

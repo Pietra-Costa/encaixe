@@ -2,7 +2,7 @@ import type { Autor, Canal, Cliente, Espaco, Pedido, TipoAnotacao } from '@/esqu
 
 /** Regra de negócio não atendida. A mensagem é mostrada à pessoa. */
 export class ErroDeRegra extends Error {
-  constructor(mensagem: string, readonly detalhe: { faltas?: string[]; duplicadoId?: string; precisaMotivo?: boolean } = {}) {
+  constructor(mensagem: string, readonly detalhe: { faltas?: string[]; duplicadoId?: string; precisaMotivo?: boolean; naProposta?: boolean } = {}) {
     super(mensagem);
   }
 }

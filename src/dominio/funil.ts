@@ -42,7 +42,7 @@ export function moverPedido(e: Espaco, ctx: Contexto, { pedidoId, destino, motiv
     if (!motivo?.trim()) throw new ErroDeRegra('Conte por que o pedido está sendo reaberto.', { precisaMotivo: true });
   }
   const faltas = oQueFalta(e, p, destino);
-  if (faltas.length) throw new ErroDeRegra(`Ainda não dá para ir para ${ROTULO_ETAPA[destino]}.`, { faltas });
+  if (faltas.length) throw new ErroDeRegra(`Ainda não dá para ir para ${ROTULO_ETAPA[destino]}.`, { faltas, naProposta: !oQueFalta(e, p, 'projetando').length });
   const de = ROTULO_ETAPA[p.etapa];
   if (p.etapa === 'fechado') {
     delete p.entrega;
